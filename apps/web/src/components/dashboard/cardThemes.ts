@@ -17,19 +17,19 @@ export interface CardTheme {
 export const CARD_THEMES: Record<CardAccent, CardTheme> = {
   blue: {
     surface:
-      "border-[#D5E0F4] border-t-[3px] border-t-primary bg-gradient-to-br from-[#E6EEFB] via-[#F4F7FD] to-white",
+      "border-[#D5E0F4] border-t-[3px] border-t-primary bg-gradient-to-br from-white via-white to-[#E4EDFD]",
     chip: "bg-white/80 text-[#3E5BA1] ring-1 ring-[#D5E0F4]",
     hover: "hover:shadow-blue-500/10",
   },
   green: {
     surface:
-      "border-[#CBE5DA] border-t-[3px] border-t-[#539883] bg-gradient-to-br from-[#DDF0E7] via-[#F1F8F5] to-white",
+      "border-[#CBE5DA] border-t-[3px] border-t-[#539883] bg-gradient-to-br from-white via-white to-[#DFF2E9]",
     chip: "bg-white/80 text-[#2F7561] ring-1 ring-[#CBE5DA]",
     hover: "hover:shadow-emerald-500/10",
   },
   indigo: {
     surface:
-      "border-[#D8DAF0] border-t-[3px] border-t-[#5C61A2] bg-gradient-to-br from-[#E6E7F7] via-[#F4F4FB] to-white",
+      "border-[#D8DAF0] border-t-[3px] border-t-[#5C61A2] bg-gradient-to-br from-white via-white to-[#E7E8FA]",
     chip: "bg-white/80 text-[#4B5090] ring-1 ring-[#D8DAF0]",
     hover: "hover:shadow-indigo-500/10",
   },

@@ -73,6 +73,17 @@
 
 /* Print optimization for PDF and executive reports */
 @media print {
+  @page {
+    margin: 10mm;
+  }
+  /* Keep chart colours even when "Background graphics" is off. */
+  .print-report {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    min-height: 0 !important;
+  }
   aside,
   header button,
   footer,

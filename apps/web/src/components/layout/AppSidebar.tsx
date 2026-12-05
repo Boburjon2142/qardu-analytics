@@ -1,8 +1,9 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
@@ -10,14 +11,14 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/LanguageProvider";
 import {
   UniversityIcon,
-  StatisticsIcon,
-  DepartmentsIcon,
-  FacultiesIcon,
-  GraduatesIcon,
+  EducationIcon,
   ResearchIcon,
-  AdmissionsIcon,
+  SportsIcon,
+  FinanceIcon,
+  GraduatesIcon,
 } from "@/components/icons";
 
 export interface NavItem {
@@ -25,7 +26,6 @@ export interface NavItem {
   label: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
-  isActive?: boolean;
   badge?: string;
   shortcut?: string;
 }
@@ -36,58 +36,39 @@ const NAV_ITEMS: NavItem[] = [
     label: "Universitet",
     href: "/",
     icon: UniversityIcon,
-    isActive: true,
     shortcut: "1",
   },
   {
-    id: "indicators",
-    label: "Ko'rsatkichlar",
-    href: "#",
-    icon: StatisticsIcon,
-    badge: "Tez kunda",
+    id: "education",
+    label: "O'quv faoliyati",
+    href: "/oquv-faoliyati",
+    icon: EducationIcon,
     shortcut: "2",
-  },
-  {
-    id: "students",
-    label: "Bo'limlar",
-    href: "#",
-    icon: DepartmentsIcon,
-    badge: "Tez kunda",
-    shortcut: "3",
-  },
-  {
-    id: "faculties",
-    label: "Fakultetlar",
-    href: "#",
-    icon: FacultiesIcon,
-    badge: "Tez kunda",
-    shortcut: "4",
-  },
-  {
-    id: "teachers",
-    label: "Bitiruvchilar",
-    href: "#",
-    icon: GraduatesIcon,
-    badge: "Tez kunda",
-    shortcut: "5",
   },
   {
     id: "research",
     label: "Ilmiy faoliyat",
-    href: "#",
+    href: "/ilmiy-faoliyat",
     icon: ResearchIcon,
-    badge: "Tez kunda",
-    shortcut: "6",
+    shortcut: "3",
   },
   {
-    id: "admission",
-    label: "Qabul",
-    href: "#",
-    icon: AdmissionsIcon,
-    badge: "Tez kunda",
-    shortcut: "7",
+    id: "culture-sport",
+    label: "Ma'naviy-ma'rifiy va sport",
+    href: "/manaviyat-va-sport",
+    icon: SportsIcon,
+    shortcut: "4",
+  },
+  {
+    id: "finance",
+    label: "Moliyaviy faoliyat",
+    href: "/moliyaviy-faoliyat",
+    icon: FinanceIcon,
+    shortcut: "5",
   },
 ];
+
+const ALUMNI_URL = "https://alumni.qarshidu.uz/";
 
 interface AppSidebarProps {
   mobileOpen: boolean;
@@ -102,6 +83,8 @@ export function AppSidebar({
   collapsed,
   onCollapsedChange,
 }: AppSidebarProps) {
+  const t = useT();
+  const pathname = usePathname() ?? "/";
   const [internalCollapsed, setIsCollapsed] = useState<boolean>(true);
   const isCollapsed = collapsed ?? internalCollapsed;
 
@@ -147,9 +130,9 @@ export function AppSidebar({
 
       {/* Sidebar Container */}
       <aside
-        aria-label="Asosiy navigatsiya"
+        aria-label={t("Asosiy navigatsiya")}
         className={cn(
-          "fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-surface border-r border-border transition-[width,transform] duration-200 ease-in-out shadow-subtle",
+          "fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-gradient-to-b from-brand-navy-light to-brand-navy text-white border-r border-brand-navy transition-[width,transform] duration-200 ease-in-out shadow-subtle",
           // Desktop collapsed vs expanded
           isCollapsed ? "lg:w-[72px]" : "lg:w-[240px]",
           // Mobile open vs closed
@@ -160,20 +143,20 @@ export function AppSidebar({
         <button
           type="button"
           onClick={toggleCollapse}
-          className="hidden lg:flex absolute -right-3.5 top-[56px] z-50 items-center justify-center w-7 h-7 rounded-full border border-border bg-white text-slate-500 shadow-card hover:text-primary hover:border-primary/40 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          aria-label={isCollapsed ? "Yon panelni kengaytirish" : "Yon panelni ixchamlashtirish"}
-          title={isCollapsed ? "Yon panelni kengaytirish" : "Yon panelni ixchamlashtirish"}
+          className="hidden lg:flex absolute -right-3 top-[58px] z-50 items-center justify-center w-6 h-6 rounded-full border border-brand-navy/20 bg-white text-brand-navy shadow-card hover:bg-brand-orange hover:text-brand-navy-dark transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+          aria-label={t(isCollapsed ? "Yon panelni kengaytirish" : "Yon panelni ixchamlashtirish")}
+          title={t(isCollapsed ? "Yon panelni kengaytirish" : "Yon panelni ixchamlashtirish")}
         >
-          {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
         </button>
 
         {/* Brand Header */}
-        <div className="flex items-center justify-between h-[70px] px-3.5 border-b border-border">
+        <div className="flex items-center justify-between h-[70px] px-3.5 border-b border-white/15">
           <div className="flex items-center gap-3 overflow-hidden">
             <div className="relative w-10 h-10 shrink-0">
               <Image
                 src="/assets/qardu-analytics-logo.svg"
-                alt="QarDU Analytics logotipi"
+                alt={t("QarDU Analytics logotipi")}
                 fill
                 sizes="40px"
                 className="object-contain"
@@ -182,11 +165,11 @@ export function AppSidebar({
             </div>
             {(!isCollapsed || mobileOpen) && (
               <div className="flex flex-col min-w-0">
-                <span className="font-bold text-slate-900 text-sm tracking-tight truncate">
-                  QarshiDU Statistika
+                <span className="font-bold text-white text-sm tracking-tight truncate">
+                  {t("QarshiDU Statistika")}
                 </span>
-                <span className="text-[11px] text-slate-500 truncate">
-                  Ochiq ma&apos;lumotlar
+                <span className="text-[11px] text-white/85 truncate">
+                  {t("Ochiq ma'lumotlar")}
                 </span>
               </div>
             )}
@@ -196,51 +179,58 @@ export function AppSidebar({
           <button
             type="button"
             onClick={onMobileClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 lg:hidden"
-            aria-label="Menyuni yopish"
+            className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 lg:hidden"
+            aria-label={t("Menyuni yopish")}
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Navigation List */}
-        <nav className="flex-1 py-4 px-2 space-y-1.5 overflow-y-auto">
+        <nav
+          className={cn(
+            "flex-1 py-4 px-2 space-y-1.5",
+            isCollapsed && !mobileOpen ? "overflow-visible" : "overflow-y-auto"
+          )}
+        >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const isItemActive = item.isActive;
+            const isItemActive = item.href === pathname;
 
             return (
               <div key={item.id} className="relative group">
                 <Link
                   href={item.href}
                   onClick={(e) => {
-                    if (!item.isActive) {
+                    if (item.href === "#") {
                       e.preventDefault();
                     } else if (mobileOpen) {
                       onMobileClose();
                     }
                   }}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                    "flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-white",
                     isItemActive
-                      ? "bg-primary text-white shadow-sm shadow-primary/25"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 cursor-pointer"
+                      ? "bg-brand-orange text-brand-navy-dark font-semibold shadow-sm"
+                      : "text-white/85 hover:text-white hover:bg-white/10 cursor-pointer",
+                    isCollapsed && !mobileOpen && "mx-auto h-11 w-11 justify-center p-0"
                   )}
                   aria-current={isItemActive ? "page" : undefined}
+                  aria-label={isCollapsed && !mobileOpen ? t(item.label) : undefined}
                 >
                   <Icon
                     className={cn(
                       "w-[22px] h-[22px] shrink-0 transition-transform duration-150",
-                      isItemActive ? "text-white" : "text-slate-500 group-hover:text-slate-700"
+                      isItemActive ? "text-brand-navy-dark" : "text-white/80 group-hover:text-white"
                     )}
                   />
 
                   {(!isCollapsed || mobileOpen) && (
-                    <div className="flex items-center justify-between flex-1 min-w-0">
-                      <span className="truncate">{item.label}</span>
+                    <div className="flex flex-col items-start gap-0.5 flex-1 min-w-0">
+                      <span className="leading-tight">{t(item.label)}</span>
                       {item.badge && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500">
-                          {item.badge}
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-white/10 text-white/70">
+                          {t(item.badge)}
                         </span>
                       )}
                     </div>
@@ -253,9 +243,9 @@ export function AppSidebar({
                     role="tooltip"
                     className="absolute left-full ml-2.5 top-1/2 -translate-y-1/2 z-50 hidden group-hover:flex items-center px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium whitespace-nowrap shadow-lg pointer-events-none"
                   >
-                    {item.label}
+                    {t(item.label)}
                     {item.badge && (
-                      <span className="ml-1.5 text-[10px] text-slate-400">({item.badge})</span>
+                      <span className="ml-1.5 text-[10px] text-slate-400">({t(item.badge)})</span>
                     )}
                   </div>
                 )}
@@ -265,23 +255,51 @@ export function AppSidebar({
         </nav>
 
         {/* Footer / Toggle & University Links */}
-        <div className="p-2 border-t border-border flex flex-col gap-1">
+        <div className="p-2 border-t border-white/15 flex flex-col gap-1">
           {(!isCollapsed || mobileOpen) && (
-            <div className="px-2 py-2 mb-1 rounded-xl bg-slate-50 text-[11px] text-slate-500 flex flex-col gap-1">
-              <span className="font-semibold text-slate-700">QarshiDU Axborot xizmati</span>
+            <div className="px-2 py-2 mb-1 rounded-xl bg-white/10 text-[11px] text-white/85 flex flex-col gap-1">
+              <span className="font-semibold text-white">{t("QarshiDU Axborot xizmati")}</span>
               <a
-                href="https://qardu.uz"
+                href="https://qarshidu.uz"
                 target="_blank"
                 rel="noreferrer"
-                className="text-primary hover:underline flex items-center gap-1 font-medium"
+                className="text-white underline underline-offset-2 hover:no-underline flex items-center gap-1 font-medium"
               >
-                <span>qardu.uz</span>
+                <span>qarshidu.uz</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
           )}
 
-
+          {/* External alumni portal */}
+          <div className="relative group">
+            <a
+              href={ALUMNI_URL}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t("Bitiruvchilar portali (yangi oynada ochiladi)")}
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-xl border border-white/25 font-medium text-sm text-white/85 hover:text-white hover:border-brand-orange hover:bg-white/10 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white",
+                isCollapsed && !mobileOpen && "mx-auto h-11 w-11 justify-center p-0"
+              )}
+            >
+              <GraduatesIcon className="w-[22px] h-[22px] shrink-0" />
+              {(!isCollapsed || mobileOpen) && (
+                <>
+                  <span className="flex-1">{t("Bitiruvchilar")}</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </>
+              )}
+            </a>
+            {isCollapsed && !mobileOpen && (
+              <div
+                role="tooltip"
+                className="absolute left-full ml-2.5 top-1/2 -translate-y-1/2 z-50 hidden group-hover:flex items-center px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium whitespace-nowrap shadow-lg pointer-events-none"
+              >
+                {t("Bitiruvchilar")}
+              </div>
+            )}
+          </div>
         </div>
       </aside>
     </>

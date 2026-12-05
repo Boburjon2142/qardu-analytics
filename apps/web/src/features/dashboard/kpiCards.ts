@@ -44,7 +44,7 @@ export const KPI_CARDS: KpiCardConfig[] = [
   },
   {
     id: "teachers",
-    title: "O'qituvchilar",
+    title: "Xodimlar",
     unit: "nafar",
     valueKey: "totalTeachers",
     icon: Users,

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { QueryProvider } from "@/components/providers/QueryProvider";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
 
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
@@ -39,7 +40,9 @@ export default function RootLayout({
   return (
     <html lang="uz" className={inter.variable}>
       <body className="min-h-screen font-sans bg-canvas text-slate-900 antialiased selection:bg-primary/20 selection:text-primary">
-        <QueryProvider>{children}</QueryProvider>
+        <QueryProvider>
+          <LanguageProvider>{children}</LanguageProvider>
+        </QueryProvider>
       </body>
     </html>
   );

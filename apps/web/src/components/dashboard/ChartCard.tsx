@@ -3,6 +3,7 @@
 import React from "react";
 import { AlertCircle, FileQuestion, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/LanguageProvider";
 import { CARD_THEMES, type CardAccent } from "./cardThemes";
 
 export interface ChartCardProps {
@@ -35,6 +36,7 @@ export function ChartCard({
   className,
   accent,
 }: ChartCardProps) {
+  const t = useT();
   const theme = accent ? CARD_THEMES[accent] : null;
   return (
     <div
@@ -85,7 +87,7 @@ export function ChartCard({
             <div className="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center mb-3">
               <AlertCircle className="w-6 h-6" />
             </div>
-            <p className="text-sm font-semibold text-slate-800">{errorMessage}</p>
+            <p className="text-sm font-semibold text-slate-800">{t(errorMessage)}</p>
             {onRetry && (
               <button
                 type="button"
@@ -93,7 +95,7 @@ export function ChartCard({
                 className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700 hover:bg-slate-200 transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span>Qayta urinish</span>
+                <span>{t("Qayta urinish")}</span>
               </button>
             )}
           </div>
@@ -103,7 +105,7 @@ export function ChartCard({
               <FileQuestion className="w-6 h-6" />
             </div>
             <p className="text-sm font-medium text-slate-500">
-              Ushbu toifada hozircha ma&apos;lumot mavjud emas
+              {t("Ushbu toifada hozircha ma'lumot mavjud emas")}
             </p>
           </div>
         ) : (

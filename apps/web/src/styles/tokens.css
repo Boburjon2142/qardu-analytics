@@ -6,7 +6,7 @@
   --color-success-green: #539883;
   
   /* Neutral Palette */
-  --color-canvas: #F7F9FC;
+  --color-canvas: #E8EDFA;
   --color-surface: #FFFFFF;
   --color-text: #0F172A;
   --color-text-muted: #64748B;
@@ -29,7 +29,7 @@
   --chart-color-14: #B95E6D;
 
   /* System tokens (HSL) */
-  --background: 220 33% 98%;      /* #F7F9FC */
+  --background: 223 64% 95%;      /* #E8EDFA */
   --foreground: 222 47% 11%;      /* #0F172A */
   --card: 0 0% 100%;              /* #FFFFFF */
   --card-foreground: 222 47% 11%;

@@ -8,6 +8,10 @@ interface WrappedTickProps {
   maxChars?: number;
   /** Maximum number of lines; the last line is truncated with an ellipsis. */
   maxLines?: number;
+  fontSize?: number;
+  /** Axis width and tick count, supplied by Recharts. */
+  width?: number;
+  visibleTicksCount?: number;
 }
 
 /** Splits text into lines on word boundaries (long single words are kept whole). */
@@ -38,17 +42,22 @@ export function WrappedTick({
   x = 0,
   y = 0,
   payload,
-  maxChars = 14,
+  maxChars,
   maxLines = 3,
+  fontSize = 11,
+  width,
+  visibleTicksCount,
 }: WrappedTickProps) {
   const full = payload?.value ?? "";
-  const lines = wrapLabel(full, maxChars, maxLines);
+  // Without an explicit limit, use the room one category really has.
+  const room = width && visibleTicksCount ? Math.floor(width / visibleTicksCount / (fontSize * 0.58)) : 14;
+  const lines = wrapLabel(full, maxChars ?? Math.max(8, room), maxLines);
   return (
     <g transform={`translate(${x},${y})`}>
       <title>{full}</title>
-      <text textAnchor="middle" fill="#64748B" fontSize={11} fontWeight={500}>
+      <text textAnchor="middle" fill="#64748B" fontSize={fontSize} fontWeight={500}>
         {lines.map((line, i) => (
-          <tspan key={i} x={0} dy={i === 0 ? 14 : 13}>
+          <tspan key={i} x={0} dy={i === 0 ? fontSize + 3 : fontSize + 2}>
             {line}
           </tspan>
         ))}

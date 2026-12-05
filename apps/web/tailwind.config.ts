@@ -7,6 +7,7 @@ const config: Config = {
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/features/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/i18n/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     container: {
@@ -80,7 +81,14 @@ const config: Config = {
           500: "#C9575E",
           600: "#BA3C44",
         },
-        canvas: "#F7F9FC",
+        // University colors: navy of new.qarshidu.uz, accent orange of qarshidu.uz.
+        brand: {
+          navy: "#3143A8",
+          "navy-light": "#4257BE",
+          "navy-dark": "#17205F",
+          orange: "#FE6803",
+        },
+        canvas: "#E8EDFA",
         surface: "#FFFFFF",
         slate: {
           50: "#F8FAFC",
@@ -112,9 +120,9 @@ const config: Config = {
         sans: ["var(--font-inter)", "Inter", "sans-serif"],
       },
       boxShadow: {
-        subtle: "0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05)",
-        card: "0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px -2px rgba(15, 23, 42, 0.04)",
-        cardHover: "0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04)",
+        subtle: "0 1px 3px 0 rgba(23, 32, 95, 0.08), 0 1px 2px -1px rgba(23, 32, 95, 0.06)",
+        card: "0 8px 20px -10px rgba(23, 32, 95, 0.22), 0 2px 5px -2px rgba(23, 32, 95, 0.08)",
+        cardHover: "0 16px 30px -12px rgba(23, 32, 95, 0.30), 0 4px 8px -4px rgba(23, 32, 95, 0.10)",
       },
     },
   },

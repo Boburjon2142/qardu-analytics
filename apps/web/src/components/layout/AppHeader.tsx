@@ -6,24 +6,33 @@ import {
   Menu,
   RotateCw,
   Calendar,
-  Globe,
   ChevronDown,
   Printer,
   Maximize,
 } from "lucide-react";
 import { ReportingPeriod } from "@/features/dashboard/types";
 import { REPORTING_PERIOD_OPTIONS } from "@/data/mocks/dashboard.mock";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { LanguageSwitch } from "@/i18n/LanguageSwitch";
+
+/** Secondary controls on the navy bar: same height, radius and translucent surface. */
+const CONTROL =
+  "h-10 rounded-xl border border-white/20 bg-white/10 text-white transition-colors hover:border-white/40 hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white";
 
 interface AppHeaderProps {
   onMobileMenuOpen: () => void;
   period: ReportingPeriod;
   onPeriodChange: (period: ReportingPeriod) => void;
   lastUpdated?: string;
-  isRefreshing: boolean;
-  onRefresh: () => void;
+  isRefreshing?: boolean;
+  /** Without it the refresh button is not shown. */
+  onRefresh?: () => void;
   /** Opens the full-screen presentation of the indicators. */
   onPresent?: () => void;
   presentDisabled?: boolean;
+  /** Page heading and last breadcrumb (Uzbek source strings). */
+  title?: string;
+  breadcrumb?: string;
 }
 
 export function AppHeader({
@@ -35,7 +44,10 @@ export function AppHeader({
   onRefresh,
   onPresent,
   presentDisabled,
+  title = "Universitet statistikasi",
+  breadcrumb = "Bosh sahifa",
 }: AppHeaderProps) {
+  const { lang, t } = useLanguage();
   const handlePrint = () => {
     if (typeof window !== "undefined") {
       window.print();
@@ -43,15 +55,15 @@ export function AppHeader({
   };
 
   return (
-    <header className="sticky top-0 z-30 w-full bg-surface/95 backdrop-blur-md border-b border-border shadow-subtle transition-all">
+    <header className="sticky top-0 z-30 w-full bg-gradient-to-r from-brand-navy to-brand-navy-light text-white border-b-[3px] border-brand-orange shadow-card transition-all">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between px-4 sm:px-6 py-2.5 gap-3 max-w-[106rem] mx-auto w-full">
         {/* Left Section: Mobile Toggle & Brand / Title / Breadcrumb */}
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={onMobileMenuOpen}
-            className="p-2.5 -ml-1.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 lg:hidden focus:outline-none focus:ring-2 focus:ring-primary"
-            aria-label="Menyuni ochish"
+            className="p-2.5 -ml-1.5 rounded-xl text-white/85 hover:text-white hover:bg-white/10 lg:hidden focus:outline-none focus:ring-2 focus:ring-white"
+            aria-label={t("Menyuni ochish")}
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -60,8 +72,8 @@ export function AppHeader({
             <div className="hidden sm:flex items-center">
               <div className="relative w-[84px] h-12 mr-2">
                 <Image
-                  src="/assets/logo-oz-dark-text.svg"
-                  alt="QarshiDU Logotipi"
+                  src={`/assets/logo-${lang === "en" ? "en" : "oz"}-light-text.svg`}
+                  alt={t("QarshiDU Logotipi")}
                   fill
                   className="object-contain"
                   priority
@@ -71,50 +83,49 @@ export function AppHeader({
 
             <div>
               {/* Breadcrumbs */}
-              <nav aria-label="Sahifa yo'li" className="flex items-center gap-1.5 text-xs text-slate-500 font-medium whitespace-nowrap">
-                <span className="hover:text-slate-700">QarshiDU Statistika</span>
-                <span className="text-slate-300">/</span>
-                <span className="text-primary font-semibold">Bosh sahifa</span>
+              <nav aria-label={t("Sahifa yo'li")} className="flex items-center gap-1.5 text-xs text-white/85 font-medium sm:whitespace-nowrap">
+                <span className="hover:text-white">{t("QarshiDU Statistika")}</span>
+                <span className="text-white/40">/</span>
+                <span className="text-white font-semibold">{t(breadcrumb)}</span>
               </nav>
 
               {/* Title */}
-              <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight whitespace-nowrap">
-                Universitet statistikasi
-
+              <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight sm:whitespace-nowrap">
+                {t(title)}
               </h1>
             </div>
           </div>
         </div>
 
         {/* Right Section: Controls, Period Selector, Print, Refresh, Language */}
-        <div className="flex items-center flex-wrap gap-2.5 self-end lg:self-center">
+        <div className="flex items-center flex-wrap justify-end gap-2.5 self-end lg:self-center">
           {/* Last updated indicator (Desktop) */}
           {lastUpdated && (
             <div
-              className="hidden xl:flex items-center text-xs text-slate-500 mr-1 py-1 px-2.5 rounded-full bg-slate-50 border border-slate-100"
-              title="Ma'lumotlar oxirgi marta yangilangan vaqti"
+              className="hidden xl:flex items-center text-xs text-white/80 mr-1 py-1 px-2.5 rounded-full bg-white/10 border border-white/15"
+              title={t("Ma'lumotlar oxirgi marta yangilangan vaqti")}
             >
               <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block mr-1.5 animate-pulse" />
-              <span>{lastUpdated.replace(/\s*\([^)]*\)/, "")}</span>
+              <span>{t(lastUpdated.replace(/\s*\([^)]*\)/, ""))}</span>
             </div>
           )}
 
           {/* Period Selector */}
           <div className="relative inline-flex items-center">
-            <Calendar className="w-4 h-4 text-slate-500 absolute left-3 pointer-events-none" />
+            <Calendar className="w-4 h-4 text-white/80 absolute left-3 pointer-events-none" />
             <select
               value={period}
               onChange={(e) => onPeriodChange(e.target.value as ReportingPeriod)}
-              className="appearance-none pl-9 pr-8 py-1.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary shadow-sm cursor-pointer transition-colors"
-              aria-label="Hisobot davrini tanlash"
+              className={`${CONTROL} appearance-none pl-9 pr-9 text-xs sm:text-sm font-semibold cursor-pointer`}
+              aria-label={t("Hisobot davrini tanlash")}
             >
               {REPORTING_PERIOD_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
+                <option key={opt.id} value={opt.id} className="bg-white text-slate-900">
+                  {t(opt.label)}
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-2.5 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-white/80 absolute right-3 pointer-events-none" />
           </div>
 
           {/* Full-screen presentation */}
@@ -123,12 +134,12 @@ export function AppHeader({
               type="button"
               onClick={onPresent}
               disabled={presentDisabled}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary p-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:px-3 sm:py-1.5 no-print"
-              title="Ko'rsatkichlarni to'liq ekranda ko'rsatish"
-              aria-label="Ko'rsatkichlarni to'liq ekranda ko'rsatish"
+              className="inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl bg-brand-orange text-sm font-semibold text-brand-navy-dark shadow-md shadow-black/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 no-print"
+              title={t("Ko'rsatkichlarni to'liq ekranda ko'rsatish")}
+              aria-label={t("Ko'rsatkichlarni to'liq ekranda ko'rsatish")}
             >
-              <Maximize className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">To&apos;liq ekran</span>
+              <Maximize className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">{t("To'liq ekran")}</span>
             </button>
           )}
 
@@ -136,30 +147,29 @@ export function AppHeader({
           <button
             type="button"
             onClick={handlePrint}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary no-print"
-            title="Hisobotni chop etish yoki fayl sifatida saqlash"
+            className={`${CONTROL} hidden sm:inline-flex items-center gap-2 px-4 text-sm font-semibold no-print`}
+            title={t("Hisobotni chop etish yoki fayl sifatida saqlash")}
           >
-            <Printer className="w-3.5 h-3.5 text-slate-500" />
-            <span>Chop etish</span>
+            <Printer className="w-4 h-4" aria-hidden="true" />
+            <span>{t("Chop etish")}</span>
           </button>
 
           {/* Refresh Button */}
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={isRefreshing}
-            className="flex items-center justify-center p-2.5 sm:p-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-primary hover:border-slate-300 shadow-sm active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50 no-print"
-            title="Ma'lumotlarni yangilash"
-            aria-label="Ma'lumotlarni yangilash"
-          >
-            <RotateCw className={`w-4 h-4 ${isRefreshing ? "animate-spin text-primary" : ""}`} />
-          </button>
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isRefreshing}
+              className={`${CONTROL} flex w-10 items-center justify-center active:scale-95 disabled:opacity-50 no-print`}
+              title={t("Ma'lumotlarni yangilash")}
+              aria-label={t("Ma'lumotlarni yangilash")}
+            >
+              <RotateCw className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`} />
+            </button>
+          )}
 
           {/* Language Selector */}
-          <div className="hidden sm:flex items-center px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white shadow-sm text-xs font-semibold text-slate-700 gap-1.5 select-none">
-            <Globe className="w-3.5 h-3.5 text-slate-500" />
-            <span>O&apos;zbekcha</span>
-          </div>
+          <LanguageSwitch />
         </div>
       </div>
     </header>

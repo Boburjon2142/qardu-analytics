@@ -2,6 +2,7 @@
 
 import React from "react";
 import { formatNumber, formatPercentage } from "@/lib/formatters";
+import { useT } from "@/i18n/LanguageProvider";
 
 export interface CustomTooltipProps {
   active?: boolean;
@@ -38,6 +39,7 @@ export function CustomTooltip({
   label,
   defaultUnit = "nafar",
 }: CustomTooltipProps) {
+  const t = useT();
   if (!active || !payload || !payload.length) {
     return null;
   }
@@ -45,7 +47,7 @@ export function CustomTooltip({
   const firstItem = payload[0];
   const itemData = firstItem.payload || {};
   const itemName = label || itemData.name || itemData.category || firstItem.name;
-  const unit = itemData.unit || defaultUnit;
+  const unit = t(itemData.unit || defaultUnit);
 
   return (
     <div className="z-50 min-w-[180px] rounded-xl border border-slate-200/90 bg-white/95 p-3 shadow-xl backdrop-blur-md text-xs chart-tooltip-enter">
@@ -80,7 +82,7 @@ export function CustomTooltip({
           ))}
           {itemData.totalCapacity && (
             <div className="pt-1 mt-1 border-t border-slate-100 flex items-center justify-between text-slate-500">
-              <span>Umumiy sig&apos;im:</span>
+              <span>{t("Umumiy sig'im:")}</span>
               <span className="font-semibold text-slate-700">
                 {formatNumber(itemData.totalCapacity)} {unit}
               </span>
@@ -88,7 +90,7 @@ export function CustomTooltip({
           )}
           {itemData.capacity && itemData.occupancy && (
             <div className="pt-1 mt-1 border-t border-slate-100 flex items-center justify-between text-slate-500">
-              <span>Bandlik darajasi:</span>
+              <span>{t("Bandlik darajasi:")}</span>
               <span className="font-semibold text-emerald-600">
                 {((itemData.occupancy / itemData.capacity) * 100).toFixed(1)}%
               </span>
@@ -104,7 +106,7 @@ export function CustomTooltip({
                 className="w-2.5 h-2.5 rounded-full"
                 style={{ backgroundColor: firstItem.color || "#3E5BA1" }}
               />
-              Miqdor:
+              {t("Miqdor:")}
             </span>
             <span className="font-bold text-slate-900">
               {formatNumber(firstItem.value ?? itemData.count ?? itemData.value)} {unit}
@@ -113,7 +115,7 @@ export function CustomTooltip({
 
           {typeof itemData.percentage === "number" && (
             <div className="flex items-center justify-between gap-3 text-slate-500 pt-0.5">
-              <span>Ulushi:</span>
+              <span>{t("Ulushi:")}</span>
               <span className="font-semibold text-primary">
                 {formatPercentage(itemData.percentage)}
               </span>
@@ -124,11 +126,11 @@ export function CustomTooltip({
           {typeof itemData.dscCount === "number" && typeof itemData.phdCount === "number" && (
             <div className="pt-1 mt-1 border-t border-slate-100 space-y-0.5 text-[11px] text-slate-600">
               <div className="flex justify-between">
-                <span>Fan doktori:</span>
+                <span>{t("Fan doktori:")}</span>
                 <span className="font-semibold text-emerald-600">{itemData.dscCount}</span>
               </div>
               <div className="flex justify-between">
-                <span>Falsafa doktori:</span>
+                <span>{t("Falsafa doktori:")}</span>
                 <span className="font-semibold text-primary">{itemData.phdCount}</span>
               </div>
             </div>
