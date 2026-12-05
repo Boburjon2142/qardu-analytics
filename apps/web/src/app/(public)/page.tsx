@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -12,10 +12,18 @@ import { HorizontalBarChart } from "@/components/charts/HorizontalBarChart";
 import { BuildingCapacityChart } from "@/components/charts/BuildingCapacityChart";
 import { StackedBarChart } from "@/components/charts/StackedBarChart";
 import { useDashboardData } from "@/features/dashboard/hooks/useDashboardData";
+import { USES_SAMPLE_DATA } from "@/features/dashboard/services/dashboardRepository";
+import { PrintReport } from "@/components/print/PrintReport";
+import { usePrinting } from "@/components/print/usePrinting";
+import { useT } from "@/i18n/LanguageProvider";
+import { localizeDataset } from "@/i18n/localizeDataset";
 import { formatPercentage } from "@/lib/formatters";
 import { KPI_CARDS, buildDormSupplySegments } from "@/features/dashboard/kpiCards";
 import { REPORTING_PERIOD_OPTIONS } from "@/data/mocks/dashboard.mock";
 import { enterFullscreen } from "@/components/presentation/fullscreen";
+import { ActivityChartCard } from "@/components/activity/ActivityChartCard";
+import { SectionSummaryCard } from "@/components/overview/SectionSummaryCard";
+import { buildOverviewCharts, buildSectionSummaries } from "@/features/overview/view";
 
 // Loaded on demand: the slideshow is only needed after the button is pressed.
 const PresentationMode = dynamic(
@@ -27,19 +35,22 @@ export default function DashboardPage() {
   const {
     period,
     setPeriod,
-    data,
+    data: rawData,
     isLoading,
     isError,
     refetch,
     isRefetching,
   } = useDashboardData("2024-2025");
 
+  const t = useT();
+  const data = useMemo(() => rawData && localizeDataset(rawData, t), [rawData, t]);
   const [presenting, setPresenting] = useState(false);
+  const printing = usePrinting();
   const handlePresent = () => {
     void enterFullscreen(); // must start inside the click (user gesture)
     setPresenting(true);
   };
-  const periodLabel = REPORTING_PERIOD_OPTIONS.find((o) => o.id === period)?.label ?? period;
+  const periodLabel = t(REPORTING_PERIOD_OPTIONS.find((o) => o.id === period)?.label ?? period);
 
   // Safe fallback data while loading or in error state
   const kpi = data?.kpi;
@@ -47,9 +58,20 @@ export default function DashboardPage() {
   const infrastructure = data?.infrastructure;
   const teachersAndResearch = data?.teachersAndResearch;
 
-  const dormSupplyData = buildDormSupplySegments(students?.dormitorySupply);
+  const dormSupplyData = buildDormSupplySegments(students?.dormitorySupply).map((s) => ({
+    ...s,
+    name: t(s.name),
+  }));
+
+  const overview = useMemo(() => buildOverviewCharts(period, t), [period, t]);
+  const sections = useMemo(() => buildSectionSummaries(period, t), [period, t]);
+
+  // On paper the report replaces the screen layout; without data the page prints as it is.
+  const showReport = printing && !!data;
 
   return (
+    <>
+    <div className={showReport ? "print:hidden" : undefined}>
     <DashboardLayout
       period={period}
       onPeriodChange={setPeriod}
@@ -61,7 +83,7 @@ export default function DashboardPage() {
     >
       <div className="space-y-4 pb-6">
         {/* 7.1. KPI CARDS */}
-        <section aria-label="Asosiy ko'rsatkichlar">
+        <section aria-label={t("Asosiy ko'rsatkichlar")}>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
             {KPI_CARDS.map((card, index) => (
               <div
@@ -71,13 +93,16 @@ export default function DashboardPage() {
                 }
               >
                 <StatCard
-                  title={card.title}
-                  unit={card.unit}
+                  title={t(card.title)}
+                  unit={t(card.unit)}
                   value={kpi?.[card.valueKey] ?? 0}
                   icon={card.icon}
                   accentColor={card.accent}
-                  trendText={card.trendText}
-                  subMetrics={card.subMetrics}
+                  trendText={t(card.trendText)}
+                  subMetrics={card.subMetrics.map((m) => ({
+                    label: t(m.label),
+                    value: t(m.value),
+                  }))}
                   isLoading={isLoading}
                 />
               </div>
@@ -85,17 +110,33 @@ export default function DashboardPage() {
           </div>
         </section>
 
+        <DashboardSection title={t("Bo'limlar bo'yicha qisqacha")}>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+            {sections.map((section) => (
+              <SectionSummaryCard key={section.id} section={section} />
+            ))}
+          </div>
+        </DashboardSection>
+
+        <DashboardSection title={t("Besh yillik dinamika")}>
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            {overview.trends.map((chart) => (
+              <ActivityChartCard key={chart.title} chart={chart} />
+            ))}
+          </div>
+        </DashboardSection>
+
         {/* 7.2. TALABALAR — 3 TA DOUGHNUT CHART */}
         <DashboardSection
-          title="Talabalar kontingenti tuzilishi"
+          title={t("Talabalar kontingenti tuzilishi")}
         >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             {/* Chart 1: Talabalar fakultetlar kesimida */}
             <ChartCard
               accent="blue"
               className="lg:col-span-2"
-              title="Talabalar soni fakultetlar kesimida"
-              unit="nafar"
+              title={t("Talabalar soni fakultetlar kesimida")}
+              unit={t("nafar")}
               isLoading={isLoading}
               isError={isError}
               onRetry={refetch}
@@ -103,9 +144,9 @@ export default function DashboardPage() {
               <DoughnutChart
                 data={students?.byFaculty ?? []}
                 layout="side"
-                centerLabel="Jami talaba"
+                centerLabel={t("Jami talaba")}
                 centerValue={kpi?.totalStudents}
-                unit="nafar"
+                unit={t("nafar")}
                 height={200}
               />
             </ChartCard>
@@ -113,8 +154,8 @@ export default function DashboardPage() {
             {/* Chart 2: Talabalar ta'lim darajasi kesimida */}
             <ChartCard
               accent="blue"
-              title="Talabalar soni ta'lim darajasi kesimida"
-              unit="nafar"
+              title={t("Talabalar soni ta'lim darajasi kesimida")}
+              unit={t("nafar")}
               isLoading={isLoading}
               isError={isError}
               onRetry={refetch}
@@ -122,9 +163,9 @@ export default function DashboardPage() {
               <DoughnutChart
                 data={students?.byLevel ?? []}
                 layout="side"
-                centerLabel="Jami talaba"
+                centerLabel={t("Jami talaba")}
                 centerValue={kpi?.totalStudents}
-                unit="nafar"
+                unit={t("nafar")}
                 height={200}
               />
             </ChartCard>
@@ -132,8 +173,8 @@ export default function DashboardPage() {
             {/* Chart 3: Yotoqxona bilan ta'minlanganlik */}
             <ChartCard
               accent="blue"
-              title="Yotoqxona bilan ta'minlanganlik"
-              unit="nafar"
+              title={t("Yotoqxona bilan ta'minlanganlik")}
+              unit={t("nafar")}
               isLoading={isLoading}
               isError={isError}
               onRetry={refetch}
@@ -141,9 +182,9 @@ export default function DashboardPage() {
               <DoughnutChart
                 data={dormSupplyData}
                 layout="side"
-                centerLabel="Ta'minlanganlik"
+                centerLabel={t("Ta'minlanganlik")}
                 centerValue={formatPercentage(students?.dormitorySupply?.providedRate)}
-                unit="nafar"
+                unit={t("nafar")}
                 height={200}
               />
             </ChartCard>
@@ -152,21 +193,21 @@ export default function DashboardPage() {
 
         {/* 7.3. TALABALAR — BAR CHARTS */}
         <DashboardSection
-          title="Ta'lim shakllari va kurslar tahlili"
+          title={t("Ta'lim shakllari va kurslar tahlili")}
         >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             {/* Chart 4: Ta'lim turi kesimida */}
             <ChartCard
               accent="blue"
-              title="Ta'lim turi kesimida"
-              unit="nafar"
+              title={t("Ta'lim turi kesimida")}
+              unit={t("nafar")}
               isLoading={isLoading}
               isError={isError}
               onRetry={refetch}
             >
               <VerticalBarChart
                 data={students?.byType ?? []}
-                unit="nafar"
+                unit={t("nafar")}
                 barColor="#3E5BA1"
                 height={250}
               />
@@ -175,15 +216,15 @@ export default function DashboardPage() {
             {/* Chart 5: Kurslar kesimida */}
             <ChartCard
               accent="blue"
-              title="Kurslar kesimida"
-              unit="nafar"
+              title={t("Kurslar kesimida")}
+              unit={t("nafar")}
               isLoading={isLoading}
               isError={isError}
               onRetry={refetch}
             >
               <VerticalBarChart
                 data={students?.byCourse ?? []}
-                unit="nafar"
+                unit={t("nafar")}
                 barColor="#5C61A2"
                 height={250}
               />
@@ -191,23 +232,39 @@ export default function DashboardPage() {
           </div>
         </DashboardSection>
 
+        <DashboardSection title={t("Talabalar portreti")}>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {overview.portrait.map((chart) => (
+              <ActivityChartCard key={chart.title} chart={chart} donutLayout="stacked" />
+            ))}
+          </div>
+        </DashboardSection>
+
+        <DashboardSection title={t("Talabalar geografiyasi")}>
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            {overview.geography.map((chart) => (
+              <ActivityChartCard key={chart.title} chart={chart} donutLayout="stacked" />
+            ))}
+          </div>
+        </DashboardSection>
+
         {/* 7.4. INFRATUZILMA */}
         <DashboardSection
-          title="Infratuzilma va moddiy-texnik baza"
+          title={t("Infratuzilma va moddiy-texnik baza")}
         >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             {/* Chart 6: Universitet binolari va sig'imi */}
             <ChartCard
               accent="green"
-              title="Universitet binolari va sig'imi"
-              unit="o'rin"
+              title={t("Universitet binolari va sig'imi")}
+              unit={t("o'rin")}
               isLoading={isLoading}
               isError={isError}
               onRetry={refetch}
             >
               <BuildingCapacityChart
                 data={infrastructure?.buildings ?? []}
-                unit="o'rin"
+                unit={t("o'rin")}
                 height={270}
               />
             </ChartCard>
@@ -215,15 +272,15 @@ export default function DashboardPage() {
             {/* Chart 7: Yotoqxona sig'imi */}
             <ChartCard
               accent="green"
-              title="Yotoqxona sig'imi (Band va bo'sh o'rinlar)"
-              unit="o'rin"
+              title={t("Yotoqxona sig'imi (Band va bo'sh o'rinlar)")}
+              unit={t("o'rin")}
               isLoading={isLoading}
               isError={isError}
               onRetry={refetch}
             >
               <StackedBarChart
                 data={infrastructure?.dormitories ?? []}
-                unit="o'rin"
+                unit={t("o'rin")}
                 height={270}
               />
             </ChartCard>
@@ -232,23 +289,23 @@ export default function DashboardPage() {
 
         {/* 7.5. O'QITUVCHILAR VA ILMIY FAOLIYAT */}
         <DashboardSection
-          title="O'qituvchilar va ilmiy salohiyat"
+          title={t("O'qituvchilar va ilmiy salohiyat")}
         >
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
             {/* Chart 8: Ilmiy unvonlar */}
             <ChartCard
               accent="indigo"
-              title="Ilmiy unvonlar"
-              unit="nafar"
+              title={t("Ilmiy unvonlar")}
+              unit={t("nafar")}
               isLoading={isLoading}
               isError={isError}
               onRetry={refetch}
             >
               <DoughnutChart
                 data={teachersAndResearch?.byTitle ?? []}
-                centerLabel="Jami o'qituvchi"
+                centerLabel={t("Jami o'qituvchi")}
                 centerValue={kpi?.totalTeachers}
-                unit="nafar"
+                unit={t("nafar")}
                 height={240}
               />
             </ChartCard>
@@ -256,17 +313,17 @@ export default function DashboardPage() {
             {/* Chart 9: Ilmiy darajalar */}
             <ChartCard
               accent="indigo"
-              title="Ilmiy darajalar"
-              unit="nafar"
+              title={t("Ilmiy darajalar")}
+              unit={t("nafar")}
               isLoading={isLoading}
               isError={isError}
               onRetry={refetch}
             >
               <DoughnutChart
                 data={teachersAndResearch?.byDegree ?? []}
-                centerLabel="Jami o'qituvchi"
+                centerLabel={t("Jami o'qituvchi")}
                 centerValue={kpi?.totalTeachers}
-                unit="nafar"
+                unit={t("nafar")}
                 height={240}
               />
             </ChartCard>
@@ -274,8 +331,8 @@ export default function DashboardPage() {
             {/* Chart 10: Ilmiy nashrlar */}
             <ChartCard
               accent="indigo"
-              title="Ilmiy nashrlar"
-              unit="ta"
+              title={t("Ilmiy nashrlar")}
+              unit={t("ta")}
               isLoading={isLoading}
               isError={isError}
               onRetry={refetch}
@@ -287,12 +344,12 @@ export default function DashboardPage() {
                     name: item.category,
                   })) ?? []
                 }
-                centerLabel="Jami nashrlar"
+                centerLabel={t("Jami nashrlar")}
                 centerValue={teachersAndResearch?.publications.reduce(
                   (acc, curr) => acc + curr.count,
                   0
                 )}
-                unit="ta"
+                unit={t("ta")}
                 height={240}
               />
             </ChartCard>
@@ -301,12 +358,12 @@ export default function DashboardPage() {
 
         {/* 7.6. O'QITUVCHILAR FAKULTETLAR KESIMIDA */}
         <DashboardSection
-          title="O'qituvchilar fakultetlar kesimida"
+          title={t("O'qituvchilar fakultetlar kesimida")}
         >
           <ChartCard
               accent="indigo"
-            title="O'qituvchilar soni fakultetlar bo'yicha"
-            unit="nafar"
+            title={t("O'qituvchilar soni fakultetlar bo'yicha")}
+            unit={t("nafar")}
             isLoading={isLoading}
             isError={isError}
             onRetry={refetch}
@@ -321,7 +378,7 @@ export default function DashboardPage() {
                   phdCount: item.phdCount,
                 })) ?? []
               }
-              unit="nafar"
+              unit={t("nafar")}
               barColor="#5C61A2"
               allowSorting={true}
               minHeight={450}
@@ -337,5 +394,10 @@ export default function DashboardPage() {
         />
       )}
     </DashboardLayout>
+    </div>
+    {showReport && (
+      <PrintReport data={data} periodLabel={periodLabel} isSampleData={USES_SAMPLE_DATA} />
+    )}
+    </>
   );
 }

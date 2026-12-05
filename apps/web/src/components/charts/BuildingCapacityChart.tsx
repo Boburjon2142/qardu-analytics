@@ -10,8 +10,11 @@ import {
   Tooltip,
   ResponsiveContainer,
   Legend,
+  LabelList,
 } from "recharts";
+import { useT } from "@/i18n/LanguageProvider";
 import { CustomTooltip } from "./CustomTooltip";
+import { barLabel } from "./barLabel";
 import { useIsNarrow } from "./useIsNarrow";
 import { WrappedTick } from "./WrappedTick";
 import { BuildingCapacityData } from "@/features/dashboard/types";
@@ -21,18 +24,24 @@ export interface BuildingCapacityChartProps {
   data: BuildingCapacityData[];
   unit?: string;
   height?: number;
+  /** "presentation": larger text and values on the bars. */
+  variant?: "default" | "presentation";
 }
 
 export function BuildingCapacityChart({
   data,
   unit = "o'rin",
   height = 300,
+  variant = "default",
 }: BuildingCapacityChartProps) {
+  const t = useT();
   const narrow = useIsNarrow();
+  const big = variant === "presentation" && !narrow;
+  const labelStyle = { fill: "#FFFFFF", fontSize: 13, fontWeight: 700 };
   if (!data || data.length === 0) {
     return (
       <div className="flex items-center justify-center h-[300px] text-xs text-slate-400">
-        Ma&apos;lumot mavjud emas
+        {t("Ma'lumot mavjud emas")}
       </div>
     );
   }
@@ -52,7 +61,7 @@ export function BuildingCapacityChart({
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={chartData}
-          margin={{ top: 15, right: 15, left: -10, bottom: narrow ? 25 : 10 }}
+          margin={{ top: big ? 24 : 15, right: 15, left: -10, bottom: narrow ? 25 : 10 }}
         >
           <CartesianGrid
             strokeDasharray="3 3"
@@ -75,10 +84,14 @@ export function BuildingCapacityChart({
                   tickFormatter: (val: string) =>
                     val.length > 16 ? `${val.substring(0, 14)}…` : val,
                 }
-              : { tick: <WrappedTick />, height: 56 })}
+              : {
+                  // On slides the line length follows the room each building has.
+                  tick: <WrappedTick maxChars={big ? undefined : 14} fontSize={big ? 13 : 11} />,
+                  height: big ? 62 : 56,
+                })}
           />
           <YAxis
-            tick={{ fill: "#64748B", fontSize: 11 }}
+            tick={{ fill: "#64748B", fontSize: big ? 13 : 11 }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(val) => formatNumber(val)}
@@ -89,20 +102,26 @@ export function BuildingCapacityChart({
             verticalAlign="top"
             align="right"
             iconType="circle"
-            wrapperStyle={{ paddingBottom: 12, fontSize: 12 }}
+            wrapperStyle={{ paddingBottom: 12, fontSize: big ? 15 : 12 }}
           />
           <Bar
             dataKey="Loyiha sig'imi"
+            name={t("Loyiha sig'imi")}
             fill="#5C61A2" // Deep Indigo
             radius={[6, 6, 0, 0]}
             maxBarSize={36}
-          />
+          >
+            {big && <LabelList dataKey="capacity" position="center" angle={-90} formatter={barLabel} style={labelStyle} />}
+          </Bar>
           <Bar
             dataKey="Haqiqiy bandlik"
+            name={t("Haqiqiy bandlik")}
             fill="#5099AC" // Accent Cyan
             radius={[6, 6, 0, 0]}
             maxBarSize={36}
-          />
+          >
+            {big && <LabelList dataKey="occupancy" position="center" angle={-90} formatter={barLabel} style={labelStyle} />}
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>

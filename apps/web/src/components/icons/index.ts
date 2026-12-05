@@ -5,3 +5,6 @@ export { FacultiesIcon } from "./FacultiesIcon";
 export { GraduatesIcon } from "./GraduatesIcon";
 export { ResearchIcon } from "./ResearchIcon";
 export { AdmissionsIcon } from "./AdmissionsIcon";
+export { EducationIcon } from "./EducationIcon";
+export { SportsIcon } from "./SportsIcon";
+export { FinanceIcon } from "./FinanceIcon";

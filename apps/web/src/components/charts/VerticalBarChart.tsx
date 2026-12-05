@@ -10,8 +10,13 @@ import {
   Tooltip,
   ResponsiveContainer,
   Cell,
+  LabelList,
 } from "recharts";
+import { useT } from "@/i18n/LanguageProvider";
 import { CustomTooltip } from "./CustomTooltip";
+import { barLabel } from "./barLabel";
+import { useIsNarrow } from "./useIsNarrow";
+import { WrappedTick } from "./WrappedTick";
 
 export interface VerticalBarItem {
   id?: string;
@@ -27,6 +32,8 @@ export interface VerticalBarChartProps<T extends VerticalBarItem = VerticalBarIt
   height?: number;
   barColor?: string;
   showGrid?: boolean;
+  /** "presentation": larger text and a value on top of every bar. */
+  variant?: "default" | "presentation";
 }
 
 export function VerticalBarChart<T extends VerticalBarItem = VerticalBarItem>({
@@ -35,11 +42,18 @@ export function VerticalBarChart<T extends VerticalBarItem = VerticalBarItem>({
   height = 280,
   barColor = "#3E5BA1",
   showGrid = true,
+  variant = "default",
 }: VerticalBarChartProps<T>) {
+  const big = variant === "presentation";
+  const phone = useIsNarrow();
+  const fontSize = big && !phone ? 14 : 11;
+  const t = useT();
+  // On the narrowest phones more than three labels collide unless slanted.
+  const slant = useIsNarrow(380) && data.length > 3;
   if (!data || data.length === 0) {
     return (
       <div className="flex items-center justify-center h-[280px] text-xs text-slate-400">
-        Ma&apos;lumot mavjud emas
+        {t("Ma'lumot mavjud emas")}
       </div>
     );
   }
@@ -55,7 +69,7 @@ export function VerticalBarChart<T extends VerticalBarItem = VerticalBarItem>({
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={chartData}
-          margin={{ top: 15, right: 10, left: -10, bottom: 25 }}
+          margin={{ top: big ? 28 : 15, right: 10, left: -10, bottom: big ? 4 : 25 }}
         >
           {showGrid && (
             <CartesianGrid
@@ -71,22 +85,35 @@ export function VerticalBarChart<T extends VerticalBarItem = VerticalBarItem>({
             axisLine={{ stroke: "#E2E8F0" }}
             tickLine={false}
             interval={0}
-            dy={8}
+            dy={big && !slant ? 0 : 8}
+            {...(slant
+              ? { angle: -40, textAnchor: "end" as const, height: 56 }
+              : big
+                ? { tick: <WrappedTick fontSize={fontSize} maxLines={2} />, height: 48 }
+                : {})}
           />
           <YAxis
-            tick={{ fill: "#64748B", fontSize: 11 }}
+            tick={{ fill: "#64748B", fontSize: big && !phone ? 13 : 11 }}
             axisLine={false}
             tickLine={false}
-            tickFormatter={(val) => (val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val)}
+            tickFormatter={(val) => (val >= 1000 ? `${Number((val / 1000).toFixed(1))}k` : val)}
             dx={-4}
           />
           <Tooltip content={<CustomTooltip defaultUnit={unit} />} />
           <Bar
             dataKey="value"
             radius={[6, 6, 0, 0]}
-            maxBarSize={48}
+            maxBarSize={big ? 80 : 48}
             animationDuration={600}
           >
+            {big && (
+              <LabelList
+                dataKey="value"
+                position="top"
+                formatter={(val: number) => (unit === "%" ? `${val}%` : barLabel(val))}
+                style={{ fill: "#0F172A", fontSize: phone ? 11 : 16, fontWeight: 700 }}
+              />
+            )}
             {chartData.map((entry, index) => (
               <Cell
                 key={`bar-cell-${entry.id || index}`}

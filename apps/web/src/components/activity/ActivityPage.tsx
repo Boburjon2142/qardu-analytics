@@ -1,0 +1,99 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { DashboardSection } from "@/components/dashboard/DashboardSection";
+import { StatCard } from "@/components/dashboard/StatCard";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { enterFullscreen } from "@/components/presentation/fullscreen";
+import type { PresentationMode as Presentation } from "@/components/presentation/PresentationMode";
+import { usePrinting } from "@/components/print/usePrinting";
+import { REPORTING_PERIOD_OPTIONS } from "@/data/mocks/dashboard.mock";
+import {
+  type ActivityView,
+  type BuildActivityView,
+} from "@/features/activity/types";
+import type { ReportingPeriod } from "@/features/dashboard/types";
+import { useT } from "@/i18n/LanguageProvider";
+import { ActivityChartCard } from "./ActivityChartCard";
+import { ActivityPrintReport } from "./ActivityPrintReport";
+import { buildActivitySlides } from "./activitySlides";
+
+// Loaded on demand: the slideshow is only needed after the button is pressed.
+const PresentationMode = dynamic(
+  () => import("@/components/presentation/PresentationMode").then((m) => m.PresentationMode),
+  { ssr: false }
+) as typeof Presentation<ActivityView>;
+
+/**
+ * Public page of one activity area: KPI cards and chart sections over synthetic sample data,
+ * with its own paper version.
+ */
+export function ActivityPage({ title, buildView }: { title: string; buildView: BuildActivityView }) {
+  const t = useT();
+  const [period, setPeriod] = useState<ReportingPeriod>("2024-2025");
+  const view = useMemo(() => buildView(period, t), [buildView, period, t]);
+  const printing = usePrinting();
+  const [presenting, setPresenting] = useState(false);
+  const slides = useMemo(() => buildActivitySlides(view), [view]);
+  const handlePresent = () => {
+    void enterFullscreen(); // must start inside the click (user gesture)
+    setPresenting(true);
+  };
+  const periodLabel = t(REPORTING_PERIOD_OPTIONS.find((o) => o.id === period)?.label ?? period);
+
+  return (
+    <>
+      <div className={printing ? "print:hidden" : undefined}>
+        <DashboardLayout
+          title={title}
+          breadcrumb={title}
+          isSampleData
+          period={period}
+          onPeriodChange={setPeriod}
+          onPresent={handlePresent}
+        >
+          <div className="space-y-4 pb-6">
+            <section aria-label={t("Asosiy ko'rsatkichlar")}>
+              <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 2xl:grid-cols-4">
+                {view.cards.map((card) => (
+                  <div key={card.id} className="[&>*]:h-full">
+                    <StatCard
+                      title={card.title}
+                      value={card.value}
+                      unit={card.unit}
+                      icon={card.icon}
+                      accentColor={card.accent}
+                      trendText={card.note}
+                      subMetrics={card.subMetrics}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {view.sections.map((section) => (
+              <DashboardSection key={section.title} title={t(section.title)}>
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                  {section.charts.map((chart) => (
+                    <ActivityChartCard key={chart.title} chart={chart} />
+                  ))}
+                </div>
+              </DashboardSection>
+            ))}
+          </div>
+          {presenting && (
+            <PresentationMode
+              data={view}
+              slides={slides}
+              isSampleData
+              periodLabel={periodLabel}
+              onClose={() => setPresenting(false)}
+            />
+          )}
+        </DashboardLayout>
+      </div>
+      {printing && <ActivityPrintReport title={title} view={view} periodLabel={periodLabel} />}
+    </>
+  );
+}

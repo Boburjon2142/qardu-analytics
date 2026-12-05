@@ -7,8 +7,9 @@ import type { DashboardDataset } from "@/features/dashboard/types";
 import { SampleDataNotice } from "@/components/layout/SampleDataNotice";
 import { USES_SAMPLE_DATA } from "@/features/dashboard/services/dashboardRepository";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/LanguageProvider";
 import { exitFullscreen, isFullscreen } from "./fullscreen";
-import { SLIDES, type SlideContext } from "./slides";
+import { SLIDES, type SlideContext, type SlideDef } from "./slides";
 
 const BAR_HEIGHT = 64;
 const AUTOPLAY_MS = 12_000;
@@ -53,6 +54,12 @@ export function computeStage(viewportW: number, viewportH: number): StageLayout 
   return { stage: true, wide: landscape, width, height, scale, availableHeight };
 }
 
+function bannerHeight(layout: StageLayout, opening: boolean): number {
+  if (!layout.stage) return 132;
+  if (!layout.wide) return 88;
+  return opening ? 172 : 144;
+}
+
 function useViewport() {
   const [size, setSize] = useState({ w: 1280, h: 720 });
   useEffect(() => {
@@ -68,8 +75,11 @@ function useViewport() {
   return size;
 }
 
-interface PresentationModeProps {
-  data: DashboardDataset;
+interface PresentationModeProps<D> {
+  data: D;
+  /** Defaults to the university page slides, which expect its dataset. */
+  slides?: SlideDef<D>[];
+  isSampleData?: boolean;
   periodLabel: string;
   onClose: () => void;
 }
@@ -77,7 +87,14 @@ interface PresentationModeProps {
 const iconButton =
   "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
-export function PresentationMode({ data, periodLabel, onClose }: PresentationModeProps) {
+export function PresentationMode<D = DashboardDataset>({
+  data,
+  slides = SLIDES as unknown as SlideDef<D>[],
+  isSampleData = USES_SAMPLE_DATA,
+  periodLabel,
+  onClose,
+}: PresentationModeProps<D>) {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const [autoplay, setAutoplay] = useState(false);
   const viewport = useViewport();
@@ -86,7 +103,7 @@ export function PresentationMode({ data, periodLabel, onClose }: PresentationMod
   const closedRef = useRef(false);
   const enteredFullscreenRef = useRef(false);
   const touchRef = useRef<{ x: number; y: number } | null>(null);
-  const total = SLIDES.length;
+  const total = slides.length;
 
   const next = useCallback(() => setIndex((i) => (i + 1) % total), [total]);
   const prev = useCallback(() => setIndex((i) => (i - 1 + total) % total), [total]);
@@ -199,8 +216,12 @@ export function PresentationMode({ data, periodLabel, onClose }: PresentationMod
     }
   };
 
-  const slide = SLIDES[index];
-  const ctx: SlideContext = { data, wide: layout.wide, stage: layout.stage };
+  const slide = slides[index];
+  const ctx: SlideContext<D> = { data, wide: layout.wide, stage: layout.stage, t };
+
+  // Wide landscape stage: the text sits beside the building instead of over it.
+  const roomy = layout.stage && layout.wide;
+  const portrait = layout.stage && !layout.wide;
 
   const frame = (
     <div
@@ -210,25 +231,56 @@ export function PresentationMode({ data, periodLabel, onClose }: PresentationMod
         layout.stage ? "h-full p-6" : "min-h-full p-4 sm:p-5"
       )}
     >
-      <header className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary sm:text-sm">
-            QarshiDU Statistika · {periodLabel}
-          </p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            {slide.title}
-          </h2>
-        </div>
-        <div className="flex shrink-0 items-center gap-3">
-          {USES_SAMPLE_DATA && <SampleDataNotice variant="badge" />}
-          <Image
-            src="/assets/logo-oz-dark-text.svg"
-            alt="QarshiDU logotipi"
-            width={84}
-            height={48}
-            className="hidden shrink-0 sm:block"
-            priority
-          />
+      {/* Campus banner; taller on the opening slide, slim where charts need the room. */}
+      <header
+        className="relative shrink-0 overflow-hidden rounded-2xl bg-brand-navy text-white shadow-card"
+        style={{ height: bannerHeight(layout, index === 0) }}
+      >
+        <Image
+          src="/assets/banner-university.png"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover object-[center_28%]"
+          priority
+        />
+        {/* Shading behind the text; the centre stays clear so the building sign is readable. */}
+        <div
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-0",
+            roomy
+              ? "bg-[linear-gradient(90deg,rgba(13,22,103,0.94)_0%,rgba(13,22,103,0.82)_24%,rgba(13,22,103,0)_40%,rgba(13,22,103,0)_76%,rgba(13,22,103,0.75)_100%)]"
+              : "bg-brand-navy-dark/70"
+          )}
+        />
+        <div className="relative flex h-full items-center justify-between gap-4 px-4 sm:px-6">
+          <div className={cn("min-w-0", roomy && "max-w-[36%] [text-shadow:0_2px_8px_rgba(13,22,103,0.75)]")}>
+            <p className="text-xs font-bold uppercase tracking-widest text-white/85 sm:text-sm">
+              {periodLabel}
+            </p>
+            <h2 className={cn(
+                "mt-1 text-2xl font-extrabold leading-tight tracking-tight [text-wrap:balance]",
+                roomy ? "text-[27px]" : "sm:text-3xl"
+              )}>
+              {t(slide.title)}
+            </h2>
+          </div>
+          <div className={cn("flex shrink-0 flex-col items-end", portrait ? "gap-1" : "gap-2")}>
+            <Image
+              src={`/assets/logo-${t("oz")}-light-text.svg`}
+              alt={t("QarshiDU logotipi")}
+              width={112}
+              height={64}
+              className={cn(
+                "hidden object-contain sm:block",
+                // The slim portrait banner has to hold the logo and the badge together.
+                portrait ? "h-[42px] w-[74px]" : "h-[64px] w-[112px]"
+              )}
+              priority
+            />
+            {isSampleData && <SampleDataNotice variant="badge" />}
+          </div>
         </div>
       </header>
       {slide.render(ctx)}
@@ -240,7 +292,7 @@ export function PresentationMode({ data, periodLabel, onClose }: PresentationMod
       ref={rootRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Taqdimot rejimi"
+      aria-label={t("Taqdimot rejimi")}
       tabIndex={-1}
       className="no-print fixed inset-0 z-[100] flex h-dvh flex-col bg-canvas text-slate-900 outline-none"
     >
@@ -285,12 +337,12 @@ export function PresentationMode({ data, periodLabel, onClose }: PresentationMod
           <span className="tabular-nums">
             {index + 1} / {total}
           </span>
-          <span className="ml-2 hidden font-medium text-slate-500 lg:inline">{slide.title}</span>
-          <span className="sr-only">. {slide.title}</span>
+          <span className="ml-2 hidden font-medium text-slate-500 lg:inline">{t(slide.title)}</span>
+          <span className="sr-only">. {t(slide.title)}</span>
         </p>
 
         <div className="flex items-center gap-1.5">
-          <button type="button" className={iconButton} onClick={prev} aria-label="Oldingi slayd">
+          <button type="button" className={iconButton} onClick={prev} aria-label={t("Oldingi slayd")}>
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
           <button
@@ -298,8 +350,8 @@ export function PresentationMode({ data, periodLabel, onClose }: PresentationMod
             className={cn(iconButton, autoplay && "border-primary bg-primary/10 text-primary")}
             onClick={() => setAutoplay((v) => !v)}
             aria-pressed={autoplay}
-            aria-label={autoplay ? "Avtomatik almashtirishni to'xtatish" : "Avtomatik almashtirish"}
-            title={autoplay ? "Avtomatik almashtirishni to'xtatish" : "Avtomatik almashtirish"}
+            aria-label={t(autoplay ? "Avtomatik almashtirishni to'xtatish" : "Avtomatik almashtirish")}
+            title={t(autoplay ? "Avtomatik almashtirishni to'xtatish" : "Avtomatik almashtirish")}
           >
             {autoplay ? (
               <Pause className="h-5 w-5" aria-hidden="true" />
@@ -307,19 +359,19 @@ export function PresentationMode({ data, periodLabel, onClose }: PresentationMod
               <Play className="h-5 w-5" aria-hidden="true" />
             )}
           </button>
-          <button type="button" className={iconButton} onClick={next} aria-label="Keyingi slayd">
+          <button type="button" className={iconButton} onClick={next} aria-label={t("Keyingi slayd")}>
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         <div className="flex flex-1 items-center justify-end gap-3">
-          <div className="hidden items-center md:flex" role="group" aria-label="Slaydlar">
-            {SLIDES.map((s, i) => (
+          <div className="hidden items-center md:flex" role="group" aria-label={t("Slaydlar")}>
+            {slides.map((s, i) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setIndex(i)}
-                aria-label={`${i + 1}-slayd: ${s.title}`}
+                aria-label={t("{number}-slayd: {title}", { number: i + 1, title: t(s.title) })}
                 aria-current={i === index ? "true" : undefined}
                 className="group p-1.5 focus:outline-none"
               >
@@ -335,11 +387,11 @@ export function PresentationMode({ data, periodLabel, onClose }: PresentationMod
           <button
             type="button"
             onClick={close}
-            aria-label="Taqdimot rejimidan chiqish"
+            aria-label={t("Taqdimot rejimidan chiqish")}
             className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-slate-900 px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <X className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Chiqish</span>
+            <span className="hidden sm:inline">{t("Chiqish")}</span>
           </button>
         </div>
       </footer>

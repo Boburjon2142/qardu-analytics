@@ -10,7 +10,9 @@ import {
   Tooltip,
   ResponsiveContainer,
   Cell,
+  LabelList,
 } from "recharts";
+import { useT } from "@/i18n/LanguageProvider";
 import {
   ArrowUpDown,
   ArrowDownWideNarrow,
@@ -19,6 +21,8 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { CustomTooltip } from "./CustomTooltip";
+import { barLabel } from "./barLabel";
+import { wrapLabel } from "./WrappedTick";
 import { formatNumber } from "@/lib/formatters";
 
 export interface HorizontalBarItem {
@@ -42,6 +46,40 @@ export interface HorizontalBarChartProps<T extends HorizontalBarItem = Horizonta
   showToolbar?: boolean;
   /** Fixed chart height; overrides the data-driven height. */
   height?: number;
+  /** Room for the category names. */
+  labelWidth?: number;
+  /** "presentation": larger text and a value at the end of every bar. */
+  variant?: "default" | "presentation";
+}
+
+/**
+ * Category name beside a bar. Wrapped here because Recharts' own wrapping measures the text
+ * without the tick font and lets long names run off the left edge.
+ */
+function CategoryTick({
+  x = 0,
+  y = 0,
+  payload,
+  maxChars,
+  fontSize,
+}: {
+  x?: number;
+  y?: number;
+  payload?: { value: string };
+  maxChars: number;
+  fontSize: number;
+}) {
+  const lines = wrapLabel(payload?.value ?? "", maxChars, 3);
+  const lineHeight = fontSize + 1;
+  return (
+    <text x={x} y={y} textAnchor="end" fill="#1E293B" fontSize={fontSize} fontWeight={500}>
+      {lines.map((line, i) => (
+        <tspan key={i} x={x} dy={i === 0 ? 4 - ((lines.length - 1) * lineHeight) / 2 : lineHeight}>
+          {line}
+        </tspan>
+      ))}
+    </text>
+  );
 }
 
 export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarItem>({
@@ -52,7 +90,12 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
   minHeight = 460,
   showToolbar = true,
   height,
+  labelWidth = 190,
+  variant = "default",
 }: HorizontalBarChartProps<T>) {
+  const big = variant === "presentation";
+  const fontSize = big ? 14 : 12;
+  const t = useT();
   const [sortOrder, setSortOrder] = useState<"desc" | "asc" | "dsc" | "default">("desc");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -94,7 +137,7 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
   if (!data || data.length === 0) {
     return (
       <div className="flex items-center justify-center h-[300px] text-xs text-slate-400">
-        Ma&apos;lumot mavjud emas
+        {t("Ma'lumot mavjud emas")}
       </div>
     );
   }
@@ -113,7 +156,7 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Fakultet nomi bo'yicha qidirish..."
+            placeholder={t("Fakultet nomi bo'yicha qidirish...")}
             className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white transition-all"
           />
         </div>
@@ -122,36 +165,36 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
         {allowSorting && (
           <div className="flex items-center gap-2 self-end sm:self-center">
             <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">
-              Saralash:
+              {t("Saralash:")}
             </span>
             <button
               type="button"
               onClick={cycleSort}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 rounded-xl transition-colors border border-slate-200/60"
-              title="Saralash tartibi"
+              title={t("Saralash tartibi")}
             >
               {sortOrder === "desc" && (
                 <>
                   <ArrowDownWideNarrow className="w-3.5 h-3.5 text-primary" />
-                  <span>Jami o&apos;qituvchilar (kamayish)</span>
+                  <span>{t("Jami o'qituvchilar (kamayish)")}</span>
                 </>
               )}
               {sortOrder === "asc" && (
                 <>
                   <ArrowUpNarrowWide className="w-3.5 h-3.5 text-primary" />
-                  <span>Jami o&apos;qituvchilar (o&apos;sish)</span>
+                  <span>{t("Jami o'qituvchilar (o'sish)")}</span>
                 </>
               )}
               {sortOrder === "dsc" && (
                 <>
                   <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Fan doktorlari bo&apos;yicha</span>
+                  <span>{t("Fan doktorlari bo'yicha")}</span>
                 </>
               )}
               {sortOrder === "default" && (
                 <>
                   <ArrowUpDown className="w-3.5 h-3.5" />
-                  <span>Birlamchi ro&apos;yxat</span>
+                  <span>{t("Birlamchi ro'yxat")}</span>
                 </>
               )}
             </button>
@@ -162,7 +205,7 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
 
       {chartData.length === 0 ? (
         <div className="py-12 text-center text-xs text-slate-500">
-          &ldquo;{searchQuery}&rdquo; so&apos;rovi bo&apos;yicha fakultet topilmadi.
+          {t("“{query}” so'rovi bo'yicha fakultet topilmadi.", { query: searchQuery })}
         </div>
       ) : (
         /* Horizontal Bar Chart Canvas */
@@ -171,7 +214,7 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
             <BarChart
               layout="vertical"
               data={chartData}
-              margin={{ top: 10, right: 30, left: 10, bottom: 10 }}
+              margin={{ top: 10, right: big ? 64 : 30, left: 10, bottom: big ? 0 : 10 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
@@ -181,7 +224,7 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
               />
               <XAxis
                 type="number"
-                tick={{ fill: "#64748B", fontSize: 11 }}
+                tick={{ fill: "#64748B", fontSize: big ? 13 : 11 }}
                 axisLine={{ stroke: "#E2E8F0" }}
                 tickLine={false}
                 tickFormatter={(val) => formatNumber(val)}
@@ -189,19 +232,34 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
               <YAxis
                 type="category"
                 dataKey="name"
-                tick={{ fill: "#1E293B", fontSize: 12, fontWeight: 500 }}
+                tick={
+                  // About 0.58em per character.
+                  <CategoryTick
+                    fontSize={fontSize}
+                    maxChars={Math.floor((labelWidth - 10) / (fontSize * 0.58))}
+                  />
+                }
                 axisLine={false}
                 tickLine={false}
-                width={190}
+                width={labelWidth}
                 interval={0}
               />
               <Tooltip content={<CustomTooltip defaultUnit={unit} />} />
               <Bar
                 dataKey="value"
                 radius={[0, 6, 6, 0]}
-                barSize={20}
+                barSize={big ? undefined : 20}
+                maxBarSize={big ? 34 : undefined}
                 animationDuration={600}
               >
+                {big && (
+                  <LabelList
+                    dataKey="value"
+                    position="right"
+                    formatter={barLabel}
+                    style={{ fill: "#0F172A", fontSize: 14, fontWeight: 700 }}
+                  />
+                )}
                 {chartData.map((entry, index) => (
                   <Cell
                     key={`hbar-cell-${entry.id || index}`}

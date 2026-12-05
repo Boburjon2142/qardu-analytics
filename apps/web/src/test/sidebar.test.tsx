@@ -8,16 +8,30 @@ describe("AppSidebar Component", () => {
     localStorage.clear();
   });
 
-  it("renders all 7 required navigation items", () => {
+  it("renders the 5 activity sections in order", () => {
+    localStorage.setItem("qardu_sidebar_collapsed", "false");
     render(<AppSidebar mobileOpen={false} onMobileClose={() => {}} />);
 
-    expect(screen.getByText("Universitet")).toBeInTheDocument();
-    expect(screen.getByText("Ko'rsatkichlar")).toBeInTheDocument();
-    expect(screen.getByText("Qabul")).toBeInTheDocument();
-    expect(screen.getByText("Bo'limlar")).toBeInTheDocument();
-    expect(screen.getByText("Fakultetlar")).toBeInTheDocument();
-    expect(screen.getByText("Bitiruvchilar")).toBeInTheDocument();
-    expect(screen.getByText("Ilmiy faoliyat")).toBeInTheDocument();
+    const labels = [
+      "Universitet",
+      "O'quv faoliyati",
+      "Ilmiy faoliyat",
+      "Ma'naviy-ma'rifiy va sport",
+      "Moliyaviy faoliyat",
+    ];
+    const nodes = labels.map((label) => screen.getByText(label));
+    nodes.slice(1).forEach((node, i) => {
+      expect(nodes[i].compareDocumentPosition(node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+  });
+
+  it("links to the alumni portal in a new tab, also when collapsed", () => {
+    render(<AppSidebar mobileOpen={false} onMobileClose={() => {}} />);
+
+    const link = screen.getByRole("link", { name: /Bitiruvchilar portali/ });
+    expect(link).toHaveAttribute("href", "https://alumni.qarshidu.uz/");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noreferrer");
   });
 
   it("is collapsed by default and persists expanded toggle in localStorage", () => {

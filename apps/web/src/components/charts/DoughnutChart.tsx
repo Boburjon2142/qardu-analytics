@@ -7,6 +7,7 @@ import {
   Cell,
   ResponsiveContainer,
 } from "recharts";
+import { useT } from "@/i18n/LanguageProvider";
 import { formatNumber, formatPercentage } from "@/lib/formatters";
 
 export interface DoughnutSegment {
@@ -29,6 +30,8 @@ export interface DoughnutChartProps<T extends DoughnutSegment = DoughnutSegment>
   layout?: "stacked" | "side";
   /** "presentation": text scales with the ring and the legend is never clipped. */
   variant?: "default" | "presentation";
+  /** Show every legend row instead of scrolling a long stacked legend. */
+  fullLegend?: boolean;
 }
 
 const DEFAULT_PALETTE = [
@@ -56,7 +59,9 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
   showLegend = true,
   layout = "stacked",
   variant = "default",
+  fullLegend = false,
 }: DoughnutChartProps<T>) {
+  const t = useT();
   const side = layout === "side";
   const big = variant === "presentation";
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -70,7 +75,7 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
   if (!data || data.length === 0) {
     return (
       <div className="flex items-center justify-center h-[260px] text-xs text-slate-400">
-        Ma&apos;lumot mavjud emas
+        {t("Ma'lumot mavjud emas")}
       </div>
     );
   }
@@ -176,7 +181,7 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
                   className="text-[9px] font-medium text-slate-500 uppercase tracking-normal leading-tight"
                   style={big ? { fontSize: labelSize, lineHeight: 1.2 } : undefined}
                 >
-                  {centerLabel}
+                  {t(centerLabel)}
                 </span>
                 <span
                   className="whitespace-nowrap text-xl font-black text-slate-900 tracking-tight tabular-nums"
@@ -204,18 +209,18 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
           className={
             side
               ? `min-w-0 w-full md:border-l md:border-slate-100 md:pl-5 ${
-                big ? "md:w-[38rem] md:flex-none" : "flex-1"
+                big ? "md:grow-0 md:basis-[38rem]" : "flex-1"
               } ${
                 chartData.length > 6
                   ? `space-y-0.5 md:space-y-0 md:gap-x-8 ${big ? "md:columns-[24rem]" : "md:columns-[17rem]"}`
                   : "space-y-0.5"
               }`
               : `w-full mt-4 pt-3 border-t border-slate-100 space-y-1 pr-1 ${
-                  big ? "" : "max-h-[170px] overflow-y-auto"
+                  big || fullLegend ? "" : "max-h-[170px] overflow-y-auto"
                 }`
           }
           style={
-            !side && !big && chartData.length > 6
+            !side && !big && !fullLegend && chartData.length > 6
               ? {
                   maskImage: "linear-gradient(to bottom, #000 82%, transparent 100%)",
                   WebkitMaskImage: "linear-gradient(to bottom, #000 82%, transparent 100%)",
@@ -232,7 +237,9 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
                 activeIndex === idx ? "bg-slate-100" : "hover:bg-slate-50"
               }`}
               style={
-                big ? { fontSize: legendSize, paddingBlock: Math.round(legendSize * 0.3) } : undefined
+                big
+                  ? { fontSize: legendSize, lineHeight: 1.35, paddingBlock: Math.round(legendSize * 0.2) }
+                  : undefined
               }
             >
               <div className="flex items-center gap-2 min-w-0 pr-2">
@@ -243,7 +250,7 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
                     ...(big ? { width: legendSize * 0.7, height: legendSize * 0.7 } : {}),
                   }}
                 />
-                <span className="text-slate-700 truncate font-medium" title={item.name}>
+                <span className={`text-slate-700 font-medium ${big ? "" : "truncate"}`} title={item.name}>
                   {item.name}
                 </span>
               </div>
