@@ -102,7 +102,7 @@ export function AppHeader({
           {/* Last updated indicator (Desktop) */}
           {lastUpdated && (
             <div
-              className="hidden xl:flex items-center text-xs text-white/80 mr-1 py-1 px-2.5 rounded-full bg-white/10 border border-white/15"
+              className="hidden xl:flex items-center text-xs text-white/80 mr-1 py-1 px-2.5 rounded-lg bg-white/10 border border-white/15"
               title={t("Ma'lumotlar oxirgi marta yangilangan vaqti")}
             >
               <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block mr-1.5 animate-pulse" />

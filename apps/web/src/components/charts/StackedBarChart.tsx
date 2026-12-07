@@ -113,7 +113,7 @@ export function StackedBarChart({
             name={t("Bo'sh o'rinlar")}
             stackId="dorm"
             fill="#539883" // Success Green
-            radius={[6, 6, 0, 0]}
+            radius={[3, 3, 0, 0]}
             maxBarSize={big ? 80 : 48}
           >
             {big && <LabelList dataKey="totalCapacity" position="top" formatter={(v: number) => t("Jami {value}", { value: barLabel(v) }).replace(/ /g, "\u00a0")} style={labelStyle} />}

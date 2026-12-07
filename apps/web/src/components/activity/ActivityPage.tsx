@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { DashboardSection } from "@/components/dashboard/DashboardSection";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { StatDetailDialog } from "@/components/dashboard/StatDetailDialog";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { enterFullscreen } from "@/components/presentation/fullscreen";
 import type { PresentationMode as Presentation } from "@/components/presentation/PresentationMode";
@@ -35,6 +36,7 @@ export function ActivityPage({ title, buildView }: { title: string; buildView: B
   const view = useMemo(() => buildView(period, t), [buildView, period, t]);
   const printing = usePrinting();
   const [presenting, setPresenting] = useState(false);
+  const [openCard, setOpenCard] = useState<number | null>(null);
   const slides = useMemo(() => buildActivitySlides(view), [view]);
   const handlePresent = () => {
     void enterFullscreen(); // must start inside the click (user gesture)
@@ -56,7 +58,7 @@ export function ActivityPage({ title, buildView }: { title: string; buildView: B
           <div className="space-y-4 pb-6">
             <section aria-label={t("Asosiy ko'rsatkichlar")}>
               <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 2xl:grid-cols-4">
-                {view.cards.map((card) => (
+                {view.cards.map((card, index) => (
                   <div key={card.id} className="[&>*]:h-full">
                     <StatCard
                       title={card.title}
@@ -66,6 +68,7 @@ export function ActivityPage({ title, buildView }: { title: string; buildView: B
                       accentColor={card.accent}
                       trendText={card.note}
                       subMetrics={card.subMetrics}
+                      onOpen={() => setOpenCard(index)}
                     />
                   </div>
                 ))}
@@ -82,6 +85,16 @@ export function ActivityPage({ title, buildView }: { title: string; buildView: B
               </DashboardSection>
             ))}
           </div>
+          {openCard !== null && view.cards[openCard] && (
+            <StatDetailDialog
+              detail={{
+                ...view.cards[openCard],
+                // Cards and sections share one order (see ActivityView).
+                charts: view.sections[openCard]?.charts ?? [],
+              }}
+              onClose={() => setOpenCard(null)}
+            />
+          )}
           {presenting && (
             <PresentationMode
               data={view}

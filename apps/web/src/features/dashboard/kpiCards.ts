@@ -4,6 +4,8 @@ import type { DormitorySupplyData, KpiSummary } from "./types";
 /** Single source of truth for the headline KPI cards (dashboard and presentation mode). */
 export interface KpiCardConfig {
   id: "students" | "faculties" | "teachers";
+  /** Path segment of the detail page, /korsatkichlar/<slug>. */
+  slug: string;
   title: string;
   unit: string;
   valueKey: keyof Pick<KpiSummary, "totalStudents" | "totalFaculties" | "totalTeachers">;
@@ -16,6 +18,7 @@ export interface KpiCardConfig {
 export const KPI_CARDS: KpiCardConfig[] = [
   {
     id: "students",
+    slug: "talabalar",
     title: "Talabalar",
     unit: "nafar",
     valueKey: "totalStudents",
@@ -30,6 +33,7 @@ export const KPI_CARDS: KpiCardConfig[] = [
   },
   {
     id: "faculties",
+    slug: "fakultetlar",
     title: "Fakultetlar",
     unit: "ta",
     valueKey: "totalFaculties",
@@ -44,6 +48,7 @@ export const KPI_CARDS: KpiCardConfig[] = [
   },
   {
     id: "teachers",
+    slug: "xodimlar",
     title: "Xodimlar",
     unit: "nafar",
     valueKey: "totalTeachers",

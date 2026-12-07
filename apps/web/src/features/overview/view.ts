@@ -17,7 +17,7 @@ import type { TFunction } from "@/i18n/LanguageProvider";
 import { formatNumber } from "@/lib/formatters";
 
 /** How many of the five years each reporting period has seen. */
-const YEARS_UNTIL: Record<ReportingPeriod, number> = {
+export const YEARS_UNTIL: Record<ReportingPeriod, number> = {
   "2022-2023": 3,
   "2023-2024": 4,
   "2024-2025": 5,

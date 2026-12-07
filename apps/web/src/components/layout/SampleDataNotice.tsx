@@ -26,7 +26,7 @@ export function SampleDataNotice({ variant = "bar", className }: SampleDataNotic
         role="note"
         title={t(MESSAGE)}
         className={cn(
-          "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900",
+          "inline-flex shrink-0 items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900",
           className
         )}
       >

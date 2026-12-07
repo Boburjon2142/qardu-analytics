@@ -9,6 +9,8 @@ export interface NamedCount {
   /** People, items, or a percentage for rate series. */
   count: number;
   color?: string;
+  /** "total" marks a bridge column that starts from zero (bridge charts only). */
+  kind?: "total";
 }
 
 export interface ActivityCard {
@@ -23,19 +25,24 @@ export interface ActivityCard {
 }
 
 export interface ActivityChart {
-  /** "hbars" suits long category lists such as districts. */
-  type: "donut" | "bars" | "hbars";
+  /** "hbars" suits long category lists; "bridge" walks from a start total to an end total through signed steps. */
+  type: "donut" | "bars" | "hbars" | "bridge";
   /** Uzbek source strings; translated where they are rendered. */
   title: string;
-  unit: "nafar" | "ta" | "%" | "mlrd so'm";
+  unit: "nafar" | "ta" | "%" | "mlrd so'm" | "m²" | "talaba";
   accent: CardAccent;
   /** Bar colour; donuts take their colours from the items. */
   color?: string;
+  /** One plain sentence under the title: what the chart counts and how to read it. Uzbek source string. */
+  description?: string;
+  /** Writes the value on every bar. */
+  showValues?: boolean;
   /** Item names are already localized. */
   items: NamedCount[];
 }
 
 export interface ActivityView {
+  /** Card `i` opens the charts of `sections[i]`, so both lists keep the same order. */
   cards: ActivityCard[];
   sections: { title: string; charts: ActivityChart[] }[];
 }

@@ -1,7 +1,9 @@
 ﻿"use client";
 
 import React from "react";
-import { LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, LucideIcon } from "lucide-react";
+import { useT } from "@/i18n/LanguageProvider";
 import { formatNumber } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +23,10 @@ export interface StatCardProps {
   trendText?: string;
   subMetrics?: SubMetricItem[];
   isLoading?: boolean;
+  /** Makes the whole card a button that opens its details. */
+  onOpen?: () => void;
+  /** Makes the whole card a link to its detail page. */
+  href?: string;
 }
 
 export function StatCard({
@@ -34,7 +40,10 @@ export function StatCard({
   trendText,
   subMetrics,
   isLoading = false,
+  onOpen,
+  href,
 }: StatCardProps) {
+  const t = useT();
   const colorMap = {
     blue: {
       border: "border-slate-200/90 hover:border-blue-300",
@@ -80,16 +89,19 @@ export function StatCard({
     );
   }
 
-  return (
-    <div
-      className={cn(
-        "group relative rounded-2xl border p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-cardHover overflow-hidden flex flex-col justify-between gap-1",
-        scheme.border,
-        scheme.topBar,
-        scheme.bgGradient,
-        scheme.glow
-      )}
-    >
+  const className = cn(
+    "group relative rounded-2xl border p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-cardHover overflow-hidden flex flex-col justify-between gap-1",
+    (onOpen || href) &&
+      "cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+    scheme.border,
+    scheme.topBar,
+    scheme.bgGradient,
+    scheme.glow
+  );
+  const label = `${title}: ${t("Batafsil ma'lumot")}`;
+
+  const content = (
+    <>
       <div className="relative z-10">
         <div className="flex items-start justify-between">
           <div>
@@ -113,7 +125,7 @@ export function StatCard({
               {badgeText && (
                 <span
                   className={cn(
-                    "px-2 py-0.5 text-[11px] font-bold rounded-full border",
+                    "px-2 py-0.5 text-[11px] font-bold rounded border",
                     scheme.badge
                   )}
                 >
@@ -155,6 +167,46 @@ export function StatCard({
           ))}
         </div>
       )}
+
+      {(onOpen || href) && (
+        <span className="relative z-10 mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+          {t("Batafsil")}
+          <ArrowRight
+            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </span>
+      )}
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link href={href} aria-label={label} className={className}>
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <div
+      {...(onOpen && {
+        role: "button",
+        tabIndex: 0,
+        "aria-haspopup": "dialog" as const,
+        "aria-label": label,
+        onClick: onOpen,
+        onKeyDown: (event: React.KeyboardEvent) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onOpen();
+          }
+        },
+      })}
+      className={className}
+    >
+      {content}
     </div>
   );
 }

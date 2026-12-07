@@ -108,7 +108,7 @@ export function BuildingCapacityChart({
             dataKey="Loyiha sig'imi"
             name={t("Loyiha sig'imi")}
             fill="#5C61A2" // Deep Indigo
-            radius={[6, 6, 0, 0]}
+            radius={[3, 3, 0, 0]}
             maxBarSize={36}
           >
             {big && <LabelList dataKey="capacity" position="center" angle={-90} formatter={barLabel} style={labelStyle} />}
@@ -117,7 +117,7 @@ export function BuildingCapacityChart({
             dataKey="Haqiqiy bandlik"
             name={t("Haqiqiy bandlik")}
             fill="#5099AC" // Accent Cyan
-            radius={[6, 6, 0, 0]}
+            radius={[3, 3, 0, 0]}
             maxBarSize={36}
           >
             {big && <LabelList dataKey="occupancy" position="center" angle={-90} formatter={barLabel} style={labelStyle} />}

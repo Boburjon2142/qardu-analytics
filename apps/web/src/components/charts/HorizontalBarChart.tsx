@@ -50,6 +50,8 @@ export interface HorizontalBarChartProps<T extends HorizontalBarItem = Horizonta
   labelWidth?: number;
   /** "presentation": larger text and a value at the end of every bar. */
   variant?: "default" | "presentation";
+  /** Writes the value at the end of every bar (always on in presentation). */
+  showValues?: boolean;
 }
 
 /**
@@ -92,8 +94,10 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
   height,
   labelWidth = 190,
   variant = "default",
+  showValues = false,
 }: HorizontalBarChartProps<T>) {
   const big = variant === "presentation";
+  const labels = big || showValues;
   const fontSize = big ? 14 : 12;
   const t = useT();
   const [sortOrder, setSortOrder] = useState<"desc" | "asc" | "dsc" | "default">("desc");
@@ -214,7 +218,7 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
             <BarChart
               layout="vertical"
               data={chartData}
-              margin={{ top: 10, right: big ? 64 : 30, left: 10, bottom: big ? 0 : 10 }}
+              margin={{ top: 10, right: labels ? 64 : 30, left: 10, bottom: big ? 0 : 10 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
@@ -227,7 +231,7 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
                 tick={{ fill: "#64748B", fontSize: big ? 13 : 11 }}
                 axisLine={{ stroke: "#E2E8F0" }}
                 tickLine={false}
-                tickFormatter={(val) => formatNumber(val)}
+                tickFormatter={(val) => (unit === "%" ? `${val}%` : formatNumber(val))}
               />
               <YAxis
                 type="category"
@@ -247,17 +251,17 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
               <Tooltip content={<CustomTooltip defaultUnit={unit} />} />
               <Bar
                 dataKey="value"
-                radius={[0, 6, 6, 0]}
+                radius={[0, 3, 3, 0]}
                 barSize={big ? undefined : 20}
                 maxBarSize={big ? 34 : undefined}
                 animationDuration={600}
               >
-                {big && (
+                {labels && (
                   <LabelList
                     dataKey="value"
                     position="right"
-                    formatter={barLabel}
-                    style={{ fill: "#0F172A", fontSize: 14, fontWeight: 700 }}
+                    formatter={(val: number) => (unit === "%" ? `${val}%` : barLabel(val))}
+                    style={{ fill: "#0F172A", fontSize: big ? 14 : 12, fontWeight: 700 }}
                   />
                 )}
                 {chartData.map((entry, index) => (

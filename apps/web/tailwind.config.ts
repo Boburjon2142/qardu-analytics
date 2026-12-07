@@ -111,7 +111,12 @@ const config: Config = {
           foreground: "hsl(var(--card-foreground))",
         },
       },
+      // Restrained corners across the whole scale; rounded-full stays for dots and round controls.
       borderRadius: {
+        DEFAULT: "3px",
+        xl: "var(--radius)",
+        "2xl": "calc(var(--radius) + 2px)",
+        "3xl": "calc(var(--radius) + 4px)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
