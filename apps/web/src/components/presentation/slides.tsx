@@ -46,7 +46,7 @@ export function BigStat({
   value,
   compact = false,
 }: {
-  card: Omit<KpiCardConfig, "id" | "valueKey">;
+  card: Omit<KpiCardConfig, "id" | "slug" | "valueKey">;
   value: number;
   /** Tighter spacing, for two rows of cards on a portrait stage. */
   compact?: boolean;

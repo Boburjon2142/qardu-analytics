@@ -195,7 +195,9 @@ export function AppSidebar({
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const isItemActive = item.href === pathname;
+            // The headline-figure pages belong to the university overview.
+            const isItemActive =
+              item.href === pathname || (item.href === "/" && pathname.startsWith("/korsatkichlar"));
 
             return (
               <div key={item.id} className="relative group">

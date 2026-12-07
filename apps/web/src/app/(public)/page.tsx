@@ -104,6 +104,7 @@ export default function DashboardPage() {
                     value: t(m.value),
                   }))}
                   isLoading={isLoading}
+                  href={`/korsatkichlar/${card.slug}`}
                 />
               </div>
             ))}
