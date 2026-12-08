@@ -5,10 +5,13 @@ import {
   LANGUAGE_ROWS,
   REGION_ROWS,
   STAFF_HEADCOUNT,
+  FACULTY_COUNT,
   STUDENT_HEADCOUNT,
 } from "@/data/mocks/overview.mock";
-import { named, total, yearTrend, type ActivityChart } from "@/features/activity/types";
+import { growth, named, total, yearTrend, type ActivityChart } from "@/features/activity/types";
 import { buildCultureView } from "@/features/culture/view";
+import { cardTrends } from "@/features/activity/cardTrends";
+import { monthsOf } from "@/features/activity/months";
 import type { ReportingPeriod } from "@/features/dashboard/types";
 import { buildEducationView } from "@/features/education/summary";
 import { buildFinanceView } from "@/features/finance/view";
@@ -43,6 +46,7 @@ export function overviewSeries(period: ReportingPeriod) {
   return {
     studentTrend: yearTrend(STUDENT_HEADCOUNT, years),
     staffTrend: yearTrend(STAFF_HEADCOUNT, years),
+    facultyTrend: yearTrend(FACULTY_COUNT, years),
     gender: scale(GENDER_ROWS, students),
     funding: scale(FUNDING_ROWS, students),
     language: scale(LANGUAGE_ROWS, students),
@@ -85,6 +89,44 @@ export function buildOverviewCharts(period: ReportingPeriod, t: TFunction) {
   };
 }
 
+/** Remark of a headline card for the selected year; the students' one is their growth. */
+export function headlineNote(
+  card: { id: string; trendText?: string },
+  period: ReportingPeriod,
+  t: TFunction
+) {
+  if (card.id !== "students") return card.trendText && t(card.trendText);
+  const change = growth(overviewSeries(period).studentTrend);
+  return change < 0
+    ? t("−{n}% kamayish", { n: Math.abs(change) })
+    : t("+{n}% o'sish", { n: change });
+}
+
+/** The yearly series behind each headline card of the university page. */
+export function buildHeadlineTrends(
+  period: ReportingPeriod,
+  t: TFunction
+): Record<"students" | "faculties" | "teachers", ActivityChart> {
+  const series = overviewSeries(period);
+  const [students, teachers] = buildOverviewCharts(period, t).trends;
+  const withMonths = (key: string, chart: ActivityChart) => ({
+    ...chart,
+    months: monthsOf(key, period, chart.items),
+  });
+  return {
+    students: withMonths("students", students),
+    teachers: withMonths("teachers", teachers),
+    faculties: withMonths("faculties", {
+      type: "bars",
+      title: "Fakultetlar soni dinamikasi",
+      unit: "ta",
+      accent: "green",
+      color: "#539883",
+      items: series.facultyTrend,
+    }),
+  };
+}
+
 const SECTIONS = [
   { id: "education", href: "/oquv-faoliyati", title: "O'quv faoliyati", accent: "blue", build: buildEducationView },
   { id: "research", href: "/ilmiy-faoliyat", title: "Ilmiy faoliyat", accent: "indigo", build: buildResearchView },
@@ -94,15 +136,23 @@ const SECTIONS = [
 
 /** Headline figures of the other pages, taken from their own cards so they cannot disagree. */
 export function buildSectionSummaries(period: ReportingPeriod, t: TFunction) {
-  return SECTIONS.map(({ id, href, title, accent, build }) => ({
-    id,
-    href,
-    accent,
-    title: t(title),
-    rows: build(period, t)
-      .cards.slice(0, 3)
-      .map((card) => ({ label: card.title, value: formatNumber(card.value), unit: card.unit })),
-  }));
+  return SECTIONS.map(({ id, href, title, accent, build }) => {
+    const trends = cardTrends(build, period);
+    return {
+      id,
+      href,
+      accent,
+      title: t(title),
+      rows: build(period, t)
+        .cards.slice(0, 3)
+        .map((card) => ({
+          label: card.title,
+          value: formatNumber(card.value),
+          unit: card.unit,
+          trend: trends[card.id],
+        })),
+    };
+  });
 }
 
 export type SectionSummary = ReturnType<typeof buildSectionSummaries>[number];

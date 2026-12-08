@@ -152,7 +152,13 @@ export function AppSidebar({
 
         {/* Brand Header */}
         <div className="flex items-center justify-between h-[70px] px-3.5 border-b border-white/15">
-          <div className="flex items-center gap-3 overflow-hidden">
+          <Link
+            href="/"
+            onClick={onMobileClose}
+            aria-label={t("Bosh sahifaga o'tish")}
+            title={t("Bosh sahifaga o'tish")}
+            className="flex items-center gap-3 overflow-hidden rounded-lg outline-none transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-brand-orange"
+          >
             <div className="relative w-10 h-10 shrink-0">
               <Image
                 src="/assets/qardu-analytics-logo.svg"
@@ -173,7 +179,7 @@ export function AppSidebar({
                 </span>
               </div>
             )}
-          </div>
+          </Link>
 
           {/* Mobile close button */}
           <button

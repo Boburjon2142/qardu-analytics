@@ -1,6 +1,9 @@
+"use client";
+
 import React from "react";
 import { DoughnutChart } from "@/components/charts/DoughnutChart";
 import { HorizontalBarChart } from "@/components/charts/HorizontalBarChart";
+import { useIsNarrow } from "@/components/charts/useIsNarrow";
 import { VerticalBarChart } from "@/components/charts/VerticalBarChart";
 import { BridgeLedger } from "@/components/charts/BridgeLedger";
 import { ChartCard } from "@/components/dashboard/ChartCard";
@@ -25,6 +28,7 @@ export function ActivityChartCard({
 }) {
   const t = useT();
   const unit = t(chart.unit);
+  const phone = useIsNarrow();
 
   return (
     <ChartCard
@@ -52,8 +56,12 @@ export function ActivityChartCard({
           barColor={chart.color}
           allowSorting={false}
           showToolbar={false}
-          labelWidth={150}
-          minHeight={280}
+          keepOrder={chart.keepOrder}
+          // Month names are short; other categories need the room.
+          labelWidth={chart.items.every((item) => item.name.length <= 4) ? 44 : phone ? 100 : 150}
+          // A handful of categories gets thicker bars in a shorter card, not wide gaps.
+          minHeight={chart.items.length <= 4 ? 200 : 280}
+          barSize={chart.items.length <= 4 ? 32 : 20}
           showValues={chart.showValues}
         />
       ) : (
@@ -62,7 +70,6 @@ export function ActivityChartCard({
           unit={unit}
           barColor={chart.color}
           height={250}
-          showValues={chart.showValues}
         />
       )}
     </ChartCard>

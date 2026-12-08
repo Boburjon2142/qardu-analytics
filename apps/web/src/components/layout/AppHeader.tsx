@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Menu,
   RotateCw,
@@ -69,7 +70,12 @@ export function AppHeader({
           </button>
 
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center">
+            <Link
+              href="/"
+              aria-label={t("Bosh sahifaga o'tish")}
+              title={t("Bosh sahifaga o'tish")}
+              className="hidden sm:flex items-center rounded-lg transition-opacity hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
               <div className="relative w-[84px] h-12 mr-2">
                 <Image
                   src={`/assets/logo-${lang === "en" ? "en" : "oz"}-light-text.svg`}
@@ -79,7 +85,7 @@ export function AppHeader({
                   priority
                 />
               </div>
-            </div>
+            </Link>
 
             <div>
               {/* Breadcrumbs */}

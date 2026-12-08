@@ -8,6 +8,7 @@
 /** 2020/21 … 2024/25. The last three match the headline totals of each reporting period. */
 export const STUDENT_HEADCOUNT = [17200, 18700, 20400, 22800, 24500];
 export const STAFF_HEADCOUNT = [980, 1030, 1090, 1180, 1250];
+export const FACULTY_COUNT = [10, 11, 11, 12, 12];
 
 type Row = [name: string, count: number, color?: string];
 

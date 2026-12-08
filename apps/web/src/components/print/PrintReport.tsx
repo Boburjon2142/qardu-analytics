@@ -4,7 +4,7 @@ import { useT } from "@/i18n/LanguageProvider";
 import { SampleDataNotice } from "@/components/layout/SampleDataNotice";
 import { KPI_CARDS, buildDormSupplySegments } from "@/features/dashboard/kpiCards";
 import type { DashboardDataset } from "@/features/dashboard/types";
-import { buildOverviewCharts, buildSectionSummaries } from "@/features/overview/view";
+import { buildOverviewCharts, buildSectionSummaries, headlineNote } from "@/features/overview/view";
 import { formatNumber, formatPercentage } from "@/lib/formatters";
 
 /**
@@ -248,7 +248,7 @@ export function PrintReport({ data, periodLabel, isSampleData }: PrintReportProp
               {formatNumber(kpi[card.valueKey])}{" "}
               <span className="text-xs font-semibold text-slate-400">{t(card.unit)}</span>
             </p>
-            <p className="text-[9px] font-semibold text-[#2F7561]">{t(card.trendText)}</p>
+            <p className="text-[9px] font-semibold text-[#2F7561]">{headlineNote(card, data.period, t)}</p>
             <dl className="mt-1 border-t border-slate-200 pt-1 text-[9.5px]">
               {card.subMetrics.map((metric) => (
                 <div key={metric.label} className="flex justify-between">

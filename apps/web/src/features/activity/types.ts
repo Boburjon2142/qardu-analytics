@@ -35,10 +35,14 @@ export interface ActivityChart {
   color?: string;
   /** One plain sentence under the title: what the chart counts and how to read it. Uzbek source string. */
   description?: string;
+  /** "hbars" only: the items are in a meaningful order (months, levels), not to be sorted by value. */
+  keepOrder?: boolean;
   /** Writes the value on every bar. */
   showValues?: boolean;
   /** Item names are already localized. */
   items: NamedCount[];
+  /** Yearly series only: the latest of those years month by month. */
+  months?: NamedCount[];
 }
 
 export interface ActivityView {
@@ -55,13 +59,41 @@ export const named = (rows: [string, number, string?][]): NamedCount[] =>
   rows.map(([name, count, color]) => ({ id: name, name, count, color }));
 
 /** Year-over-year change of the last point, in percent with one decimal. */
-export const growth = (series: NamedCount[]) => {
+export const growth = (series: { count: number }[]) => {
   const last = series[series.length - 1].count;
   const previous = series[series.length - 2].count;
   return Number((((last - previous) / previous) * 100).toFixed(1));
 };
 
 const YEARS = ["2020/21", "2021/22", "2022/23", "2023/24", "2024/25"];
+
+/** True when every point is an academic year ("2024/25"), i.e. the bars show change over time. */
+export const isYearSeries = (series: { name: string }[]) =>
+  series.length > 1 && series.every((item) => /^\d{4}\/\d{2}$/.test(item.name));
+
+/**
+ * Change of the latest point of a year series, ready to print, e.g. "↑ +7.5%". Percentages are
+ * compared in points. Null when there is nothing to compare with.
+ */
+export const yearChange = (
+  series: { name: string; count: number }[],
+  unit: string,
+  pointsLabel: string
+) => {
+  if (!isYearSeries(series)) return null;
+  const last = series[series.length - 1].count;
+  const previous = series[series.length - 2].count;
+  return changeText(previous, last, unit, pointsLabel);
+};
+
+/** "↑ +7.5%" from one figure to the next; null when the earlier one is zero. */
+export const changeText = (previous: number, last: number, unit: string, pointsLabel: string) => {
+  if (previous === 0) return null;
+  const delta =
+    unit === "%" ? Number((last - previous).toFixed(1)) : growth([{ count: previous }, { count: last }]);
+  const sign = delta > 0 ? "↑ +" : delta < 0 ? "↓ −" : "";
+  return `${sign}${Math.abs(delta)}${unit === "%" ? ` ${pointsLabel}` : "%"}`;
+};
 
 /** Five-year series cut off at the selected year, so a past period never shows later figures. */
 export const yearTrend = (values: number[], length: number) =>

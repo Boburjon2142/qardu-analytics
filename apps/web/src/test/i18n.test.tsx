@@ -36,10 +36,12 @@ describe("Language switch", () => {
       ...KPI_CARDS.flatMap((c) => [
         c.title,
         c.unit,
-        c.trendText,
+        ...(c.trendText ? [c.trendText] : []),
         ...c.subMetrics.flatMap((m) => [m.label, m.value]).filter((v) => /[a-z]/i.test(v)),
       ]),
       ...REPORTING_PERIOD_OPTIONS.map((o) => o.label),
+      "+{n}% o'sish",
+      "−{n}% kamayish",
       ...SLIDES.map((s) => s.title),
     ];
 

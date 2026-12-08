@@ -14,7 +14,7 @@ import { formatNumber, formatPercentage } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/LanguageProvider";
 import { SectionSummaryCard } from "@/components/overview/SectionSummaryCard";
-import { buildOverviewCharts, buildSectionSummaries } from "@/features/overview/view";
+import { buildOverviewCharts, buildSectionSummaries, headlineNote } from "@/features/overview/view";
 import { Fit } from "./Fit";
 import { Donut, PCard, SlideGrid, type SlideContext, type SlideDef } from "./primitives";
 import { SlideChart } from "./SlideChart";
@@ -76,7 +76,7 @@ export function BigStat({
           <p className="text-base font-bold uppercase tracking-widest text-slate-700 sm:text-lg">
             {t(card.title)}
           </p>
-          <p className="text-sm font-semibold text-emerald-700">{t(card.trendText)}</p>
+          <p className="text-sm font-semibold text-emerald-700">{card.trendText && t(card.trendText)}</p>
         </div>
       </div>
 
@@ -143,7 +143,7 @@ function HeadlineStat({ ctx, card }: { ctx: SlideContext; card: KpiCardConfig })
         </span>
         <div className="min-w-0">
           <p className="text-base font-bold uppercase tracking-widest text-slate-700">{t(card.title)}</p>
-          <p className="text-sm font-semibold text-emerald-700">{t(card.trendText)}</p>
+          <p className="text-sm font-semibold text-emerald-700">{headlineNote(card, ctx.data.period, t)}</p>
         </div>
       </div>
 
