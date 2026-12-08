@@ -206,7 +206,8 @@ export function AppSidebar({
             const Icon = item.icon;
             // The headline-figure pages belong to the university overview.
             const isItemActive =
-              item.href === pathname || (item.href === "/" && pathname.startsWith("/korsatkichlar"));
+              item.href === pathname ||
+              (item.href === "/" ? pathname.startsWith("/korsatkichlar") : pathname.startsWith(`${item.href}/`));
 
             return (
               <div key={item.id} className="relative group">

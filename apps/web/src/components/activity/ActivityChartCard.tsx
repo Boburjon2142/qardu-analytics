@@ -1,14 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { DoughnutChart } from "@/components/charts/DoughnutChart";
 import { HorizontalBarChart } from "@/components/charts/HorizontalBarChart";
 import { useIsNarrow } from "@/components/charts/useIsNarrow";
 import { VerticalBarChart } from "@/components/charts/VerticalBarChart";
 import { BridgeLedger } from "@/components/charts/BridgeLedger";
+import { BarRows } from "@/components/charts/BarRows";
 import { ChartCard } from "@/components/dashboard/ChartCard";
 import { total, type ActivityChart } from "@/features/activity/types";
 import { useT } from "@/i18n/LanguageProvider";
+import { cn } from "@/lib/utils";
 
 export const withPercentages = (chart: ActivityChart) => {
   const sum = total(chart.items);
@@ -29,6 +31,12 @@ export function ActivityChartCard({
   const t = useT();
   const unit = t(chart.unit);
   const phone = useIsNarrow();
+  const [view, setView] = useState(0);
+  const choices = chart.views?.[view].choices;
+  // Kept by name, so a year that the page's period no longer offers falls back to the first.
+  const [year, setYear] = useState("");
+  const choice = choices?.find((option) => option.label === year) ?? choices?.[0];
+  const items = choice?.items ?? chart.views?.[view].items ?? chart.items;
 
   return (
     <ChartCard
@@ -36,6 +44,26 @@ export function ActivityChartCard({
       title={t(chart.title)}
       subtitle={chart.description && t(chart.description)}
       unit={unit}
+      headerAction={
+        chart.views && (
+          <div role="group" aria-label={t("Davr kesimi")} className="flex rounded-lg border border-slate-200 bg-white p-0.5">
+            {chart.views.map((option, index) => (
+              <button
+                key={option.label}
+                type="button"
+                aria-pressed={view === index}
+                onClick={() => setView(index)}
+                className={cn(
+                  "rounded-md px-2.5 py-1 text-xs font-semibold transition-colors",
+                  view === index ? "bg-primary text-white" : "text-slate-700 hover:bg-slate-100"
+                )}
+              >
+                {t(option.label)}
+              </button>
+            ))}
+          </div>
+        )
+      }
     >
       {chart.type === "donut" ? (
         <DoughnutChart
@@ -49,6 +77,31 @@ export function ActivityChartCard({
         />
       ) : chart.type === "bridge" ? (
         <BridgeLedger items={chart.items} unit={chart.unit} caption={t(chart.title)} />
+      ) : chart.type === "hbars" && chart.list ? (
+        <>
+          {choice && (
+            <label className="mt-1 flex items-center justify-end gap-2 text-xs font-medium text-slate-600">
+              {t("O'quv yili")}
+              <select
+                value={choice.label}
+                onChange={(event) => setYear(event.target.value)}
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {choices?.map((option) => (
+                  <option key={option.label} value={option.label}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <BarRows
+            // A rate is already a percentage, so it has no share of a total.
+            data={chart.noShare || chart.unit === "%" ? items : withPercentages(chart)}
+            color={chart.color}
+            unit={chart.unit}
+          />
+        </>
       ) : chart.type === "hbars" ? (
         <HorizontalBarChart
           data={chart.items}

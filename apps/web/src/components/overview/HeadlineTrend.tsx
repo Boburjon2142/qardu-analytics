@@ -33,7 +33,7 @@ export function HeadlineTrend({
   const { items } = chart;
   const latest = items[items.length - 1];
   const max = Math.max(...items.map((item) => item.count));
-  const change = yearChange(items, chart.unit, t("foiz band"));
+  const change = yearChange(items, chart.unit);
   const title = t(chart.title);
   const [byMonth, setByMonth] = useState(false);
   // Twelve upright bars with their values do not fit a phone; lying bars do.
@@ -89,7 +89,7 @@ export function HeadlineTrend({
         {!compact && (
           <span className="flex items-center justify-between gap-1">
             <span className="whitespace-nowrap text-[11px] font-bold text-slate-900 max-sm:text-[10px]">
-              {yearChange(items, chart.unit, t("f.b."))}
+              {yearChange(items, chart.unit)}
             </span>
             <Maximize2 className="h-3 w-3 shrink-0 text-slate-500" aria-hidden="true" />
           </span>
@@ -150,7 +150,7 @@ export function HeadlineTrend({
                       {i === 0 ? "—" : signed(Number((item.count - rows[i - 1].count).toFixed(1)))}
                     </td>
                     <td className="whitespace-nowrap px-1.5 py-2 sm:px-3 text-right text-slate-700">
-                      {(i > 0 && changeText(rows[i - 1].count, item.count, chart.unit, t(narrow ? "f.b." : "foiz band"))) || "—"}
+                      {(i > 0 && changeText(rows[i - 1].count, item.count, chart.unit)) || "—"}
                     </td>
                   </tr>
                 )).reverse()}

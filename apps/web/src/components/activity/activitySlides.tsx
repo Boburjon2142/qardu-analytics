@@ -53,7 +53,7 @@ export function buildActivitySlides(view: ActivityView, facts?: FactGroup): Slid
           id: `section-${index}-${page}`,
           title: section.title,
           render: (ctx) => (
-            <SlideGrid ctx={ctx} cols={2}>
+            <SlideGrid ctx={ctx} cols={section.charts.length - page * 2 === 1 ? 1 : 2}>
               {ctx.data.sections[index].charts.slice(page * 2, page * 2 + 2).map((chart) => (
                 <SlideChart key={chart.title} ctx={ctx} chart={chart} />
               ))}

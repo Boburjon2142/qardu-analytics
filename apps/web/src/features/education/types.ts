@@ -13,12 +13,14 @@ export interface EducationDataset {
   };
   attendance: {
     byMonth: NamedCount[];
+    byYear: NamedCount[];
     byCourse: NamedCount[];
     unexcusedRate: number;
   };
   graduation: {
     byLevel: NamedCount[];
     employment: NamedCount[];
+    byField: NamedCount[];
     honors: number;
     trend: NamedCount[];
   };

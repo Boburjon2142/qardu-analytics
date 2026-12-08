@@ -36,6 +36,22 @@ const employment = (employed: number, studying: number, other: number) =>
     ["Hali band emas", other, "#C59752"],
   ]);
 
+/** Graduates grouped by broad field of study; the individual specialities are too many for a ring. */
+const fields = (values: number[]) =>
+  named(
+    (
+      [
+        ["Pedagogika", "#3E5BA1"],
+        ["Filologiya va tillar", "#539883"],
+        ["Aniq va tabiiy fanlar", "#5C61A2"],
+        ["Iqtisodiyot va boshqaruv", "#C59752"],
+        ["Axborot texnologiyalari", "#5099AC"],
+        ["Boshqa yo'nalishlar", "#B95F6C"],
+      ] as const
+    ).map(([name, color], i) => [name, values[i], color])
+  );
+
+const ATTENDED = [85, 86, 87, 88, 89];
 const ADMITTED = [4900, 5400, 5930, 6650, 7150];
 const GRADUATED = [3900, 4250, 4700, 5150, 5600];
 
@@ -55,11 +71,14 @@ export const EDUCATION_MOCK: Record<ReportingPeriod, EducationDataset> = {
       byMonth: months([92, 91, 90, 88, 87, 90, 89, 88, 86]),
       byCourse: courses([91, 90, 89, 88, 86]),
       unexcusedRate: 4,
+
+      byYear: yearTrend(ATTENDED, 5),
     },
     graduation: {
       byLevel: levels(4750, 780, 70),
       employment: employment(4030, 620, 950),
       honors: 560,
+      byField: fields([1790, 1120, 950, 780, 560, 400]),
       trend: yearTrend(GRADUATED, 5),
     },
   },
@@ -78,11 +97,14 @@ export const EDUCATION_MOCK: Record<ReportingPeriod, EducationDataset> = {
       byMonth: months([91, 90, 89, 87, 86, 89, 88, 87, 85]),
       byCourse: courses([90, 89, 88, 87, 85]),
       unexcusedRate: 5,
+
+      byYear: yearTrend(ATTENDED, 4),
     },
     graduation: {
       byLevel: levels(4390, 700, 60),
       employment: employment(3600, 560, 990),
       honors: 490,
+      byField: fields([1650, 1030, 880, 720, 500, 370]),
       trend: yearTrend(GRADUATED, 4),
     },
   },
@@ -101,11 +123,14 @@ export const EDUCATION_MOCK: Record<ReportingPeriod, EducationDataset> = {
       byMonth: months([90, 89, 88, 86, 85, 88, 87, 86, 84]),
       byCourse: courses([89, 88, 87, 86, 84]),
       unexcusedRate: 5,
+
+      byYear: yearTrend(ATTENDED, 3),
     },
     graduation: {
       byLevel: levels(4030, 620, 50),
       employment: employment(3150, 500, 1050),
       honors: 430,
+      byField: fields([1520, 940, 810, 650, 440, 340]),
       trend: yearTrend(GRADUATED, 3),
     },
   },
