@@ -501,6 +501,7 @@ export const EN: Record<string, string> = {
   "Besh yillik dinamika": "Five-year trend",
   "Talabalar soni dinamikasi": "Student numbers over time",
   "Xodimlar soni dinamikasi": "Staff numbers over time",
+  "Bosh sahifaga o'tish": "Go to the home page",
   "Talabalar portreti": "Student profile",
   "Talabalar geografiyasi": "Where students come from",
   "Talabalar jinsi bo'yicha": "Students by gender",
