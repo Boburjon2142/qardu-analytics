@@ -20,10 +20,13 @@ const signed = (value: number) =>
 export function HeadlineTrend({
   chart,
   compact = false,
+  dense = false,
 }: {
   chart: ActivityChart;
   /** Bars only, small enough for one row of a list. */
   compact?: boolean;
+  /** Lower bars, for a dense card. */
+  dense?: boolean;
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -62,11 +65,12 @@ export function HeadlineTrend({
         title={title}
         className={cn(
           "flex shrink-0 flex-col items-stretch bg-white/80 ring-1 ring-slate-200 transition hover:bg-white hover:shadow-card hover:ring-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-          compact ? "w-11 rounded-md p-1" : "w-[88px] gap-1 rounded-xl px-2 py-1.5"
+          compact ? "w-11 rounded-md p-1" : "w-[88px] rounded-xl px-2",
+          !compact && (dense ? "gap-0.5 py-1" : "gap-1 py-1.5")
         )}
       >
         <span
-          className={cn("flex items-end justify-between", compact ? "h-4 gap-px" : "h-8 gap-[3px]")}
+          className={cn("flex items-end justify-between", compact ? "h-4 gap-px" : dense ? "h-5 gap-[3px] [@media(max-height:760px)]:h-4" : "h-8 gap-[3px]")}
           aria-hidden="true"
         >
           {items.map((item, i) => (

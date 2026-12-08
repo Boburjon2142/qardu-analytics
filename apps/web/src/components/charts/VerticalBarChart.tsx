@@ -46,8 +46,7 @@ export function VerticalBarChart<T extends VerticalBarItem = VerticalBarItem>({
   const phone = useIsNarrow();
   const fontSize = big && !phone ? 14 : 11;
   const t = useT();
-  // On the narrowest phones more than three labels collide unless slanted.
-  const slant = useIsNarrow(380) && data.length > 3;
+  const smallPhone = useIsNarrow(380);
   if (!data || data.length === 0) {
     return (
       <div className="flex items-center justify-center h-[280px] text-xs text-slate-400">
@@ -80,21 +79,18 @@ export function VerticalBarChart<T extends VerticalBarItem = VerticalBarItem>({
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
-            margin={{ top: 24, right: 0, left: slant ? 20 : 0, bottom: 4 }}
+            margin={{ top: 24, right: 0, left: 0, bottom: 4 }}
             barCategoryGap="25%"
           >
             <XAxis
               dataKey="name"
-              tick={{ fill: "#64748B", fontSize: 11, fontWeight: 500 }}
+              tick={big || phone ? <WrappedTick fontSize={smallPhone ? 10 : fontSize} maxLines={2} /> : { fill: "#64748B", fontSize: 11, fontWeight: 500 }}
               axisLine={{ stroke: "#E2E8F0" }}
               tickLine={false}
               interval={0}
-              dy={big && !slant ? 0 : 8}
-              {...(slant
-                ? { angle: -40, textAnchor: "end" as const, height: 56 }
-                : big
-                  ? { tick: <WrappedTick fontSize={fontSize} maxLines={2} />, height: 48 }
-                  : {})}
+              dy={big || phone ? 0 : 8}
+              // Narrow columns wrap their labels; slanted ones ran off the card.
+              height={big || phone ? 48 : 30}
             />
             {/* Every bar carries its value, so the axis only fixes the zero baseline. */}
             <YAxis hide domain={[0, "dataMax"]} />

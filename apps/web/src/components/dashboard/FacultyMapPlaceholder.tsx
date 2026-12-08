@@ -95,7 +95,7 @@ export function FacultyMapPlaceholder() {
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100">
             <Layers className="w-3.5 h-3.5 text-blue-600" />
-            12 ta fakultet va o&apos;quv binolari dislokatsiyasi
+            6 ta fakultet va o&apos;quv binolari dislokatsiyasi
           </span>
           <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
             GIS Arxitekturasi: 2-bosqich

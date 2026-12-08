@@ -19,18 +19,12 @@ export const TEACHERS_BY_DEGREE_MOCK: AcademicDegreeData[] = [
   { id: "no_degree", name: "Ilmiy darajasiz", count: 700, percentage: 56.0, color: "#94A3B8" },
 ];
 
-// Sum = 1 250 across all 12 faculties
+// Sum = 1 250 across all 6 faculties
 export const TEACHERS_BY_FACULTY_MOCK: FacultyTeacherData[] = [
-  { id: "for-lang", facultyName: "Xorijiy tillar fakulteti", shortName: "Xorijiy tillar", teacherCount: 142, dscCount: 9, phdCount: 52 },
-  { id: "mat-comp", facultyName: "Matematika va kompyuter ilmlari fakulteti", shortName: "Matematika va KI", teacherCount: 135, dscCount: 12, phdCount: 56 },
-  { id: "pedagogy", facultyName: "Pedagogika fakulteti", shortName: "Pedagogika", teacherCount: 128, dscCount: 8, phdCount: 46 },
-  { id: "chem-bio", facultyName: "Kimyo va biologiya fakulteti", shortName: "Kimyo-biologiya", teacherCount: 120, dscCount: 11, phdCount: 49 },
-  { id: "uzb-phil", facultyName: "O'zbek filologiyasi fakulteti", shortName: "O'zbek filologiyasi", teacherCount: 115, dscCount: 10, phdCount: 48 },
-  { id: "econ-tour", facultyName: "Iqtisodiyot va turizm fakulteti", shortName: "Iqtisodiyot", teacherCount: 110, dscCount: 7, phdCount: 42 },
-  { id: "hist-phil", facultyName: "Tarix va falsafa fakulteti", shortName: "Tarix", teacherCount: 105, dscCount: 9, phdCount: 41 },
-  { id: "phys-tech", facultyName: "Fizika va texnologik ta'lim fakulteti", shortName: "Fizika va TT", teacherCount: 98, dscCount: 8, phdCount: 38 },
-  { id: "geo-agro", facultyName: "Geografiya va agronomiya fakulteti", shortName: "Geografiya", teacherCount: 88, dscCount: 5, phdCount: 32 },
-  { id: "phys-cult", facultyName: "Jismoniy madaniyat fakulteti", shortName: "Jismoniy madaniyat", teacherCount: 82, dscCount: 2, phdCount: 24 },
-  { id: "law", facultyName: "Huquqshunoslik fakulteti", shortName: "Huquqshunoslik", teacherCount: 72, dscCount: 3, phdCount: 23 },
-  { id: "arts", facultyName: "San'atshunoslik fakulteti", shortName: "San'atshunoslik", teacherCount: 55, dscCount: 1, phdCount: 14 },
+  { id: "mat-comp", facultyName: "Matematika va kompyuter ilmlari fakulteti", shortName: "Matematika va KI", teacherCount: 255, dscCount: 19, phdCount: 99 },
+  { id: "chem-bio", facultyName: "Kimyo va biologiya fakulteti", shortName: "Kimyo-biologiya", teacherCount: 227, dscCount: 17, phdCount: 86 },
+  { id: "uzb-phil", facultyName: "O'zbek filologiyasi fakulteti", shortName: "O'zbek filologiyasi", teacherCount: 218, dscCount: 15, phdCount: 85 },
+  { id: "hist-phil", facultyName: "Tarix va falsafa fakulteti", shortName: "Tarix", teacherCount: 199, dscCount: 14, phdCount: 72 },
+  { id: "phys-tech", facultyName: "Fizika va texnologik ta'lim fakulteti", shortName: "Fizika va TT", teacherCount: 185, dscCount: 12, phdCount: 67 },
+  { id: "geo-agro", facultyName: "Geografiya va agronomiya fakulteti", shortName: "Geografiya", teacherCount: 166, dscCount: 8, phdCount: 56 },
 ];

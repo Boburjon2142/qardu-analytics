@@ -69,7 +69,7 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
   // The value ("24 500") must fit the ring's hole on one line: ~3.6em wide, hole ~0.55 of height.
   const valueSize = clamp(Math.round(height * 0.09), 18, 56);
   const labelSize = clamp(Math.round(height * 0.03), 11, 17);
-  const legendSize = clamp(Math.round(height * 0.04), 14, 17);
+  const legendSize = clamp(Math.round(height * 0.05), 16, 19);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   if (!data || data.length === 0) {
@@ -105,17 +105,29 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
         : null
     : null;
 
-  return (
+  // On a page the side layout follows the card's own width, not the screen's: in a narrow card
+  // the legend goes under the ring. A slide is always wide, so it follows the screen.
+  const fluid = side && !big;
+
+  const chart = (
     <div
       className={
         side
-          ? `flex flex-col md:flex-row md:items-center gap-5 w-full flex-1 ${big ? "md:justify-center md:gap-16" : ""}`
+          ? big
+            ? "flex flex-col md:flex-row md:items-center gap-5 w-full flex-1 md:justify-center md:gap-16"
+            : "flex flex-col gap-5 w-full flex-1 [@container(min-width:33rem)]:flex-row [@container(min-width:33rem)]:items-center"
           : "flex flex-col items-center justify-start w-full"
       }
     >
       {/* Chart Canvas with Center Text Overlay */}
       <div
-        className={side ? "relative w-full md:w-[var(--d)] md:shrink-0" : "relative w-full"}
+        className={
+          fluid
+            ? "relative w-full [@container(min-width:33rem)]:w-[var(--d)] [@container(min-width:33rem)]:shrink-0"
+            : side
+              ? "relative w-full md:w-[var(--d)] md:shrink-0"
+              : "relative w-full"
+        }
         style={{ height, ["--d" as string]: `${height}px` }}
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -208,8 +220,10 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
         <div
           className={
             side
-              ? `min-w-0 w-full md:border-l md:border-slate-100 md:pl-5 ${
-                big ? "md:grow-0 md:basis-[38rem]" : "flex-1"
+              ? `min-w-0 w-full ${
+                big
+                  ? "md:border-l md:border-slate-100 md:pl-5 md:grow-0 md:basis-[38rem]"
+                  : "border-t border-slate-100 pt-3 [@container(min-width:33rem)]:flex-1 [@container(min-width:33rem)]:border-l [@container(min-width:33rem)]:border-t-0 [@container(min-width:33rem)]:pl-5 [@container(min-width:33rem)]:pt-0"
               } ${
                 chartData.length > 6
                   ? `space-y-0.5 md:space-y-0 md:gap-x-8 ${big ? "md:columns-[24rem]" : "md:columns-[17rem]"}`
@@ -250,7 +264,7 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
                     ...(big ? { width: legendSize * 0.7, height: legendSize * 0.7 } : {}),
                   }}
                 />
-                <span className={`text-slate-700 font-medium ${big ? "" : "truncate"}`} title={item.name}>
+                <span className={`text-slate-700 font-medium ${big || side ? "" : "truncate"}`} title={item.name}>
                   {item.name}
                 </span>
               </div>
@@ -273,4 +287,6 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
       )}
     </div>
   );
+
+  return fluid ? <div className="flex w-full flex-1 flex-col [container-type:inline-size]">{chart}</div> : chart;
 }

@@ -1,3 +1,4 @@
+import type { DashboardDataset } from "@/features/dashboard/types";
 import { Building2, GraduationCap, Users, type LucideIcon } from "lucide-react";
 import type { DormitorySupplyData, KpiSummary } from "./types";
 
@@ -82,4 +83,21 @@ export function buildDormSupplySegments(supply?: DormitorySupplyData) {
       color: "#B95E6D",
     },
   ];
+}
+
+/**
+ * Teachers of every faculty, in the order, names and colours of the students' breakdown, so a
+ * faculty looks the same in both charts.
+ */
+export function buildTeachersByFaculty(
+  students: DashboardDataset["students"]["byFaculty"],
+  teachers: DashboardDataset["teachersAndResearch"]["byFaculty"]
+) {
+  const count = (id: string) => teachers.find((item) => item.id === id)?.teacherCount ?? 0;
+  const whole = students.reduce((sum, faculty) => sum + count(faculty.id), 0);
+  return students.map((faculty) => ({
+    ...faculty,
+    count: count(faculty.id),
+    percentage: whole ? Number(((count(faculty.id) / whole) * 100).toFixed(1)) : 0,
+  }));
 }

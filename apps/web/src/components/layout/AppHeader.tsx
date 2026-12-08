@@ -104,7 +104,7 @@ export function AppHeader({
         </div>
 
         {/* Right Section: Controls, Period Selector, Print, Refresh, Language */}
-        <div className="flex items-center flex-wrap justify-end gap-2.5 self-end lg:self-center">
+        <div className="flex w-full items-center justify-end gap-2 sm:w-auto sm:flex-wrap sm:gap-2.5 sm:self-end lg:self-center">
           {/* Last updated indicator (Desktop) */}
           {lastUpdated && (
             <div
@@ -117,12 +117,12 @@ export function AppHeader({
           )}
 
           {/* Period Selector */}
-          <div className="relative inline-flex items-center">
-            <Calendar className="w-4 h-4 text-white/80 absolute left-3 pointer-events-none" />
+          <div className="relative inline-flex min-w-0 flex-1 items-center sm:flex-none">
+            <Calendar className="w-4 h-4 text-white/80 absolute left-3 pointer-events-none max-[399px]:hidden" />
             <select
               value={period}
               onChange={(e) => onPeriodChange(e.target.value as ReportingPeriod)}
-              className={`${CONTROL} appearance-none pl-9 pr-9 text-xs sm:text-sm font-semibold cursor-pointer`}
+              className={`${CONTROL} w-full appearance-none pl-9 max-[399px]:pl-3 pr-8 sm:pr-9 text-xs sm:text-sm font-semibold cursor-pointer`}
               aria-label={t("Hisobot davrini tanlash")}
             >
               {REPORTING_PERIOD_OPTIONS.map((opt) => (
@@ -131,7 +131,7 @@ export function AppHeader({
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-4 h-4 text-white/80 absolute right-3 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-white/80 absolute right-2 sm:right-3 pointer-events-none" />
           </div>
 
           {/* Full-screen presentation */}
@@ -140,7 +140,7 @@ export function AppHeader({
               type="button"
               onClick={onPresent}
               disabled={presentDisabled}
-              className="inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl bg-brand-orange text-sm font-semibold text-brand-navy-dark shadow-md shadow-black/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 no-print"
+              className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-orange text-sm font-semibold text-brand-navy-dark shadow-md shadow-black/20 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 no-print"
               title={t("Ko'rsatkichlarni to'liq ekranda ko'rsatish")}
               aria-label={t("Ko'rsatkichlarni to'liq ekranda ko'rsatish")}
             >
@@ -166,7 +166,7 @@ export function AppHeader({
               type="button"
               onClick={onRefresh}
               disabled={isRefreshing}
-              className={`${CONTROL} flex w-10 items-center justify-center active:scale-95 disabled:opacity-50 no-print`}
+              className={`${CONTROL} hidden w-10 sm:flex items-center justify-center active:scale-95 disabled:opacity-50 no-print`}
               title={t("Ma'lumotlarni yangilash")}
               aria-label={t("Ma'lumotlarni yangilash")}
             >

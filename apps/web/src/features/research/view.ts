@@ -55,6 +55,8 @@ export function researchSeries(period: ReportingPeriod) {
     intellectualProperty: sample.intellectualProperty,
     propertyTrend: yearTrend(propertyYears, sample.years),
     events: sample.events,
+    staffTitles: getDatasetByPeriod(period).teachersAndResearch.byTitle,
+    staffDegrees: getDatasetByPeriod(period).teachersAndResearch.byDegree,
   };
 }
 
@@ -160,6 +162,14 @@ export const buildResearchView: BuildActivityView = (period, t) => {
         charts: [
           { type: "donut", title: "Intellektual mulk turlari", unit: "ta", accent: "blue", items: names(series.intellectualProperty) },
           { type: "hbars", title: "Anjumanlar darajasi", unit: "ta", accent: "blue", color: "#5099AC", showValues: true, keepOrder: true, items: names(series.events) },
+        ],
+      },
+      // No headline card of its own, so it comes after the sections that have one.
+      {
+        title: "Ilmiy salohiyat",
+        charts: [
+          { type: "donut", title: "Ilmiy unvonlar", unit: "nafar", accent: "indigo", items: names(series.staffTitles) },
+          { type: "donut", title: "Ilmiy darajalar", unit: "nafar", accent: "indigo", items: names(series.staffDegrees) },
         ],
       },
     ],

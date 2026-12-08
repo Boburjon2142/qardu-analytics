@@ -1,6 +1,9 @@
 import React from "react";
+import { FactTiles } from "@/components/dashboard/FactsCard";
+import type { FactGroup } from "@/features/overview/facts";
 import {
   BigStat,
+  PCard,
   SlideGrid,
   type SlideDef,
 } from "@/components/presentation/slides";
@@ -8,8 +11,8 @@ import type { ActivityView } from "@/features/activity/types";
 import { cn } from "@/lib/utils";
 import { SlideChart } from "@/components/presentation/SlideChart";
 
-/** Full-screen slides of an activity page: the headline cards, then two charts per slide. */
-export function buildActivitySlides(view: ActivityView): SlideDef<ActivityView>[] {
+/** Full-screen slides of an activity page: the headline cards, two charts per slide, then its figures. */
+export function buildActivitySlides(view: ActivityView, facts?: FactGroup): SlideDef<ActivityView>[] {
   return [
     {
       id: "kpi",
@@ -59,5 +62,20 @@ export function buildActivitySlides(view: ActivityView): SlideDef<ActivityView>[
         })
       )
     ),
+    ...(facts
+      ? [
+          {
+            id: "facts",
+            title: facts.title,
+            render: (ctx) => (
+              <SlideGrid ctx={ctx} cols={1}>
+                <PCard accent={facts.accent} title={facts.title}>
+                  <FactTiles group={facts} />
+                </PCard>
+              </SlideGrid>
+            ),
+          } satisfies SlideDef<ActivityView>,
+        ]
+      : []),
   ];
 }

@@ -1,10 +1,11 @@
+import { buildUniversityFacts } from "@/features/overview/facts";
 import React from "react";
 import Image from "next/image";
 import { useT } from "@/i18n/LanguageProvider";
 import { SampleDataNotice } from "@/components/layout/SampleDataNotice";
-import { KPI_CARDS, buildDormSupplySegments } from "@/features/dashboard/kpiCards";
+import { KPI_CARDS, buildDormSupplySegments, buildTeachersByFaculty } from "@/features/dashboard/kpiCards";
 import type { DashboardDataset } from "@/features/dashboard/types";
-import { buildOverviewCharts, buildSectionSummaries, headlineNote } from "@/features/overview/view";
+import { buildSectionSummaries, headlineNote } from "@/features/overview/view";
 import { formatNumber, formatPercentage } from "@/lib/formatters";
 
 /**
@@ -147,24 +148,14 @@ function Bar({ value, max, color }: { value: number; max: number; color: string 
   );
 }
 
-export function BarList({
-  items,
-  color,
-  wideLabels = false,
-}: {
-  items: Item[];
-  color: string;
-  wideLabels?: boolean;
-}) {
+export function BarList({ items, color }: { items: Item[]; color: string }) {
   const max = Math.max(0, ...items.map((item) => item.count));
   return (
     <ul className="space-y-1">
       {items.map((item) => (
         <li
           key={item.id}
-          className={`grid items-center gap-2 text-[9.5px] ${
-            wideLabels ? "grid-cols-[110px_1fr_40px]" : "grid-cols-[64px_1fr_40px]"
-          }`}
+          className="grid grid-cols-[64px_1fr_40px] items-center gap-2 text-[9.5px]"
         >
           <span className="text-slate-700">{item.name}</span>
           <Bar value={item.count} max={max} color={color} />
@@ -226,12 +217,7 @@ interface PrintReportProps {
 
 export function PrintReport({ data, periodLabel, isSampleData }: PrintReportProps) {
   const t = useT();
-  const { kpi, students, infrastructure, teachersAndResearch } = data;
-  const facultyTeachers = [...teachersAndResearch.byFaculty].sort(
-    (a, b) => b.teacherCount - a.teacherCount
-  );
-  const maxTeachers = facultyTeachers[0]?.teacherCount ?? 0;
-  const overview = buildOverviewCharts(data.period, t);
+  const { kpi, students, infrastructure } = data;
   const sections = buildSectionSummaries(data.period, t);
 
   return (
@@ -279,21 +265,16 @@ export function PrintReport({ data, periodLabel, isSampleData }: PrintReportProp
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
-        {overview.trends.map((chart) => (
-          <Card key={chart.title} title={chart.title} unit={chart.unit}>
-            <BarList items={chart.items} color={chart.color ?? "#3E5BA1"} />
-          </Card>
-        ))}
-      </div>
-
       <Card title="Talabalar soni fakultetlar kesimida" unit="nafar">
         <Donut items={students.byFaculty} centerLabel="Jami talaba" columns={2} />
       </Card>
 
       <div className="grid grid-cols-2 gap-2.5">
-        <Card title="Ta'lim darajasi kesimida" unit="nafar">
-          <Donut items={students.byLevel} centerLabel="Jami talaba" />
+        <Card title="O'qituvchilar soni fakultetlar kesimida" unit="nafar">
+          <Donut
+            items={buildTeachersByFaculty(students.byFaculty, data.teachersAndResearch.byFaculty)}
+            centerLabel="O'qituvchi"
+          />
         </Card>
         <Card title="Yotoqxona bilan ta'minlanganlik" unit="nafar">
           <Donut
@@ -304,12 +285,6 @@ export function PrintReport({ data, periodLabel, isSampleData }: PrintReportProp
             centerLabel="Ta'minlangan"
             centerValue={formatPercentage(students.dormitorySupply.providedRate)}
           />
-        </Card>
-        <Card title="Ta'lim turi kesimida" unit="nafar">
-          <BarList items={students.byType} color="#3E5BA1" />
-        </Card>
-        <Card title="Kurslar kesimida" unit="nafar">
-          <BarList items={students.byCourse} color="#5C61A2" />
         </Card>
         <Card title="Universitet binolari va sig'imi" unit="o'rin">
           <Table
@@ -337,54 +312,23 @@ export function PrintReport({ data, periodLabel, isSampleData }: PrintReportProp
       </div>
 
       <div className="grid grid-cols-3 gap-2.5">
-        {overview.portrait.map((chart) => (
-          <Card key={chart.title} title={chart.title} unit={chart.unit}>
-            <Donut items={chart.items} centerLabel="Jami" stacked />
+        {Object.values(buildUniversityFacts(data, formatNumber))
+          .filter((group) => group.id !== "assets") // printed with the financial activity page
+          .map((group) => (
+          <Card key={group.id} title={group.title}>
+            <dl className="text-[9.5px]">
+              {group.items.map((item) => (
+                <div key={item.label} className="flex justify-between gap-1">
+                  <dt className="text-slate-500">{t(item.label)}</dt>
+                  <dd className="whitespace-nowrap font-semibold tabular-nums">
+                    {item.value ? `${item.value} ${item.unit ? t(item.unit) : ""}` : "—"}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </Card>
         ))}
       </div>
-
-      <div className="grid grid-cols-2 gap-2.5">
-        {overview.geography.map((chart) => (
-          <Card key={chart.title} title={chart.title} unit={chart.unit}>
-            <BarList items={chart.items} color={chart.color ?? "#539883"} wideLabels />
-          </Card>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-3 gap-2.5">
-        <Card title="Ilmiy unvonlar" unit="nafar">
-          <Donut items={teachersAndResearch.byTitle} centerLabel="O'qituvchi" stacked />
-        </Card>
-        <Card title="Ilmiy darajalar" unit="nafar">
-          <Donut items={teachersAndResearch.byDegree} centerLabel="O'qituvchi" stacked />
-        </Card>
-        <Card title="Ilmiy nashrlar" unit="ta">
-          <Donut
-            items={teachersAndResearch.publications.map((p) => ({ ...p, name: p.category }))}
-            centerLabel="Jami nashrlar"
-            stacked
-          />
-        </Card>
-      </div>
-
-      <Card title="O'qituvchilar soni fakultetlar bo'yicha" unit="nafar">
-        <Table
-          head={["Fakultet", "", "Jami", "Fan doktori", "Falsafa doktori"]}
-          rows={facultyTeachers.map((f) => ({
-            id: f.id,
-            cells: [
-              f.facultyName,
-              <div key="bar" className="ml-auto w-40">
-                <Bar value={f.teacherCount} max={maxTeachers} color="#5C61A2" />
-              </div>,
-              formatNumber(f.teacherCount),
-              formatNumber(f.dscCount),
-              formatNumber(f.phdCount),
-            ],
-          }))}
-        />
-      </Card>
     </div>
   );
 }

@@ -34,6 +34,18 @@ describe("AppSidebar Component", () => {
     expect(link).toHaveAttribute("rel", "noreferrer");
   });
 
+  it("says sign-in is not available yet, without asking for credentials", () => {
+    render(<AppSidebar mobileOpen={false} onMobileClose={() => {}} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Kirish" }));
+    const dialog = screen.getByRole("dialog", { name: "Kirish" });
+    expect(dialog).toHaveTextContent("Shaxsiy kabinet hali ishga tushirilmagan.");
+    expect(dialog.querySelector("input")).toBeNull();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("is collapsed by default and persists expanded toggle in localStorage", () => {
     render(<AppSidebar mobileOpen={false} onMobileClose={() => {}} />);
 

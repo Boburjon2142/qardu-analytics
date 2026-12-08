@@ -25,7 +25,7 @@ import { STAFF_HEADCOUNT, STUDENT_HEADCOUNT } from "@/data/mocks/overview.mock";
 import { total, yearTrend, type ActivityChart, type NamedCount } from "@/features/activity/types";
 import type { ReportingPeriod } from "@/features/dashboard/types";
 import { summarize } from "@/features/education/summary";
-import { YEARS_UNTIL, overviewSeries } from "@/features/overview/view";
+import { YEARS_UNTIL, buildStudentProfile, overviewSeries } from "@/features/overview/view";
 import type { TFunction } from "@/i18n/LanguageProvider";
 import { formatNumber } from "@/lib/formatters";
 import type { KpiCardConfig } from "@/features/dashboard/kpiCards";
@@ -49,6 +49,8 @@ export interface KpiSection {
   title: string;
   table?: KpiTable;
   charts: ActivityChart[];
+  /** Charts per row on wide screens; two unless said otherwise. */
+  columns?: 3;
 }
 
 const PERIODS: (ReportingPeriod | undefined)[] = [undefined, undefined, "2022-2023", "2023-2024", "2024-2025"];
@@ -69,6 +71,20 @@ function split(pairs: [string, number][], whole: number, t: TFunction): NamedCou
 
 const num = (value: number) => formatNumber(value);
 const ratio = (value: number) => formatNumber(Number(value.toFixed(1)));
+
+/** The detail page explains every chart in one plain sentence. */
+const PROFILE_DESCRIPTIONS: Record<string, string> = {
+  "Talabalar jinsi bo'yicha":
+    "Talabalarning nechtasi ayol, nechtasi erkak.",
+  "Talabalar to'lov shakli bo'yicha":
+    "Davlat granti va to'lov-kontrakt asosida o'qiyotgan talabalar soni.",
+  "Ta'lim tili bo'yicha":
+    "Talabalar qaysi tilda ta'lim olayotgani.",
+  "Talabalar hududlar kesimida":
+    "Talabalar qaysi hududlardan kelgani.",
+  "Qashqadaryo viloyati tuman va shaharlari":
+    "Qashqadaryodan kelgan talabalar tuman va shaharlar kesimida.",
+};
 
 function students(period: ReportingPeriod, t: TFunction): KpiSection[] {
   const data = getDatasetByPeriod(period);
@@ -163,7 +179,7 @@ function students(period: ReportingPeriod, t: TFunction): KpiSection[] {
   };
 
   const social: ActivityChart = {
-    type: "bars",
+    type: "hbars",
     title: "Ijtimoiy qo'llab-quvvatlash toifalari",
     description:
       "Har bir toifadagi talabalar soni. Bir talaba bir necha toifaga kirishi mumkin, shuning uchun sonlarni qo'shib bo'lmaydi.",
@@ -173,10 +189,41 @@ function students(period: ReportingPeriod, t: TFunction): KpiSection[] {
     items: SOCIAL_GROUPS.map(([name, share]) => row(name, t(name), Math.round(headcount * share))),
   };
 
+  const profile = buildStudentProfile(period, t);
+  const described = (charts: ActivityChart[]) =>
+    charts.map((chart) => ({ ...chart, description: PROFILE_DESCRIPTIONS[chart.title] }));
+
+  const level: ActivityChart = {
+    type: "donut",
+    title: "Talabalar soni ta'lim darajasi kesimida",
+    description: "Bakalavriat, magistratura va doktoranturada o'qiyotgan talabalar soni.",
+    unit: "nafar",
+    accent: "blue",
+    items: data.students.byLevel.map((item) => ({ ...item, name: t(item.name) })),
+  };
+
+  const inOrder = (title: string, description: string, items: NamedCount[], color: string): ActivityChart => ({
+    type: "hbars",
+    title,
+    description,
+    unit: "nafar",
+    accent: "blue",
+    color,
+    keepOrder: true,
+    items: items.map((item) => ({ ...item, name: t(item.name), color: undefined })),
+  });
+  const forms = [
+    inOrder("Ta'lim turi kesimida", "Kunduzgi, sirtqi, kechki va masofaviy ta'limda o'qiyotgan talabalar soni.", data.students.byType, "#3E5BA1"),
+    inOrder("Kurslar kesimida", "Har bir kursda o'qiyotgan talabalar soni.", byCourse, "#5C61A2"),
+  ];
+
   return [
     { title: "Kontingent harakati", charts: [movement, attritionShare] },
     { title: "Fakultetlar bo'yicha talabalar soni", table: byLevelTable, charts: [] },
-    { title: "Talabalar tarkibi", charts: [grantShare, age, social] },
+    { title: "Ta'lim shakllari va kurslar tahlili", charts: forms },
+    { title: "Talabalar tarkibi", charts: [level, grantShare, age, social] },
+    { title: "Talabalar portreti", charts: described(profile.portrait), columns: 3 },
+    { title: "Talabalar geografiyasi", charts: described(profile.geography) },
   ];
 }
 

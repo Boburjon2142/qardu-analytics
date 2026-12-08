@@ -1,7 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { REPORTING_PERIOD_OPTIONS, getDatasetByPeriod } from "@/data/mocks/dashboard.mock";
 import { total } from "@/features/activity/types";
-import { buildOverviewCharts, buildSectionSummaries, overviewSeries } from "@/features/overview/view";
+import {
+  buildOverviewCharts,
+  buildSectionSummaries,
+  buildStudentProfile,
+  overviewSeries,
+} from "@/features/overview/view";
 import { EN } from "@/i18n/en";
 import { translate } from "@/i18n/LanguageProvider";
 
@@ -37,10 +42,11 @@ describe("University page overview", () => {
       if (/[a-z]/i.test(text) && !/^\d{4}\//.test(text) && !(text in EN)) missing.add(text);
       return translate("en", text, vars);
     };
-    const { trends, portrait, geography } = buildOverviewCharts("2024-2025", t);
+    const { trends } = buildOverviewCharts("2024-2025", t);
+    const { portrait, geography } = buildStudentProfile("2024-2025", t);
     [...trends, ...portrait, ...geography].forEach((chart) => t(chart.title));
     buildSectionSummaries("2024-2025", t);
-    ["Bo'limlar bo'yicha qisqacha", "Batafsil", "Besh yillik dinamika", "Talabalar portreti", "Talabalar geografiyasi"].forEach((s) => t(s));
+    ["Bo'limlar bo'yicha qisqacha", "Batafsil", "Talabalar portreti", "Talabalar geografiyasi"].forEach((s) => t(s));
 
     expect([...missing]).toEqual([]);
   });

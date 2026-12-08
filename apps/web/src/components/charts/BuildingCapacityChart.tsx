@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import {
@@ -17,6 +17,7 @@ import { CustomTooltip } from "./CustomTooltip";
 import { barLabel } from "./barLabel";
 import { useIsNarrow } from "./useIsNarrow";
 import { WrappedTick } from "./WrappedTick";
+import { CategoryTick } from "./HorizontalBarChart";
 import { BuildingCapacityData } from "@/features/dashboard/types";
 import { formatNumber } from "@/lib/formatters";
 
@@ -57,11 +58,12 @@ export function BuildingCapacityChart({
   }));
 
   return (
-    <div className="w-full flex flex-col" style={{ height }}>
+    <div className="w-full flex flex-col" style={{ height: narrow && variant === "default" ? Math.max(height, data.length * 52 + 60) : height }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
+          layout={narrow ? "vertical" : "horizontal"}
           data={chartData}
-          margin={{ top: big ? 24 : 15, right: 15, left: -10, bottom: narrow ? 25 : 10 }}
+          margin={{ top: big ? 24 : 15, right: 15, left: narrow ? 0 : -10, bottom: narrow ? 0 : 10 }}
         >
           <CartesianGrid
             strokeDasharray="3 3"
@@ -69,34 +71,44 @@ export function BuildingCapacityChart({
             stroke="#E2E8F0"
             opacity={0.8}
           />
-          <XAxis
-            dataKey="name"
-            axisLine={{ stroke: "#E2E8F0" }}
-            tickLine={false}
-            interval={0}
-            {...(narrow
-              ? {
-                  tick: { fill: "#64748B", fontSize: 11, fontWeight: 500 },
-                  dy: 8,
-                  angle: -40,
-                  textAnchor: "end" as const,
-                  height: 64,
-                  tickFormatter: (val: string) =>
-                    val.length > 16 ? `${val.substring(0, 14)}…` : val,
-                }
-              : {
-                  // On slides the line length follows the room each building has.
-                  tick: <WrappedTick maxChars={big ? undefined : 14} fontSize={big ? 13 : 11} />,
-                  height: big ? 62 : 56,
-                })}
-          />
-          <YAxis
-            tick={{ fill: "#64748B", fontSize: big ? 13 : 11 }}
-            axisLine={false}
-            tickLine={false}
-            tickFormatter={(val) => formatNumber(val)}
-            dx={-4}
-          />
+          {narrow ? (
+            <XAxis
+              type="number"
+              tick={{ fill: "#64748B", fontSize: 11 }}
+              axisLine={{ stroke: "#E2E8F0" }}
+              tickLine={false}
+              tickFormatter={(val) => formatNumber(val)}
+            />
+          ) : (
+            <XAxis
+              dataKey="name"
+              axisLine={{ stroke: "#E2E8F0" }}
+              tickLine={false}
+              interval={0}
+              // On slides the line length follows the room each building has.
+              tick={<WrappedTick maxChars={big ? undefined : 14} fontSize={big ? 13 : 11} />}
+              height={big ? 62 : 56}
+            />
+          )}
+          {narrow ? (
+            <YAxis
+              type="category"
+              dataKey="name"
+              width={104}
+              interval={0}
+              axisLine={false}
+              tickLine={false}
+              tick={<CategoryTick fontSize={11} maxChars={15} />}
+            />
+          ) : (
+            <YAxis
+              tick={{ fill: "#64748B", fontSize: big ? 13 : 11 }}
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={(val) => formatNumber(val)}
+              dx={-4}
+            />
+          )}
           <Tooltip content={<CustomTooltip defaultUnit={unit} />} />
           <Legend
             verticalAlign="top"
@@ -108,7 +120,7 @@ export function BuildingCapacityChart({
             dataKey="Loyiha sig'imi"
             name={t("Loyiha sig'imi")}
             fill="#5C61A2" // Deep Indigo
-            radius={[3, 3, 0, 0]}
+            radius={narrow ? [0, 3, 3, 0] : [3, 3, 0, 0]}
             maxBarSize={36}
           >
             {big && <LabelList dataKey="capacity" position="center" angle={-90} formatter={barLabel} style={labelStyle} />}
@@ -117,7 +129,7 @@ export function BuildingCapacityChart({
             dataKey="Haqiqiy bandlik"
             name={t("Haqiqiy bandlik")}
             fill="#5099AC" // Accent Cyan
-            radius={[3, 3, 0, 0]}
+            radius={narrow ? [0, 3, 3, 0] : [3, 3, 0, 0]}
             maxBarSize={36}
           >
             {big && <LabelList dataKey="occupancy" position="center" angle={-90} formatter={barLabel} style={labelStyle} />}

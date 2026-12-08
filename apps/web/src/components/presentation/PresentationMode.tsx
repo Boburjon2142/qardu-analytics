@@ -234,7 +234,8 @@ export function PresentationMode<D = DashboardDataset>({
       {/* Campus banner; taller on the opening slide, slim where charts need the room. */}
       <header
         className="relative shrink-0 overflow-hidden rounded-2xl bg-brand-navy text-white shadow-card"
-        style={{ height: bannerHeight(layout, index === 0) }}
+        // A scrolling (phone) banner grows with a long title instead of cutting it.
+        style={{ [layout.stage ? "height" : "minHeight"]: bannerHeight(layout, index === 0) }}
       >
         <Image
           src="/assets/banner-university.png"
@@ -254,7 +255,7 @@ export function PresentationMode<D = DashboardDataset>({
               : "bg-brand-navy-dark/70"
           )}
         />
-        <div className="relative flex h-full items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="relative flex h-full flex-col items-start justify-center gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-0">
           <div className={cn("min-w-0", roomy && "max-w-[36%] [text-shadow:0_2px_8px_rgba(13,22,103,0.75)]")}>
             <p className="text-xs font-bold uppercase tracking-widest text-white/85 sm:text-sm">
               {periodLabel}
@@ -266,7 +267,7 @@ export function PresentationMode<D = DashboardDataset>({
               {t(slide.title)}
             </h2>
           </div>
-          <div className={cn("flex shrink-0 flex-col items-end", portrait ? "gap-1" : "gap-2")}>
+          <div className={cn("flex shrink-0 flex-col items-start sm:items-end", portrait ? "gap-1" : "gap-2")}>
             <Image
               src={`/assets/logo-${t("oz")}-light-text.svg`}
               alt={t("QarshiDU logotipi")}

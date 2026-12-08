@@ -2,18 +2,23 @@ import React from "react";
 import { SampleDataNotice } from "@/components/layout/SampleDataNotice";
 import { BarList, Card, Donut, PrintHeader } from "@/components/print/PrintReport";
 import type { ActivityView } from "@/features/activity/types";
+import type { FactGroup } from "@/features/overview/facts";
+import { useT } from "@/i18n/LanguageProvider";
 import { formatNumber } from "@/lib/formatters";
 
 /** Paper version of an activity page. */
 export function ActivityPrintReport({
   title,
   view,
+  facts,
   periodLabel,
 }: {
   title: string;
   view: ActivityView;
+  facts?: FactGroup;
   periodLabel: string;
 }) {
+  const t = useT();
   return (
     <div className="print-report hidden space-y-2.5 text-slate-900 print:block">
       <PrintHeader title={title} periodLabel={periodLabel} />
@@ -53,6 +58,21 @@ export function ActivityPrintReport({
             </Card>
           ))}
       </div>
+
+      {facts && (
+        <Card title={facts.title}>
+          <dl className="grid grid-cols-3 gap-2 text-[9.5px]">
+            {facts.items.map((item) => (
+              <div key={item.label} className="flex justify-between gap-1">
+                <dt className="text-slate-500">{t(item.label)}</dt>
+                <dd className="whitespace-nowrap font-semibold tabular-nums">
+                  {item.value ? `${item.value} ${item.unit ? t(item.unit) : ""}` : "—"}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      )}
     </div>
   );
 }

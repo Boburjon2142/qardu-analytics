@@ -17,9 +17,9 @@ export function LanguageSwitch() {
     <div
       role="group"
       aria-label={t("Til")}
-      className="no-print flex h-10 items-center gap-1 rounded-xl border border-white/20 bg-white/10 pl-2.5 pr-1"
+      className="no-print flex h-10 shrink-0 items-center gap-1 rounded-xl border border-white/20 bg-white/10 pl-1 pr-1 sm:pl-2.5"
     >
-      <Globe className="mr-1.5 h-4 w-4 shrink-0 text-white/80" aria-hidden="true" />
+      <Globe className="mr-1.5 hidden h-4 w-4 shrink-0 text-white/80 sm:block" aria-hidden="true" />
       {OPTIONS.map((option) => (
         <button
           key={option.id}

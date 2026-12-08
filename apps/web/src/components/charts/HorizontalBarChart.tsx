@@ -23,6 +23,7 @@ import {
 import { CustomTooltip } from "./CustomTooltip";
 import { barLabel } from "./barLabel";
 import { wrapLabel } from "./WrappedTick";
+import { useIsNarrow } from "./useIsNarrow";
 import { formatNumber } from "@/lib/formatters";
 
 export interface HorizontalBarItem {
@@ -62,7 +63,7 @@ export interface HorizontalBarChartProps<T extends HorizontalBarItem = Horizonta
  * Category name beside a bar. Wrapped here because Recharts' own wrapping measures the text
  * without the tick font and lets long names run off the left edge.
  */
-function CategoryTick({
+export function CategoryTick({
   x = 0,
   y = 0,
   payload,
@@ -106,6 +107,9 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
   const labels = big || showValues;
   const fontSize = big ? 14 : 12;
   const t = useT();
+  const phone = useIsNarrow();
+  // Names must leave the bars most of a phone's width.
+  const nameWidth = phone ? Math.min(labelWidth, 124) : labelWidth;
   const [sortOrder, setSortOrder] = useState<"desc" | "asc" | "dsc" | "default">(
     keepOrder ? "default" : "desc"
   );
@@ -154,7 +158,11 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
     );
   }
 
-  const dynamicHeight = height ?? Math.max(minHeight, chartData.length * 38);
+  // Names wrap to three lines on a phone, so every row needs the room for them.
+  const dynamicHeight =
+    phone && !big
+      ? Math.max(height ?? 0, chartData.length * 48 + 40)
+      : (height ?? Math.max(minHeight, chartData.length * 38));
 
   return (
     <div className="w-full flex flex-col">
@@ -253,12 +261,12 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
                   // About 0.58em per character.
                   <CategoryTick
                     fontSize={fontSize}
-                    maxChars={Math.floor((labelWidth - 10) / (fontSize * 0.58))}
+                    maxChars={Math.floor((nameWidth - 10) / (fontSize * 0.58))}
                   />
                 }
                 axisLine={false}
                 tickLine={false}
-                width={labelWidth}
+                width={nameWidth}
                 interval={0}
               />
               <Tooltip content={<CustomTooltip defaultUnit={unit} />} />

@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import { FactCards } from "@/components/dashboard/FactsCard";
 import { DashboardSection } from "@/components/dashboard/DashboardSection";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { StatDetailDialog } from "@/components/dashboard/StatDetailDialog";
@@ -15,6 +16,7 @@ import {
   type BuildActivityView,
 } from "@/features/activity/types";
 import type { ReportingPeriod } from "@/features/dashboard/types";
+import { factTrends, type FactGroup } from "@/features/overview/facts";
 import { useT } from "@/i18n/LanguageProvider";
 import { HeadlineTrend } from "@/components/overview/HeadlineTrend";
 import { cardTrends } from "@/features/activity/cardTrends";
@@ -34,20 +36,38 @@ const PresentationMode = dynamic(
  * Public page of one activity area: KPI cards and chart sections over synthetic sample data,
  * with its own paper version.
  */
-export function ActivityPage({ title, buildView }: { title: string; buildView: BuildActivityView }) {
+export function ActivityPage({
+  title,
+  buildView,
+  buildFacts,
+  children,
+}: {
+  title: string;
+  buildView: BuildActivityView;
+  /** Plain figures of this area: cards under the charts, also on a slide and on paper. */
+  buildFacts?: (period: ReportingPeriod) => FactGroup;
+  /** Extra blocks of this page, under its charts. */
+  children?: React.ReactNode;
+}) {
   const t = useT();
   const [period, setPeriod] = useState<ReportingPeriod>("2024-2025");
   const view = useMemo(() => buildView(period, t), [buildView, period, t]);
   const trends = useMemo(() => cardTrends(buildView, period), [buildView, period]);
   // Year-by-year and month-by-month charts are not repeated on the page: the cards carry them,
   // and the cards' details, the slideshow and the printed report still show every chart.
-  const charts = view.sections
-    .flatMap((section) => section.charts)
-    .filter((chart) => !isYearSeries(chart.items) && chart.title !== "Davomat: oylar");
+  const shown = (sections: ActivityView["sections"]) =>
+    sections
+      .flatMap((section) => section.charts)
+      .filter((chart) => !isYearSeries(chart.items) && chart.title !== "Davomat: oylar");
+  const groups = [
+    { title, charts: shown(view.sections.slice(0, view.cards.length)) },
+    ...view.sections.slice(view.cards.length).map((section) => ({ title: section.title, charts: shown([section]) })),
+  ];
+  const facts = useMemo(() => buildFacts?.(period), [buildFacts, period]);
   const printing = usePrinting();
   const [presenting, setPresenting] = useState(false);
   const [openCard, setOpenCard] = useState<number | null>(null);
-  const slides = useMemo(() => buildActivitySlides(view), [view]);
+  const slides = useMemo(() => buildActivitySlides(view, facts), [view, facts]);
   const handlePresent = () => {
     void enterFullscreen(); // must start inside the click (user gesture)
     setPresenting(true);
@@ -86,22 +106,26 @@ export function ActivityPage({ title, buildView }: { title: string; buildView: B
               </div>
             </section>
 
-            <DashboardSection title={t(title)}>
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                {charts.map((chart, index) => (
-                  <div
-                    key={chart.title}
-                    // A chart left alone on its row takes the whole width.
-                    className={cn(
-                      "[&>*]:h-full",
-                      charts.length % 2 === 1 && index === charts.length - 1 && "lg:col-span-2"
-                    )}
-                  >
-                    <ActivityChartCard chart={chart} />
-                  </div>
-                ))}
-              </div>
-            </DashboardSection>
+            {groups.map((group) => (
+              <DashboardSection key={group.title} title={t(group.title)}>
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                  {group.charts.map((chart, index) => (
+                    <div
+                      key={chart.title}
+                      // A chart left alone on its row takes the whole width.
+                      className={cn(
+                        "[&>*]:h-full",
+                        group.charts.length % 2 === 1 && index === group.charts.length - 1 && "lg:col-span-2"
+                      )}
+                    >
+                      <ActivityChartCard chart={chart} />
+                    </div>
+                  ))}
+                </div>
+              </DashboardSection>
+            ))}
+            {facts && <FactCards group={facts} trends={factTrends(period, t)} />}
+            {children}
           </div>
           {openCard !== null && view.cards[openCard] && (
             <StatDetailDialog
@@ -124,7 +148,7 @@ export function ActivityPage({ title, buildView }: { title: string; buildView: B
           )}
         </DashboardLayout>
       </div>
-      {printing && <ActivityPrintReport title={title} view={view} periodLabel={periodLabel} />}
+      {printing && <ActivityPrintReport title={title} view={view} facts={facts} periodLabel={periodLabel} />}
     </>
   );
 }

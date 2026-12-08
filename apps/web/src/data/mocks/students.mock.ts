@@ -24,18 +24,12 @@ const FACULTY_COLORS = [
 
 // Sum = 24 500
 export const STUDENTS_BY_FACULTY_MOCK: FacultyStudentData[] = [
-  { id: "mat-comp", name: "Matematika va kompyuter ilmlari", shortName: "Matematika va KI", count: 2450, percentage: 10.0, color: FACULTY_COLORS[0] },
-  { id: "phys-tech", name: "Fizika va texnologik ta'lim", shortName: "Fizika va TT", count: 1820, percentage: 7.4, color: FACULTY_COLORS[1] },
-  { id: "chem-bio", name: "Kimyo va biologiya", shortName: "Kimyo-biologiya", count: 2100, percentage: 8.6, color: FACULTY_COLORS[2] },
-  { id: "geo-agro", name: "Geografiya va agronomiya", shortName: "Geografiya", count: 1650, percentage: 6.7, color: FACULTY_COLORS[3] },
-  { id: "hist-phil", name: "Tarix va falsafa", shortName: "Tarix", count: 1980, percentage: 8.1, color: FACULTY_COLORS[4] },
-  { id: "uzb-phil", name: "O'zbek filologiyasi", shortName: "O'zbek filologiyasi", count: 2340, percentage: 9.6, color: FACULTY_COLORS[5] },
-  { id: "for-lang", name: "Xorijiy tillar", shortName: "Xorijiy tillar", count: 2680, percentage: 10.9, color: FACULTY_COLORS[6] },
-  { id: "pedagogy", name: "Pedagogika", shortName: "Pedagogika", count: 2520, percentage: 10.3, color: FACULTY_COLORS[7] },
-  { id: "arts", name: "San'atshunoslik", shortName: "San'atshunoslik", count: 1180, percentage: 4.8, color: FACULTY_COLORS[8] },
-  { id: "phys-cult", name: "Jismoniy madaniyat", shortName: "Jismoniy madaniyat", count: 1540, percentage: 6.3, color: FACULTY_COLORS[9] },
-  { id: "econ-tour", name: "Iqtisodiyot va turizm", shortName: "Iqtisodiyot", count: 2760, percentage: 11.3, color: FACULTY_COLORS[10] },
-  { id: "law", name: "Huquqshunoslik", shortName: "Huquqshunoslik", count: 1480, percentage: 6.0, color: FACULTY_COLORS[11] },
+  { id: "mat-comp", name: "Matematika va kompyuter ilmlari", shortName: "Matematika va KI", count: 4864, percentage: 19.9, color: FACULTY_COLORS[0] },
+  { id: "phys-tech", name: "Fizika va texnologik ta'lim", shortName: "Fizika va TT", count: 3614, percentage: 14.8, color: FACULTY_COLORS[1] },
+  { id: "chem-bio", name: "Kimyo va biologiya", shortName: "Kimyo-biologiya", count: 4169, percentage: 17.0, color: FACULTY_COLORS[2] },
+  { id: "geo-agro", name: "Geografiya va agronomiya", shortName: "Geografiya", count: 3276, percentage: 13.4, color: FACULTY_COLORS[3] },
+  { id: "hist-phil", name: "Tarix va falsafa", shortName: "Tarix", count: 3931, percentage: 16.0, color: FACULTY_COLORS[4] },
+  { id: "uzb-phil", name: "O'zbek filologiyasi", shortName: "O'zbek filologiyasi", count: 4646, percentage: 19.0, color: FACULTY_COLORS[5] },
 ];
 
 // Sum = 24 500

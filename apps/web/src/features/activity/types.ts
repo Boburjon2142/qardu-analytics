@@ -29,7 +29,7 @@ export interface ActivityChart {
   type: "donut" | "bars" | "hbars" | "bridge";
   /** Uzbek source strings; translated where they are rendered. */
   title: string;
-  unit: "nafar" | "ta" | "%" | "mlrd so'm" | "m²" | "talaba";
+  unit: "nafar" | "ta" | "%" | "mlrd so'm" | "m²" | "talaba" | "nusxa" | "o'rin";
   accent: CardAccent;
   /** Bar colour; donuts take their colours from the items. */
   color?: string;
@@ -46,7 +46,10 @@ export interface ActivityChart {
 }
 
 export interface ActivityView {
-  /** Card `i` opens the charts of `sections[i]`, so both lists keep the same order. */
+  /**
+   * Card `i` opens the charts of `sections[i]`, so both lists keep the same order. Sections past
+   * the last card belong to no card and get their own heading on the page.
+   */
   cards: ActivityCard[];
   sections: { title: string; charts: ActivityChart[] }[];
 }

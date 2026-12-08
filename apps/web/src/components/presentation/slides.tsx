@@ -1,23 +1,27 @@
 "use client";
 
+import {
+  LABORATORY_COLORS,
+  LIBRARY_CHARTS,
+  LIBRARY_COLORS,
+  buildUniversityFacts,
+  libraryBreakdown,
+} from "@/features/overview/facts";
 import React from "react";
 import { BuildingCapacityChart } from "@/components/charts/BuildingCapacityChart";
-import { HorizontalBarChart } from "@/components/charts/HorizontalBarChart";
 import { StackedBarChart } from "@/components/charts/StackedBarChart";
-import { VerticalBarChart } from "@/components/charts/VerticalBarChart";
 import {
   KPI_CARDS,
-  buildDormSupplySegments,
+  buildDormSupplySegments, buildTeachersByFaculty,
   type KpiCardConfig,
 } from "@/features/dashboard/kpiCards";
 import { formatNumber, formatPercentage } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/LanguageProvider";
 import { SectionSummaryCard } from "@/components/overview/SectionSummaryCard";
-import { buildOverviewCharts, buildSectionSummaries, headlineNote } from "@/features/overview/view";
+import { buildSectionSummaries, headlineNote } from "@/features/overview/view";
 import { Fit } from "./Fit";
 import { Donut, PCard, SlideGrid, type SlideContext, type SlideDef } from "./primitives";
-import { SlideChart } from "./SlideChart";
 
 export { Donut, PCard, SlideGrid, type SlideContext, type SlideDef };
 
@@ -219,17 +223,6 @@ export const SLIDES: SlideDef[] = [
     render: (ctx) => <OpeningSlide ctx={ctx} />,
   },
   {
-    id: "trends",
-    title: "Besh yillik dinamika",
-    render: (ctx) => (
-      <SlideGrid ctx={ctx} cols={2}>
-        {buildOverviewCharts(ctx.data.period, ctx.t).trends.map((chart) => (
-          <SlideChart key={chart.title} ctx={ctx} chart={chart} />
-        ))}
-      </SlideGrid>
-    ),
-  },
-  {
     id: "students-faculty",
     title: "Talabalar soni fakultetlar kesimida",
     render: (ctx) => (
@@ -247,18 +240,18 @@ export const SLIDES: SlideDef[] = [
     ),
   },
   {
-    id: "students-level",
-    title: "Talabalar tarkibi va yotoqxona bilan ta'minlanganlik",
+    id: "teachers-dormitory",
+    title: "O'qituvchilar tarkibi va yotoqxona bilan ta'minlanganlik",
     render: (ctx) => (
       <SlideGrid ctx={ctx} cols={2}>
-        <PCard accent="blue" title="Ta'lim darajasi kesimida" unit="nafar">
+        <PCard accent="indigo" title="O'qituvchilar soni fakultetlar kesimida" unit="nafar">
           <Donut
             ctx={ctx}
             forceStacked
-            maxRing={440}
-            data={ctx.data.students.byLevel}
-            centerLabel="Jami talaba"
-            centerValue={ctx.data.kpi.totalStudents}
+            maxRing={320}
+            data={buildTeachersByFaculty(ctx.data.students.byFaculty, ctx.data.teachersAndResearch.byFaculty)}
+            centerLabel="Jami o'qituvchi"
+            centerValue={ctx.data.kpi.totalTeachers}
             unit={ctx.t("nafar")}
           />
         </PCard>
@@ -266,7 +259,7 @@ export const SLIDES: SlideDef[] = [
           <Donut
             ctx={ctx}
             forceStacked
-            maxRing={440}
+            maxRing={320}
             data={buildDormSupplySegments(ctx.data.students.dormitorySupply).map((s) => ({
               ...s,
               name: ctx.t(s.name),
@@ -276,63 +269,6 @@ export const SLIDES: SlideDef[] = [
             unit={ctx.t("nafar")}
           />
         </PCard>
-      </SlideGrid>
-    ),
-  },
-  {
-    id: "students-bars",
-    title: "Ta'lim shakllari va kurslar tahlili",
-    render: (ctx) => (
-      <SlideGrid ctx={ctx} cols={2}>
-        <PCard accent="blue" title="Ta'lim turi kesimida" unit="nafar">
-          <Fit minHeight={280}>
-            {(s) => (
-              <VerticalBarChart
-                data={ctx.data.students.byType}
-                unit={ctx.t("nafar")}
-                barColor="#3E5BA1"
-                height={s.h}
-                variant="presentation"
-              />
-            )}
-          </Fit>
-        </PCard>
-        <PCard accent="blue" title="Kurslar kesimida" unit="nafar">
-          <Fit minHeight={280}>
-            {(s) => (
-              <VerticalBarChart
-                data={ctx.data.students.byCourse}
-                unit={ctx.t("nafar")}
-                barColor="#5C61A2"
-                height={s.h}
-                variant="presentation"
-              />
-            )}
-          </Fit>
-        </PCard>
-      </SlideGrid>
-    ),
-  },
-  {
-    id: "portrait",
-    title: "Talabalar portreti",
-    render: (ctx) => (
-      <SlideGrid ctx={ctx} cols={3}>
-        {buildOverviewCharts(ctx.data.period, ctx.t).portrait.map((chart) => (
-          <SlideChart key={chart.title} ctx={ctx} chart={chart} />
-        ))}
-      </SlideGrid>
-    ),
-  },
-  {
-    id: "geography",
-    title: "Talabalar geografiyasi",
-    render: (ctx) => (
-      <SlideGrid ctx={ctx} cols={2}>
-        {/* Bars on slides: a seven-item donut legend does not fit under its ring at 1080p. */}
-        {buildOverviewCharts(ctx.data.period, ctx.t).geography.map((chart) => (
-          <SlideChart key={chart.title} ctx={ctx} chart={{ ...chart, type: "hbars" }} />
-        ))}
       </SlideGrid>
     ),
   },
@@ -369,75 +305,82 @@ export const SLIDES: SlideDef[] = [
     ),
   },
   {
-    id: "teachers",
-    title: "O'qituvchilar va ilmiy salohiyat",
+    id: "library",
+    title: "Axborot-resurs markazi",
+    render: (ctx) => (
+      <SlideGrid ctx={ctx} cols={2}>
+        {LIBRARY_CHARTS.map((chart) => {
+          const { total, items } = libraryBreakdown(chart.stock, ctx.data.period, ctx.t);
+          return (
+            <PCard key={chart.stock} accent="indigo" title={chart.title} unit={chart.unit}>
+              <Donut
+                ctx={ctx}
+                forceStacked
+                maxRing={440}
+                data={items.map((item, i) => ({ ...item, color: LIBRARY_COLORS[i] }))}
+                centerLabel="Jami"
+                centerValue={total}
+                unit={ctx.t(chart.unit)}
+              />
+            </PCard>
+          );
+        })}
+      </SlideGrid>
+    ),
+  },
+  {
+    id: "science",
+    title: "Laboratoriyalar va ilmiy salohiyat",
     render: (ctx) => {
-      const { teachersAndResearch: t, kpi } = ctx.data;
-      const publications = t.publications.map((p) => ({ ...p, name: p.category }));
+      const facts = buildUniversityFacts(ctx.data, formatNumber);
+      const laboratories = facts.laboratories.items.map((item, i) => ({
+        id: item.label,
+        name: ctx.t(item.label),
+        count: item.amount ?? 0,
+        color: LABORATORY_COLORS[i],
+      }));
+      const total = laboratories.reduce((sum, item) => sum + item.count, 0);
+      const share = facts.science.items[0].value;
       return (
         <SlideGrid ctx={ctx} cols={3}>
-          <PCard accent="indigo" title="Ilmiy unvonlar" unit="nafar">
+          <PCard accent="green" title="Laboratoriyalar turlari bo'yicha" unit="ta">
             <Donut
               ctx={ctx}
               forceStacked
-              data={t.byTitle}
-              centerLabel="Jami o'qituvchi"
-              centerValue={kpi.totalTeachers}
-              unit={ctx.t("nafar")}
+              maxRing={290}
+              data={laboratories.map((item) => ({
+                ...item,
+                percentage: Number(((item.count / total) * 100).toFixed(1)),
+              }))}
+              centerLabel="Jami"
+              centerValue={total}
+              unit={ctx.t("ta")}
             />
           </PCard>
           <PCard accent="indigo" title="Ilmiy darajalar" unit="nafar">
             <Donut
               ctx={ctx}
               forceStacked
-              data={t.byDegree}
-              centerLabel="Jami o'qituvchi"
-              centerValue={kpi.totalTeachers}
+              maxRing={290}
+              data={ctx.data.teachersAndResearch.byDegree}
+              centerLabel="Ilmiy salohiyat"
+              centerValue={share ? `${share}%` : "—"}
               unit={ctx.t("nafar")}
             />
           </PCard>
-          <PCard accent="indigo" title="Ilmiy nashrlar" unit="ta">
+          <PCard accent="indigo" title="Ilmiy unvonlar" unit="nafar">
             <Donut
               ctx={ctx}
               forceStacked
-              data={publications}
-              centerLabel="Jami nashrlar"
-              centerValue={publications.reduce((sum, p) => sum + p.count, 0)}
-              unit={ctx.t("ta")}
+              maxRing={290}
+              data={ctx.data.teachersAndResearch.byTitle}
+              centerLabel="Jami o'qituvchi"
+              centerValue={ctx.data.kpi.totalTeachers}
+              unit={ctx.t("nafar")}
             />
           </PCard>
         </SlideGrid>
       );
     },
-  },
-  {
-    id: "teachers-faculty",
-    title: "O'qituvchilar soni fakultetlar bo'yicha",
-    render: (ctx) => (
-      <SlideGrid ctx={ctx} cols={1}>
-        <PCard accent="indigo" title="O'qituvchilar soni fakultetlar bo'yicha" unit="nafar">
-          <Fit minHeight={460}>
-            {(s) => (
-              <HorizontalBarChart
-                data={ctx.data.teachersAndResearch.byFaculty.map((f) => ({
-                  id: f.id,
-                  name: f.facultyName,
-                  count: f.teacherCount,
-                  dscCount: f.dscCount,
-                  phdCount: f.phdCount,
-                }))}
-                unit={ctx.t("nafar")}
-                barColor="#5C61A2"
-                allowSorting={false}
-                showToolbar={false}
-                height={s.h}
-                variant="presentation"
-                labelWidth={ctx.wide ? 260 : 190}
-              />
-            )}
-          </Fit>
-        </PCard>
-      </SlideGrid>
-    ),
   },
 ];

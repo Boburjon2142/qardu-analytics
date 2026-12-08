@@ -55,36 +55,46 @@ export function overviewSeries(period: ReportingPeriod) {
   };
 }
 
-export function buildOverviewCharts(period: ReportingPeriod, t: TFunction) {
-  const series = overviewSeries(period);
-  const chart = (
-    type: ActivityChart["type"],
-    title: string,
-    accent: ActivityChart["accent"],
-    items: ActivityChart["items"],
-    color?: string
-  ): ActivityChart => ({
+function overviewChart(
+  t: TFunction,
+  type: ActivityChart["type"],
+  title: string,
+  accent: ActivityChart["accent"],
+  items: ActivityChart["items"],
+  color?: string
+): ActivityChart {
+  return {
     type,
     title,
     unit: "nafar",
     accent,
     color,
     items: items.map((item) => ({ ...item, name: t(item.name) })),
-  });
+  };
+}
 
+/** Who the students are and where they come from. */
+export function buildStudentProfile(period: ReportingPeriod, t: TFunction) {
+  const series = overviewSeries(period);
   return {
-    trends: [
-      chart("bars", "Talabalar soni dinamikasi", "blue", series.studentTrend, "#3E5BA1"),
-      chart("bars", "Xodimlar soni dinamikasi", "indigo", series.staffTrend, "#5C61A2"),
-    ],
     portrait: [
-      chart("donut", "Talabalar jinsi bo'yicha", "blue", series.gender),
-      chart("donut", "Talabalar to'lov shakli bo'yicha", "blue", series.funding),
-      chart("donut", "Ta'lim tili bo'yicha", "blue", series.language),
+      overviewChart(t, "donut", "Talabalar jinsi bo'yicha", "blue", series.gender),
+      overviewChart(t, "donut", "Talabalar to'lov shakli bo'yicha", "blue", series.funding),
+      overviewChart(t, "donut", "Ta'lim tili bo'yicha", "blue", series.language),
     ],
     geography: [
-      chart("donut", "Talabalar hududlar kesimida", "green", series.region),
-      chart("hbars", "Qashqadaryo viloyati tuman va shaharlari", "green", series.districts, "#509A95"),
+      overviewChart(t, "donut", "Talabalar hududlar kesimida", "green", series.region),
+      overviewChart(t, "hbars", "Qashqadaryo viloyati tuman va shaharlari", "green", series.districts, "#509A95"),
+    ],
+  };
+}
+
+export function buildOverviewCharts(period: ReportingPeriod, t: TFunction) {
+  const series = overviewSeries(period);
+  return {
+    trends: [
+      overviewChart(t, "bars", "Talabalar soni dinamikasi", "blue", series.studentTrend, "#3E5BA1"),
+      overviewChart(t, "bars", "Xodimlar soni dinamikasi", "indigo", series.staffTrend, "#5C61A2"),
     ],
   };
 }
