@@ -7,6 +7,7 @@ import {
   type NamedCount,
 } from "@/features/activity/types";
 import { EDUCATION_MOCK } from "@/data/mocks/education.mock";
+import { educationExtraSections } from "@/data/mocks/education-extra.mock";
 import type { TFunction } from "@/i18n/LanguageProvider";
 import { formatNumber } from "@/lib/formatters";
 import type { EducationDataset } from "./types";
@@ -56,6 +57,7 @@ export function localizeEducation(data: EducationDataset, t: TFunction): Educati
       ...graduation,
       byLevel: names(graduation.byLevel),
       employment: names(graduation.employment),
+      byField: names(graduation.byField),
     },
   };
 }
@@ -128,40 +130,74 @@ function buildCards(data: EducationDataset, t: TFunction): ActivityCard[] {
 export const buildEducationView: BuildActivityView = (period, t) => {
   const data = localizeEducation(EDUCATION_MOCK[period], t);
   const { admission, performance, attendance, graduation } = data;
+  // Month by month for the chosen year and the ones before it, latest first. An academic year spans
+  // two calendar years: September to December fall in the first one.
+  const monthYears = (Object.keys(EDUCATION_MOCK) as (keyof typeof EDUCATION_MOCK)[])
+    .filter((year) => year <= period)
+    .sort()
+    .reverse()
+    .map((year) => {
+      const start = Number(year.slice(0, 4));
+      return {
+        label: `${start}/${String(start + 1).slice(2)}`,
+        items: EDUCATION_MOCK[year].attendance.byMonth.map((month, i) => ({
+          ...month,
+          name: `${t(month.name)} ${i < 4 ? start : start + 1}`,
+        })),
+      };
+    });
+  const months = monthYears[0].items;
+  const [composition, ...otherSections] = educationExtraSections(period);
+  const localized = (chart: (typeof composition.charts)[number]) => ({
+    ...chart,
+    items: chart.items.map((item) => ({ ...item, name: t(item.name) })),
+  });
 
   return {
     cards: buildCards(data, t),
+    threeColumns: true,
     sections: [
       {
         title: "Qabul",
         charts: [
-          { type: "donut", title: "Qabul: moliyalashtirish turi", unit: "nafar", accent: "blue", items: admission.byFunding },
           { type: "donut", title: "Qabul: ta'lim darajasi", unit: "nafar", accent: "blue", items: admission.byLevel },
+          { type: "donut", title: "Qabul: moliyalashtirish turi", unit: "nafar", accent: "blue", items: admission.byFunding },
           { type: "bars", title: "Qabul dinamikasi", unit: "nafar", accent: "blue", color: "#3E5BA1", items: admission.trend },
-          { type: "bars", title: "Qabul: ta'lim turi", unit: "nafar", accent: "blue", color: "#5099AC", items: admission.byType },
+          ...composition.charts.map(localized),
         ],
       },
       {
         title: "O'zlashtirish",
         charts: [
-          { type: "donut", title: "Baholar taqsimoti", unit: "nafar", accent: "green", items: performance.grades },
-          { type: "bars", title: "A'lo va yaxshi o'zlashtirish: kurslar", unit: "%", accent: "green", color: "#539883", items: performance.goodShareByCourse },
+          { type: "hbars", title: "Baholar taqsimoti", unit: "nafar", accent: "green", detailOnly: true, keepOrder: true, showValues: true, list: true, items: performance.grades },
         ],
       },
       {
         title: "Davomat",
         charts: [
-          { type: "bars", title: "Davomat: oylar", unit: "%", accent: "indigo", color: "#5C61A2", items: attendance.byMonth },
-          { type: "bars", title: "Davomat: kurslar", unit: "%", accent: "indigo", color: "#7075B0", items: attendance.byCourse },
+          {
+            type: "hbars", title: "Davomat", unit: "%", accent: "indigo", color: "#5C61A2", list: true, detailOnly: true, keepOrder: true, showValues: true,
+            items: months,
+            views: [
+              { label: "Oylar", items: months, choices: monthYears },
+              { label: "Yillar", items: attendance.byYear },
+            ],
+          },
         ],
       },
       {
         title: "Bitiruv",
         charts: [
+          { type: "donut", title: "Bitiruvchilar: mutaxassislik sohalari", unit: "nafar", accent: "blue", items: graduation.byField },
           { type: "donut", title: "Bitiruvchilar bandligi", unit: "nafar", accent: "blue", items: graduation.employment },
           { type: "bars", title: "Bitiruvchilar dinamikasi", unit: "nafar", accent: "blue", color: "#5C61A2", items: graduation.trend },
         ],
       },
+      // Past the last card, so each of these gets its own heading on the page.
+      ...otherSections.map((section) => ({
+        ...section,
+        charts: section.charts.map(localized),
+      })),
     ],
   };
 };

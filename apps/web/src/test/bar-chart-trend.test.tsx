@@ -25,9 +25,9 @@ describe("Vertical bar chart year-over-year change", () => {
     expect(screen.getByText("↓ −25%")).toBeInTheDocument();
   });
 
-  it("compares percentages in points", () => {
+  it("compares percentages by their difference", () => {
     render(<VerticalBarChart data={yearTrend([40, 42.5], 2)} unit="%" />);
-    expect(screen.getByText("↑ +2.5 foiz band")).toBeInTheDocument();
+    expect(screen.getByText("↑ +2.5%")).toBeInTheDocument();
   });
 
   it("shows no change for categories or after a zero year", () => {

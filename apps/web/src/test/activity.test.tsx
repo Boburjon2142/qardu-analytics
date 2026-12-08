@@ -19,6 +19,7 @@ describe("Activity pages sample data", () => {
     expect(total(admission.byType)).toBe(admitted);
     expect(admission.trend.at(-1)?.count).toBe(admitted);
     expect(total(graduation.employment)).toBe(total(graduation.byLevel));
+    expect(total(graduation.byField)).toBe(total(graduation.byLevel));
     expect(graduation.trend.at(-1)?.count).toBe(total(graduation.byLevel));
   });
 

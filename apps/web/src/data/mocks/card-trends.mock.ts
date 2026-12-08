@@ -19,14 +19,14 @@ import {
   PUBLICATION_EARLIER_YEARS,
 } from "./research.activity.mock";
 
-const { admission, graduation } = EDUCATION_MOCK["2024-2025"];
+const { admission, attendance, graduation } = EDUCATION_MOCK["2024-2025"];
 const firstTwo = (items: { count: number }[]) => items.slice(0, 2).map((item) => item.count);
 
 /** Keyed by activity card id. Where the page already charts the years, those values are reused. */
 export const CARD_EARLIER_YEARS: Record<string, number[]> = {
   admission: firstTwo(admission.trend),
   performance: [58, 59],
-  attendance: [85, 86],
+  attendance: firstTwo(attendance.byYear),
   graduation: firstTwo(graduation.trend),
   publications: PUBLICATION_EARLIER_YEARS,
   projects: PROJECT_TREND.slice(0, 2),

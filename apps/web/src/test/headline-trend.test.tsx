@@ -117,12 +117,12 @@ describe("Headline card trend", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Oylar" }));
     const rows = within(dialog).getAllByRole("row");
     expect(rows).toHaveLength(10);
-    expect(rows[1]).toHaveTextContent("May86−2↓ −2 foiz band");
+    expect(rows[1]).toHaveTextContent("May86−2↓ −2%");
     expect(rows[9]).toHaveTextContent("Sen92——");
   });
 
   it("has English labels", () => {
-    for (const key of ["Fakultetlar soni dinamikasi", "{name}: yillik dinamika", "O'quv yili", "Soni", "Qiymat", "Farqi", "O'zgarish", "f.b.", "Oy", "Oylar", "Yillar", "Davr kesimi", "{year}: oylar kesimida"]) {
+    for (const key of ["Fakultetlar soni dinamikasi", "{name}: yillik dinamika", "O'quv yili", "Soni", "Qiymat", "Farqi", "O'zgarish", "Oy", "Oylar", "Yillar", "Davr kesimi", "{year}: oylar kesimida"]) {
       expect(EN).toHaveProperty([key]);
     }
   });

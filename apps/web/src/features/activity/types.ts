@@ -37,6 +37,23 @@ export interface ActivityChart {
   description?: string;
   /** "hbars" only: the items are in a meaningful order (months, levels), not to be sorted by value. */
   keepOrder?: boolean;
+  /** On the page, this chart sits in the block under the cards, right after the one with this title. */
+  after?: string;
+  /** "hbars" only: drawn as a list with the name and share above each bar. */
+  list?: boolean;
+  /** "list" only: the same figure cut different ways, chosen with buttons on the card. */
+  views?: {
+    label: string;
+    items: NamedCount[];
+    /** The same cut for several academic years, picked from a list; the first is shown at first. */
+    choices?: { label: string; items: NamedCount[] }[];
+  }[];
+  /** "list" only: the items are not parts of one whole, so no percentages are shown. */
+  noShare?: boolean;
+  /** Left off the page; the card's details, the slideshow and the printed report still show it. */
+  detailOnly?: boolean;
+  /** On the page, shares the grid cell of the chart before it, one above the other. */
+  stacked?: boolean;
   /** Writes the value on every bar. */
   showValues?: boolean;
   /** Item names are already localized. */
@@ -52,6 +69,8 @@ export interface ActivityView {
    */
   cards: ActivityCard[];
   sections: { title: string; charts: ActivityChart[] }[];
+  /** The block under the cards takes three charts a row on wide screens. */
+  threeColumns?: boolean;
 }
 
 export type BuildActivityView = (period: ReportingPeriod, t: TFunction) => ActivityView;
@@ -80,22 +99,21 @@ export const isYearSeries = (series: { name: string }[]) =>
  */
 export const yearChange = (
   series: { name: string; count: number }[],
-  unit: string,
-  pointsLabel: string
+  unit: string
 ) => {
   if (!isYearSeries(series)) return null;
   const last = series[series.length - 1].count;
   const previous = series[series.length - 2].count;
-  return changeText(previous, last, unit, pointsLabel);
+  return changeText(previous, last, unit);
 };
 
 /** "↑ +7.5%" from one figure to the next; null when the earlier one is zero. */
-export const changeText = (previous: number, last: number, unit: string, pointsLabel: string) => {
+export const changeText = (previous: number, last: number, unit: string) => {
   if (previous === 0) return null;
   const delta =
     unit === "%" ? Number((last - previous).toFixed(1)) : growth([{ count: previous }, { count: last }]);
   const sign = delta > 0 ? "↑ +" : delta < 0 ? "↓ −" : "";
-  return `${sign}${Math.abs(delta)}${unit === "%" ? ` ${pointsLabel}` : "%"}`;
+  return `${sign}${Math.abs(delta)}%`;
 };
 
 /** Five-year series cut off at the selected year, so a past period never shows later figures. */

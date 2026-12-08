@@ -65,7 +65,7 @@ export function VerticalBarChart<T extends VerticalBarItem = VerticalBarItem>({
   // change against the year before is written above the plot.
   const years = isYearSeries(data);
   const last = data.length - 1;
-  const change = yearChange(data, unit, t("foiz band"));
+  const change = yearChange(data, unit);
 
   return (
     <div className="w-full flex flex-col" style={{ height: phone && !big ? Math.min(height, 220) : height }}>
