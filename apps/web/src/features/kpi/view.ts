@@ -72,7 +72,7 @@ const ratio = (value: number) => formatNumber(Number(value.toFixed(1)));
 
 function students(period: ReportingPeriod, t: TFunction): KpiSection[] {
   const data = getDatasetByPeriod(period);
-  const { byFaculty, byLevel, byCourse } = data.students;
+  const { byFaculty, byCourse } = data.students;
   const years = YEARS_UNTIL[period];
   const headcount = data.kpi.totalStudents;
   const start = STUDENT_HEADCOUNT[years - 2];
@@ -107,9 +107,7 @@ function students(period: ReportingPeriod, t: TFunction): KpiSection[] {
     ],
   };
 
-  const masters = allocate(levels(byLevel, "master"), byFaculty.map((f) => f.count * (MASTER_WEIGHT[f.id] ?? 1)));
-  const doctoral = allocate(levels(byLevel, "phd"), byFaculty.map((f) => f.count * (DOCTORAL_WEIGHT[f.id] ?? 1)));
-  const bachelors = byFaculty.map((f, i) => f.count - masters[i] - doctoral[i]);
+  const { bachelors, masters, doctoral } = levelsByFaculty(period);
   const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
   const byLevelTable: KpiTable = {
@@ -182,9 +180,14 @@ function students(period: ReportingPeriod, t: TFunction): KpiSection[] {
   ];
 }
 
-/** Count of one education level by id. */
-function levels(byLevel: { id: string; count: number }[], id: string) {
-  return byLevel.find((level) => level.id === id)?.count ?? 0;
+/** Students of each faculty split by education level, in the order of `students.byFaculty`. */
+export function levelsByFaculty(period: ReportingPeriod) {
+  const { byFaculty, byLevel } = getDatasetByPeriod(period).students;
+  const level = (id: string) => byLevel.find((item) => item.id === id)?.count ?? 0;
+  const masters = allocate(level("master"), byFaculty.map((f) => f.count * (MASTER_WEIGHT[f.id] ?? 1)));
+  const doctoral = allocate(level("phd"), byFaculty.map((f) => f.count * (DOCTORAL_WEIGHT[f.id] ?? 1)));
+  const bachelors = byFaculty.map((f, i) => f.count - masters[i] - doctoral[i]);
+  return { bachelors, masters, doctoral };
 }
 
 function faculties(period: ReportingPeriod, t: TFunction): KpiSection[] {

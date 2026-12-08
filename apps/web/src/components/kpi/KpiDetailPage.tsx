@@ -1,18 +1,22 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ActivityChartCard } from "@/components/activity/ActivityChartCard";
 import { DashboardSection } from "@/components/dashboard/DashboardSection";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { getDatasetByPeriod } from "@/data/mocks/dashboard.mock";
-import type { ReportingPeriod } from "@/features/dashboard/types";
 import { KPI_CARDS } from "@/features/dashboard/kpiCards";
+import { HeadlineTrend } from "@/components/overview/HeadlineTrend";
+import { tileTrends } from "@/features/activity/cardTrends";
+import { buildHeadlineTrends, headlineNote } from "@/features/overview/view";
+import { buildKpiTiles } from "@/features/kpi/tiles";
 import { buildKpiSections, type KpiPageId } from "@/features/kpi/view";
 import { useT } from "@/i18n/LanguageProvider";
 import { formatNumber } from "@/lib/formatters";
 import { KpiTableCard } from "./KpiTableCard";
+import { usePeriodParam, withPeriod } from "./usePeriodParam";
 
 /**
  * Detail page of one headline card of the university page: the figure again at the top, then
@@ -20,12 +24,18 @@ import { KpiTableCard } from "./KpiTableCard";
  */
 export function KpiDetailPage({ id }: { id: KpiPageId }) {
   const t = useT();
-  const [period, setPeriod] = useState<ReportingPeriod>("2024-2025");
+  const [period, setPeriod] = usePeriodParam();
+  const tiles = useMemo(() => buildKpiTiles(id, period, t), [id, period, t]);
   const card = KPI_CARDS.find((item) => item.id === id);
+  const trends = useMemo(
+    () => tileTrends(id, card?.accent ?? "blue", period, t),
+    [id, card, period, t]
+  );
   const sections = useMemo(() => buildKpiSections(id, period, t), [id, period, t]);
   if (!card) return null;
 
   const value = getDatasetByPeriod(period).kpi[card.valueKey];
+  const headline = buildHeadlineTrends(period, t)[card.id];
   const title = t(card.title);
 
   return (
@@ -39,22 +49,40 @@ export function KpiDetailPage({ id }: { id: KpiPageId }) {
           {t("Universitet statistikasi")}
         </Link>
 
-        <header className="rounded-2xl border border-slate-200/90 bg-white/80 p-4 shadow-card">
-          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <header className="relative rounded-2xl border border-slate-200/90 bg-white/80 p-4 shadow-card">
+          <div className="absolute right-3 top-3">
+            <HeadlineTrend chart={headline} />
+          </div>
+          <p className="flex min-h-[52px] flex-wrap items-baseline gap-x-3 gap-y-1 pr-24">
             <span className="text-4xl font-extrabold tabular-nums text-slate-900">{formatNumber(value)}</span>
             <span className="text-lg font-semibold text-slate-500">{t(card.unit)}</span>
             <span className="rounded bg-[#EDF5F2] px-1.5 py-0.5 text-xs font-semibold text-[#2F7561]">
-              {t(card.trendText)}
+              {headlineNote(card, period, t)}
             </span>
           </p>
-          <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {card.subMetrics.map((metric) => (
-              <div key={metric.label} className="rounded-xl bg-slate-50 px-4 py-2.5 ring-1 ring-slate-200/70">
-                <dt className="text-xs font-medium text-slate-500">{t(metric.label)}</dt>
-                <dd className="mt-0.5 text-lg font-bold tabular-nums text-slate-900">{t(metric.value)}</dd>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {tiles.map((tile) => (
+              <div key={tile.slug} className="relative">
+              <Link
+                href={withPeriod(`/korsatkichlar/${card.slug}/${tile.slug}`, period)}
+                aria-label={`${tile.title}: ${formatNumber(tile.value)} ${tile.unit}. ${t("Batafsil ma'lumot")}`}
+                className="group block h-full rounded-xl bg-slate-50 px-4 py-2.5 text-left ring-1 ring-slate-200/70 transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-cardHover hover:ring-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span className="block pr-24 text-xs font-medium text-slate-500">{tile.title}</span>
+                <span className="mt-0.5 block text-lg font-bold tabular-nums text-slate-900">
+                  {formatNumber(tile.value)} <span className="text-sm font-semibold text-slate-500">{tile.unit}</span>
+                </span>
+                <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                  {t("Batafsil")}
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </span>
+              </Link>
+              <div className="absolute right-2 top-2">
+                <HeadlineTrend chart={trends[tile.slug]} />
+              </div>
               </div>
             ))}
-          </dl>
+          </div>
         </header>
 
         {sections.map((section) => (

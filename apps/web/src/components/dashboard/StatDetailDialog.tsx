@@ -7,6 +7,7 @@ import type { SubMetricItem } from "@/components/dashboard/StatCard";
 import type { ActivityChart } from "@/features/activity/types";
 import { useT } from "@/i18n/LanguageProvider";
 import { formatNumber } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 
 export interface StatDetail {
   title: string;
@@ -25,7 +26,19 @@ const FOCUSABLE = "button:not([disabled]), [href], [tabindex]:not([tabindex='-1'
  * Modal with the details behind one headline card. It only rearranges figures the page already
  * has, so the card and its details cannot disagree.
  */
-export function StatDetailDialog({ detail, onClose }: { detail: StatDetail; onClose: () => void }) {
+export function StatDetailDialog({
+  detail,
+  onClose,
+  toolbar,
+  children,
+}: {
+  detail: StatDetail;
+  onClose: () => void;
+  /** Controls above the charts. */
+  toolbar?: React.ReactNode;
+  /** Extra content under the charts. */
+  children?: React.ReactNode;
+}) {
   const t = useT();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -125,11 +138,13 @@ export function StatDetailDialog({ detail, onClose }: { detail: StatDetail; onCl
               ))}
             </dl>
           )}
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {toolbar}
+          <div className={cn("grid grid-cols-1 gap-3", detail.charts.length > 1 && "lg:grid-cols-2")}>
             {detail.charts.map((chart) => (
               <ActivityChartCard key={chart.title} chart={chart} donutLayout="stacked" />
             ))}
           </div>
+          {children}
         </div>
       </div>
     </div>

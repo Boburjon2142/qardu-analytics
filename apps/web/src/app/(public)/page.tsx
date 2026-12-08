@@ -23,7 +23,12 @@ import { REPORTING_PERIOD_OPTIONS } from "@/data/mocks/dashboard.mock";
 import { enterFullscreen } from "@/components/presentation/fullscreen";
 import { ActivityChartCard } from "@/components/activity/ActivityChartCard";
 import { SectionSummaryCard } from "@/components/overview/SectionSummaryCard";
-import { buildOverviewCharts, buildSectionSummaries } from "@/features/overview/view";
+import { HeadlineTrend } from "@/components/overview/HeadlineTrend";
+import {
+  buildHeadlineTrends,
+  buildOverviewCharts,
+  buildSectionSummaries,
+} from "@/features/overview/view";
 
 // Loaded on demand: the slideshow is only needed after the button is pressed.
 const PresentationMode = dynamic(
@@ -64,6 +69,7 @@ export default function DashboardPage() {
   }));
 
   const overview = useMemo(() => buildOverviewCharts(period, t), [period, t]);
+  const trends = useMemo(() => buildHeadlineTrends(period, t), [period, t]);
   const sections = useMemo(() => buildSectionSummaries(period, t), [period, t]);
 
   // On paper the report replaces the screen layout; without data the page prints as it is.
@@ -98,7 +104,9 @@ export default function DashboardPage() {
                   value={kpi?.[card.valueKey] ?? 0}
                   icon={card.icon}
                   accentColor={card.accent}
-                  trendText={t(card.trendText)}
+                  // The students' growth is already shown by the corner chart.
+                  trendText={card.trendText && t(card.trendText)}
+                  corner={<HeadlineTrend chart={trends[card.id]} />}
                   subMetrics={card.subMetrics.map((m) => ({
                     label: t(m.label),
                     value: t(m.value),
@@ -115,14 +123,6 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
             {sections.map((section) => (
               <SectionSummaryCard key={section.id} section={section} />
-            ))}
-          </div>
-        </DashboardSection>
-
-        <DashboardSection title={t("Besh yillik dinamika")}>
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-            {overview.trends.map((chart) => (
-              <ActivityChartCard key={chart.title} chart={chart} />
             ))}
           </div>
         </DashboardSection>

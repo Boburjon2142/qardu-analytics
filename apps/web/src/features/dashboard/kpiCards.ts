@@ -11,7 +11,8 @@ export interface KpiCardConfig {
   valueKey: keyof Pick<KpiSummary, "totalStudents" | "totalFaculties" | "totalTeachers">;
   icon: LucideIcon;
   accent: "blue" | "green" | "indigo";
-  trendText: string;
+  /** Fixed remark under the figure. Left out for students, whose growth is computed per year. */
+  trendText?: string;
   subMetrics: { label: string; value: string }[];
 }
 
@@ -24,7 +25,6 @@ export const KPI_CARDS: KpiCardConfig[] = [
     valueKey: "totalStudents",
     icon: GraduationCap,
     accent: "blue",
-    trendText: "+7.4% o'sish",
     subMetrics: [
       { label: "Bakalavr", value: "22 200" },
       { label: "Magistr", value: "2 050" },

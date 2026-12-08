@@ -29,6 +29,7 @@ export function SlideChart<D>({ ctx, chart }: { ctx: SlideContext<D>; chart: Act
               allowSorting={false}
               showToolbar={false}
               variant="presentation"
+              keepOrder={chart.keepOrder}
               labelWidth={ctx.wide ? 180 : 150}
               height={size.h}
             />

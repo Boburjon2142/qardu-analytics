@@ -27,6 +27,11 @@ export interface StatCardProps {
   onOpen?: () => void;
   /** Makes the whole card a link to its detail page. */
   href?: string;
+  /**
+   * A control of its own in the top right corner, in place of the icon (which moves next to the
+   * title). It sits beside the card, not inside it, so pressing it does not open the card.
+   */
+  corner?: React.ReactNode;
 }
 
 export function StatCard({
@@ -42,6 +47,7 @@ export function StatCard({
   isLoading = false,
   onOpen,
   href,
+  corner,
 }: StatCardProps) {
   const t = useT();
   const colorMap = {
@@ -90,7 +96,8 @@ export function StatCard({
   }
 
   const className = cn(
-    "group relative rounded-2xl border p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-cardHover overflow-hidden flex flex-col justify-between gap-1",
+    "group relative rounded-2xl border p-4 shadow-card transition-all duration-200 hover:shadow-cardHover overflow-hidden flex flex-col justify-between gap-1",
+    corner ? "h-full" : "hover:-translate-y-0.5",
     (onOpen || href) &&
       "cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
     scheme.border,
@@ -104,8 +111,9 @@ export function StatCard({
     <>
       <div className="relative z-10">
         <div className="flex items-start justify-between">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className={cn(corner && "min-w-0 pr-24")}>
+            <div className="flex flex-wrap items-center gap-2">
+              {corner && <Icon className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />}
               <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
                 {title}
               </span>
@@ -135,14 +143,16 @@ export function StatCard({
             </div>
           </div>
 
-          <div
-            className={cn(
-              "flex items-center justify-center w-10 h-10 rounded-xl shrink-0 transition-transform duration-200 group-hover:scale-105",
-              scheme.iconBg
-            )}
-          >
-            <Icon className="w-5 h-5" />
-          </div>
+          {!corner && (
+            <div
+              className={cn(
+                "flex items-center justify-center w-10 h-10 rounded-xl shrink-0 transition-transform duration-200 group-hover:scale-105",
+                scheme.iconBg
+              )}
+            >
+              <Icon className="w-5 h-5" />
+            </div>
+          )}
         </div>
 
         {subtitle && (
@@ -180,15 +190,25 @@ export function StatCard({
     </>
   );
 
+  const withCorner = (card: React.ReactElement) =>
+    corner ? (
+      <div className="relative">
+        {card}
+        <div className="absolute right-3 top-3 z-20">{corner}</div>
+      </div>
+    ) : (
+      card
+    );
+
   if (href) {
-    return (
+    return withCorner(
       <Link href={href} aria-label={label} className={className}>
         {content}
       </Link>
     );
   }
 
-  return (
+  return withCorner(
     <div
       {...(onOpen && {
         role: "button",

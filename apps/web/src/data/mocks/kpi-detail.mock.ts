@@ -98,6 +98,25 @@ export const STAFF_TENURE: [name: string, weight: number][] = [
   ["21 yildan ortiq", 21],
 ];
 
+/** Study years of master's students. */
+export const MASTER_YEAR: [name: string, weight: number][] = [
+  ["1-kurs", 53],
+  ["2-kurs", 47],
+];
+
+/** Age and length of service of doctors of science; broad groups, so none of them gets small. */
+export const DSC_AGE: [name: string, weight: number][] = [
+  ["40 yoshgacha", 18],
+  ["40–49 yosh", 30],
+  ["50–59 yosh", 32],
+  ["60 va katta", 20],
+];
+export const DSC_TENURE: [name: string, weight: number][] = [
+  ["10 yilgacha", 22],
+  ["11–20 yil", 40],
+  ["21 yildan ortiq", 38],
+];
+
 /** Further training in the last three years, by the main form. */
 export const TRAINING: [name: string, weight: number][] = [
   ["Mamlakat ichida", 52],

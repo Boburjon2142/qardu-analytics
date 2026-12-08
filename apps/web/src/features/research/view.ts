@@ -159,7 +159,7 @@ export const buildResearchView: BuildActivityView = (period, t) => {
         title: "Intellektual mulk va anjumanlar",
         charts: [
           { type: "donut", title: "Intellektual mulk turlari", unit: "ta", accent: "blue", items: names(series.intellectualProperty) },
-          { type: "bars", title: "Anjumanlar darajasi", unit: "ta", accent: "blue", color: "#5099AC", items: names(series.events) },
+          { type: "hbars", title: "Anjumanlar darajasi", unit: "ta", accent: "blue", color: "#5099AC", showValues: true, keepOrder: true, items: names(series.events) },
         ],
       },
     ],
