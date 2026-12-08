@@ -9,6 +9,12 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
+  /* Phones: the same layout a notch smaller, so more of it fits one screen. */
+  @media screen and (max-width: 639px) {
+    html {
+      font-size: 90%;
+    }
+  }
   /* Large monitors: scale rem-based UI so cards and text stay readable. */
   @media (min-width: 1920px) {
     html {

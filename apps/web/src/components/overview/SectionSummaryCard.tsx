@@ -33,23 +33,23 @@ export function SectionSummaryCard({
   const t = useT();
   const theme = CARD_THEMES[section.accent];
   const Icon = ICONS[section.id];
-  const className = cn("flex flex-col rounded-2xl border p-4 shadow-card", theme.surface);
+  const className = cn("flex flex-col rounded-2xl border p-4 shadow-card", !presentation && "max-sm:p-3", theme.surface);
 
   const body = (
     <>
       <span className="flex items-center gap-2.5">
-        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", theme.chip)}>
+        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl max-sm:h-8 max-sm:w-8", theme.chip)}>
           <Icon className="h-5 w-5" />
         </span>
         <span className={cn("font-bold leading-tight text-slate-900", presentation ? "text-lg" : "text-sm")}>
           {section.title}
         </span>
       </span>
-      <dl className={cn("flex-1 divide-y divide-slate-200/70", presentation ? "mt-2 flex flex-col" : "mt-3")}>
+      <dl className={cn("flex-1 divide-y divide-slate-200/70", presentation ? "mt-2 flex flex-col" : "mt-2 sm:mt-3")}>
         {section.rows.map((row) => (
           <div
             key={row.label}
-            className={cn("flex justify-between gap-2", presentation ? "flex-1 items-center py-1" : "items-baseline py-1.5")}
+            className={cn("flex justify-between gap-2", presentation ? "flex-1 items-center py-1" : "items-baseline py-1 sm:py-1.5")}
           >
             <dt className={cn("min-w-0 flex-1 font-medium leading-tight text-slate-600", presentation ? "text-[15px]" : "text-xs")}>
               {row.label}
@@ -60,7 +60,7 @@ export function SectionSummaryCard({
                 <HeadlineTrend chart={row.trend} compact />
               </dd>
             )}
-            <dd className={cn("whitespace-nowrap font-bold tabular-nums text-slate-900", presentation ? "text-[22px]" : "min-w-[7.25rem] text-right text-base")}>
+            <dd className={cn("whitespace-nowrap font-bold tabular-nums text-slate-900", presentation ? "text-[22px]" : "min-w-[6.5rem] text-right text-sm sm:min-w-[7.25rem] sm:text-base")}>
               {row.value} <span className="text-xs font-semibold text-slate-500">{row.unit}</span>
             </dd>
           </div>

@@ -41,7 +41,7 @@ export function SampleDataNotice({ variant = "bar", className }: SampleDataNotic
       role="note"
       aria-label={t("Sinov ma'lumotlari")}
       className={cn(
-        "flex items-start gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 sm:items-center sm:px-6 sm:text-sm",
+        "flex items-start gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 max-sm:px-3 max-sm:py-1.5 max-sm:text-[11px] max-sm:leading-snug sm:items-center sm:px-6 sm:text-sm",
         className
       )}
     >

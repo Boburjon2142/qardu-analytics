@@ -41,7 +41,7 @@ export function ChartCard({
   return (
     <div
       className={cn(
-        "rounded-2xl border p-3.5 sm:p-4 shadow-card hover:shadow-cardHover transition-shadow duration-200 flex flex-col justify-between overflow-hidden",
+        "rounded-2xl border p-3 sm:p-4 shadow-card hover:shadow-cardHover transition-shadow duration-200 flex flex-col justify-between overflow-hidden",
         theme ? [theme.surface, theme.hover] : "bg-surface border-slate-200/70",
         className
       )}
@@ -56,7 +56,7 @@ export function ChartCard({
             {unit && (
               <span
                 className={cn(
-                  "text-[11px] font-medium px-2 py-0.5 rounded-md",
+                  "text-[11px] font-medium px-2 py-0.5 rounded-md max-sm:px-1.5 max-sm:py-0 max-sm:text-[10px]",
                   theme ? theme.chip : "bg-slate-100 text-slate-500"
                 )}
               >

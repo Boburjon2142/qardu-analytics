@@ -65,12 +65,12 @@ export function HeadlineTrend({
         title={title}
         className={cn(
           "flex shrink-0 flex-col items-stretch bg-white/80 ring-1 ring-slate-200 transition hover:bg-white hover:shadow-card hover:ring-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-          compact ? "w-11 rounded-md p-1" : "w-[88px] rounded-xl px-2",
+          compact ? "w-11 rounded-md p-1" : "w-[88px] rounded-xl px-2 max-sm:w-[70px] max-sm:rounded-lg max-sm:px-1.5",
           !compact && (dense ? "gap-0.5 py-1" : "gap-1 py-1.5")
         )}
       >
         <span
-          className={cn("flex items-end justify-between", compact ? "h-4 gap-px" : dense ? "h-5 gap-[3px] [@media(max-height:760px)]:h-4" : "h-8 gap-[3px]")}
+          className={cn("flex items-end justify-between", compact ? "h-4 gap-px" : dense ? "h-5 gap-[3px] [@media(max-height:760px)]:h-4" : "h-8 gap-[3px] max-sm:h-5 max-sm:gap-0.5")}
           aria-hidden="true"
         >
           {items.map((item, i) => (
@@ -88,7 +88,7 @@ export function HeadlineTrend({
         </span>
         {!compact && (
           <span className="flex items-center justify-between gap-1">
-            <span className="whitespace-nowrap text-[11px] font-bold text-slate-900">
+            <span className="whitespace-nowrap text-[11px] font-bold text-slate-900 max-sm:text-[10px]">
               {yearChange(items, chart.unit, t("f.b."))}
             </span>
             <Maximize2 className="h-3 w-3 shrink-0 text-slate-500" aria-hidden="true" />

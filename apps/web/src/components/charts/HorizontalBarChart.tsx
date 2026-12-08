@@ -105,9 +105,9 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
 }: HorizontalBarChartProps<T>) {
   const big = variant === "presentation";
   const labels = big || showValues;
-  const fontSize = big ? 14 : 12;
   const t = useT();
   const phone = useIsNarrow();
+  const fontSize = big ? 14 : phone ? 11 : 12;
   // Names must leave the bars most of a phone's width.
   const nameWidth = phone ? Math.min(labelWidth, 124) : labelWidth;
   const [sortOrder, setSortOrder] = useState<"desc" | "asc" | "dsc" | "default">(
@@ -161,7 +161,7 @@ export function HorizontalBarChart<T extends HorizontalBarItem = HorizontalBarIt
   // Names wrap to three lines on a phone, so every row needs the room for them.
   const dynamicHeight =
     phone && !big
-      ? Math.max(height ?? 0, chartData.length * 48 + 40)
+      ? Math.max(height ?? 0, chartData.length * 40 + 40)
       : (height ?? Math.max(minHeight, chartData.length * 38));
 
   return (
