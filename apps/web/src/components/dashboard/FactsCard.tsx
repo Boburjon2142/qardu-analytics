@@ -67,7 +67,7 @@ export function FactCards({
           <div
             key={item.label}
             className={cn(
-              "relative flex min-h-[104px] min-w-0 flex-col justify-center rounded-2xl border py-4 pl-4 pr-[104px] shadow-card transition-shadow hover:shadow-cardHover",
+              "relative flex min-h-[84px] min-w-0 flex-col justify-center rounded-2xl border py-3 pl-3 pr-[86px] sm:min-h-[104px] sm:py-4 sm:pl-4 sm:pr-[104px] shadow-card transition-shadow hover:shadow-cardHover",
               CARD_THEMES[group.accent].surface,
               odd && index === group.items.length - 1 && "sm:col-span-2 lg:col-span-1"
             )}

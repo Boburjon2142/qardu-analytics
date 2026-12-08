@@ -90,7 +90,7 @@ export function DashboardLayout({
           breadcrumb={breadcrumb}
         />
 
-        <main className="flex-1 p-3 sm:p-4 lg:p-5 max-w-[106rem] w-full mx-auto">
+        <main className="flex-1 p-2.5 sm:p-4 lg:p-5 max-w-[106rem] w-full mx-auto">
           {children}
         </main>
 

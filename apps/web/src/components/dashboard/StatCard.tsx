@@ -102,7 +102,7 @@ export function StatCard({
   }
 
   const className = cn(
-    "group relative rounded-2xl border p-4 shadow-card transition-all duration-200 hover:shadow-cardHover overflow-hidden flex flex-col justify-between gap-1",
+    "group relative rounded-2xl border p-4 shadow-card transition-all duration-200 hover:shadow-cardHover overflow-hidden flex flex-col justify-between gap-1 max-sm:p-3",
     corner ? "h-full" : "hover:-translate-y-0.5",
     dense && "!gap-0 !px-3.5 !py-2 [@media(max-height:760px)]:!py-1",
     (onOpen || href) &&
@@ -118,7 +118,7 @@ export function StatCard({
     <>
       <div className="relative z-10">
         <div className="flex items-start justify-between">
-          <div className={cn(corner && "min-w-0 pr-24")}>
+          <div className={cn(corner && "min-w-0 pr-24 max-sm:pr-20")}>
             <div className="flex flex-wrap items-center gap-2">
               {corner && <Icon className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />}
               <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
@@ -136,13 +136,13 @@ export function StatCard({
                   "whitespace-nowrap font-extrabold tracking-tight text-slate-900 tabular-nums",
                   dense
                     ? "text-2xl sm:text-3xl [@media(max-height:760px)]:!text-2xl"
-                    : "text-3xl sm:text-4xl"
+                    : "text-2xl sm:text-4xl"
                 )}
               >
                 {formatNumber(value)}
               </span>
               {unit && (
-                <span className="text-base font-semibold text-slate-400">{unit}</span>
+                <span className="text-sm font-semibold text-slate-400 sm:text-base">{unit}</span>
               )}
               {badgeText && (
                 <span
@@ -181,15 +181,15 @@ export function StatCard({
         <div
           className={cn(
             "grid grid-cols-3 divide-x divide-slate-200/80 rounded-xl bg-white/70 ring-1 ring-white/80 backdrop-blur-sm text-xs relative z-10",
-            dense ? "mt-1 py-1 [@media(max-height:760px)]:mt-0.5 [@media(max-height:760px)]:py-0" : "mt-2.5 py-2"
+            dense ? "mt-1 py-1 [@media(max-height:760px)]:mt-0.5 [@media(max-height:760px)]:py-0" : "mt-2 py-1.5 sm:mt-2.5 sm:py-2"
           )}
         >
           {subMetrics.map((sm, idx) => (
-            <div key={idx} className="flex flex-col px-3 sm:px-4">
+            <div key={idx} className="flex flex-col px-2.5 sm:px-4">
               <span className="text-[11px] text-slate-500 font-medium leading-tight">
                 {sm.label}
               </span>
-              <span className="font-bold text-slate-900 text-sm tabular-nums">
+              <span className="font-bold text-slate-900 text-[13px] tabular-nums sm:text-sm">
                 {sm.value}
               </span>
             </div>
@@ -213,7 +213,7 @@ export function StatCard({
     corner ? (
       <div className="relative">
         {card}
-        <div className="absolute right-3 top-3 z-20">{corner}</div>
+        <div className="absolute right-2 top-2 z-20 sm:right-3 sm:top-3">{corner}</div>
       </div>
     ) : (
       card

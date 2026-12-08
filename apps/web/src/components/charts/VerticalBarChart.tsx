@@ -68,7 +68,7 @@ export function VerticalBarChart<T extends VerticalBarItem = VerticalBarItem>({
   const change = yearChange(data, unit, t("foiz band"));
 
   return (
-    <div className="w-full flex flex-col" style={{ height }}>
+    <div className="w-full flex flex-col" style={{ height: phone && !big ? Math.min(height, 220) : height }}>
       {change && (
         <p className={`flex flex-wrap justify-end gap-x-1.5 ${big ? "text-sm" : "text-xs"}`}>
           <span className="font-bold text-slate-900">{change}</span>

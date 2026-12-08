@@ -58,7 +58,7 @@ export function BuildingCapacityChart({
   }));
 
   return (
-    <div className="w-full flex flex-col" style={{ height: narrow && variant === "default" ? Math.max(height, data.length * 52 + 60) : height }}>
+    <div className="w-full flex flex-col" style={{ height: narrow && variant === "default" ? Math.max(height, data.length * 44 + 56) : height }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           layout={narrow ? "vertical" : "horizontal"}

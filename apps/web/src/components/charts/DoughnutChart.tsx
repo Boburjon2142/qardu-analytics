@@ -9,6 +9,7 @@ import {
 } from "recharts";
 import { useT } from "@/i18n/LanguageProvider";
 import { formatNumber, formatPercentage } from "@/lib/formatters";
+import { useIsNarrow } from "./useIsNarrow";
 
 export interface DoughnutSegment {
   id?: string;
@@ -65,12 +66,16 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
   const side = layout === "side";
   const big = variant === "presentation";
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-  const centerWidth = big ? Math.round(height * 0.5) : 96;
   // The value ("24 500") must fit the ring's hole on one line: ~3.6em wide, hole ~0.55 of height.
   const valueSize = clamp(Math.round(height * 0.09), 18, 56);
   const labelSize = clamp(Math.round(height * 0.03), 11, 17);
   const legendSize = clamp(Math.round(height * 0.05), 16, 19);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  // A smaller ring on a phone, so the ring and its legend are seen together.
+  const phone = useIsNarrow();
+  const ringHeight = phone && !big ? Math.min(height, 172) : height;
+  // The label stays inside the ring's hole.
+  const centerWidth = big ? Math.round(height * 0.5) : phone ? 80 : 96;
 
   if (!data || data.length === 0) {
     return (
@@ -128,7 +133,7 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
               ? "relative w-full md:w-[var(--d)] md:shrink-0"
               : "relative w-full"
         }
-        style={{ height, ["--d" as string]: `${height}px` }}
+        style={{ height: ringHeight, ["--d" as string]: `${ringHeight}px` }}
       >
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -247,7 +252,7 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
               key={`legend-${item.id || idx}`}
               onMouseEnter={() => setActiveIndex(idx)}
               onMouseLeave={() => setActiveIndex(null)}
-              className={`flex items-center justify-between text-xs py-1 px-1.5 rounded-lg break-inside-avoid transition-colors cursor-pointer ${
+              className={`flex items-center justify-between text-xs py-1 px-1.5 rounded-lg max-sm:py-0.5 break-inside-avoid transition-colors cursor-pointer ${
                 activeIndex === idx ? "bg-slate-100" : "hover:bg-slate-50"
               }`}
               style={
