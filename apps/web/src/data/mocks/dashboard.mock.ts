@@ -27,7 +27,7 @@ export const CURRENT_DATASET_MOCK: DashboardDataset = {
   period: "2024-2025",
   kpi: {
     totalStudents: 24500,
-    totalFaculties: 12,
+    totalFaculties: 6,
     totalTeachers: 1250,
     lastUpdated: "Bugun, 18:30 (Avtomatik yangilangan)",
   },
@@ -59,7 +59,7 @@ export const getDatasetByPeriod = (period: ReportingPeriod): DashboardDataset =>
       period: "2023-2024",
       kpi: {
         totalStudents: 22800,
-        totalFaculties: 12,
+        totalFaculties: 6,
         totalTeachers: 1180,
         lastUpdated: "12.06.2024",
       },
@@ -117,12 +117,12 @@ export const getDatasetByPeriod = (period: ReportingPeriod): DashboardDataset =>
       period: "2022-2023",
       kpi: {
         totalStudents: 20400,
-        totalFaculties: 11,
+        totalFaculties: 6,
         totalTeachers: 1090,
         lastUpdated: "25.06.2023",
       },
       students: {
-        byFaculty: STUDENTS_BY_FACULTY_MOCK.slice(0, 11).map((item) => ({
+        byFaculty: STUDENTS_BY_FACULTY_MOCK.map((item) => ({
           ...item,
           count: Math.round(item.count * 0.83),
         })),
@@ -162,7 +162,7 @@ export const getDatasetByPeriod = (period: ReportingPeriod): DashboardDataset =>
           ...item,
           count: Math.round(item.count * 0.72),
         })),
-        byFaculty: TEACHERS_BY_FACULTY_MOCK.slice(0, 11).map((item) => ({
+        byFaculty: TEACHERS_BY_FACULTY_MOCK.map((item) => ({
           ...item,
           teacherCount: Math.round(item.teacherCount * 0.87),
         })),

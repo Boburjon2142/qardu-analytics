@@ -94,7 +94,8 @@ describe("Card details content", () => {
     ["finance", buildFinanceView],
   ])("%s: every card has a section with charts at the same position", (_name, build) => {
     const view = build("2024-2025", identity);
-    expect(view.sections).toHaveLength(view.cards.length);
+    // Further sections may follow, but none of the cards may be left without one.
+    expect(view.sections.length).toBeGreaterThanOrEqual(view.cards.length);
     view.sections.forEach((section) => expect(section.charts.length).toBeGreaterThan(0));
   });
 });

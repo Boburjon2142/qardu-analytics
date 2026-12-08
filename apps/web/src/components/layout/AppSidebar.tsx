@@ -9,6 +9,7 @@ import {
   ChevronRight,
   X,
   ExternalLink,
+  LogIn,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/LanguageProvider";
@@ -20,6 +21,7 @@ import {
   FinanceIcon,
   GraduatesIcon,
 } from "@/components/icons";
+import { LoginDialog } from "./LoginDialog";
 
 export interface NavItem {
   id: string;
@@ -87,6 +89,7 @@ export function AppSidebar({
   const pathname = usePathname() ?? "/";
   const [internalCollapsed, setIsCollapsed] = useState<boolean>(true);
   const isCollapsed = collapsed ?? internalCollapsed;
+  const [loginOpen, setLoginOpen] = useState(false);
 
   useEffect(() => {
     const savedState = localStorage.getItem("qardu_sidebar_collapsed");
@@ -260,56 +263,88 @@ export function AppSidebar({
               </div>
             );
           })}
-        </nav>
 
-        {/* Footer / Toggle & University Links */}
-        <div className="p-2 border-t border-white/15 flex flex-col gap-1">
-          {(!isCollapsed || mobileOpen) && (
-            <div className="px-2 py-2 mb-1 rounded-xl bg-white/10 text-[11px] text-white/85 flex flex-col gap-1">
-              <span className="font-semibold text-white">{t("QarshiDU Axborot xizmati")}</span>
+          {/* University links, right under the menu */}
+          <div className="!mt-3 flex flex-col gap-2 border-t border-white/15 pt-3">
+            {/* External alumni portal */}
+            <div className="relative group">
               <a
-                href="https://qarshidu.uz"
+                href={ALUMNI_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="text-white underline underline-offset-2 hover:no-underline flex items-center gap-1 font-medium"
+                aria-label={t("Bitiruvchilar portali (yangi oynada ochiladi)")}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 rounded-xl border border-white/25 font-medium text-sm text-white/85 hover:text-white hover:border-brand-orange hover:bg-white/10 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white",
+                  isCollapsed && !mobileOpen && "mx-auto h-11 w-11 justify-center p-0"
+                )}
               >
-                <span>qarshidu.uz</span>
-                <ExternalLink className="w-3 h-3" />
+                <GraduatesIcon className="w-[22px] h-[22px] shrink-0" />
+                {(!isCollapsed || mobileOpen) && (
+                  <>
+                    <span className="flex-1">{t("Bitiruvchilar")}</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  </>
+                )}
               </a>
+              {isCollapsed && !mobileOpen && (
+                <div
+                  role="tooltip"
+                  className="absolute left-full ml-2.5 top-1/2 -translate-y-1/2 z-50 hidden group-hover:flex items-center px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium whitespace-nowrap shadow-lg pointer-events-none"
+                >
+                  {t("Bitiruvchilar")}
+                </div>
+              )}
             </div>
-          )}
 
-          {/* External alumni portal */}
+            {(!isCollapsed || mobileOpen) && (
+              <div className="px-2 py-2 rounded-xl bg-white/10 text-[11px] text-white/85 flex flex-col gap-1">
+                <span className="font-semibold text-white">{t("QarshiDU Axborot xizmati")}</span>
+                <a
+                  href="https://qarshidu.uz"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-white underline underline-offset-2 hover:no-underline flex items-center gap-1 font-medium"
+                >
+                  <span>qarshidu.uz</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            )}
+          </div>
+        </nav>
+
+        {/* Sign in */}
+        <div className="p-2 border-t border-white/15">
           <div className="relative group">
-            <a
-              href={ALUMNI_URL}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={t("Bitiruvchilar portali (yangi oynada ochiladi)")}
+            <button
+              type="button"
+              onClick={() => {
+                setLoginOpen(true);
+                if (mobileOpen) onMobileClose();
+              }}
+              aria-haspopup="dialog"
+              aria-label={isCollapsed && !mobileOpen ? t("Kirish") : undefined}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl border border-white/25 font-medium text-sm text-white/85 hover:text-white hover:border-brand-orange hover:bg-white/10 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white",
-                isCollapsed && !mobileOpen && "mx-auto h-11 w-11 justify-center p-0"
+                "flex w-full items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white font-semibold text-sm text-brand-navy hover:bg-brand-orange hover:text-brand-navy-dark transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-orange",
+                isCollapsed && !mobileOpen && "mx-auto h-11 w-11 p-0"
               )}
             >
-              <GraduatesIcon className="w-[22px] h-[22px] shrink-0" />
-              {(!isCollapsed || mobileOpen) && (
-                <>
-                  <span className="flex-1">{t("Bitiruvchilar")}</span>
-                  <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                </>
-              )}
-            </a>
+              <LogIn className="w-[22px] h-[22px] shrink-0" aria-hidden="true" />
+              {(!isCollapsed || mobileOpen) && <span>{t("Kirish")}</span>}
+            </button>
             {isCollapsed && !mobileOpen && (
               <div
                 role="tooltip"
                 className="absolute left-full ml-2.5 top-1/2 -translate-y-1/2 z-50 hidden group-hover:flex items-center px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium whitespace-nowrap shadow-lg pointer-events-none"
               >
-                {t("Bitiruvchilar")}
+                {t("Kirish")}
               </div>
             )}
           </div>
         </div>
       </aside>
+
+      {loginOpen && <LoginDialog onClose={() => setLoginOpen(false)} />}
     </>
   );
 }

@@ -85,7 +85,7 @@ describe("Headline figure pages: numbers agree with the rest of the site", () =>
     expect(footer.slice(1, 4)).toEqual([54, 68, 32]);
     const sumOf = (column: number) => table.rows.reduce((sum, row) => sum + toNumber(row.cells[column]), 0);
     expect([sumOf(1), sumOf(2), sumOf(3)]).toEqual([54, 68, 32]);
-    expect(table.rows).toHaveLength(12);
+    expect(table.rows).toHaveLength(6);
   });
 
   it("nothing is ranked: faculty tables are alphabetical", () => {

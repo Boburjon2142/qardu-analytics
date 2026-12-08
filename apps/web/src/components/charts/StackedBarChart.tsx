@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import {
@@ -17,6 +17,7 @@ import { CustomTooltip } from "./CustomTooltip";
 import { barLabel } from "./barLabel";
 import { useIsNarrow } from "./useIsNarrow";
 import { WrappedTick } from "./WrappedTick";
+import { CategoryTick } from "./HorizontalBarChart";
 import { DormitoryCapacityItem } from "@/features/dashboard/types";
 import { formatNumber } from "@/lib/formatters";
 
@@ -58,11 +59,12 @@ export function StackedBarChart({
   }));
 
   return (
-    <div className="w-full flex flex-col" style={{ height }}>
+    <div className="w-full flex flex-col" style={{ height: narrow && variant === "default" ? Math.max(height, data.length * 52 + 60) : height }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
+          layout={narrow ? "vertical" : "horizontal"}
           data={chartData}
-          margin={{ top: big ? 24 : 15, right: 15, left: -10, bottom: 25 }}
+          margin={{ top: big ? 24 : 15, right: 15, left: narrow ? 0 : -10, bottom: narrow ? 0 : 25 }}
         >
           <CartesianGrid
             strokeDasharray="3 3"
@@ -70,27 +72,44 @@ export function StackedBarChart({
             stroke="#E2E8F0"
             opacity={0.8}
           />
-          <XAxis
-            dataKey="name"
-            tick={{ fill: "#64748B", fontSize: big ? 13 : 11, fontWeight: 500 }}
-            axisLine={{ stroke: "#E2E8F0" }}
-            tickLine={false}
-            interval={0}
-            dy={8}
-            {...(narrow
-              ? { angle: -40, textAnchor: "end" as const, height: 64 }
-              : big
-                ? { tick: <WrappedTick fontSize={13} />, dy: 0, height: 48 }
-                : {})}
-            tickFormatter={(val: string) => (narrow && val.length > 14 ? `${val.substring(0, 12)}…` : val)}
-          />
-          <YAxis
-            tick={{ fill: "#64748B", fontSize: big ? 13 : 11 }}
-            axisLine={false}
-            tickLine={false}
-            tickFormatter={(val) => formatNumber(val)}
-            dx={-4}
-          />
+          {narrow ? (
+            <XAxis
+              type="number"
+              tick={{ fill: "#64748B", fontSize: 11 }}
+              axisLine={{ stroke: "#E2E8F0" }}
+              tickLine={false}
+              tickFormatter={(val) => formatNumber(val)}
+            />
+          ) : (
+            <XAxis
+              dataKey="name"
+              tick={big ? <WrappedTick fontSize={13} /> : { fill: "#64748B", fontSize: 11, fontWeight: 500 }}
+              axisLine={{ stroke: "#E2E8F0" }}
+              tickLine={false}
+              interval={0}
+              dy={big ? 0 : 8}
+              height={big ? 48 : 30}
+            />
+          )}
+          {narrow ? (
+            <YAxis
+              type="category"
+              dataKey="name"
+              width={104}
+              interval={0}
+              axisLine={false}
+              tickLine={false}
+              tick={<CategoryTick fontSize={11} maxChars={15} />}
+            />
+          ) : (
+            <YAxis
+              tick={{ fill: "#64748B", fontSize: big ? 13 : 11 }}
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={(val) => formatNumber(val)}
+              dx={-4}
+            />
+          )}
           <Tooltip content={<CustomTooltip defaultUnit={unit} />} />
           <Legend
             verticalAlign="top"
@@ -113,7 +132,7 @@ export function StackedBarChart({
             name={t("Bo'sh o'rinlar")}
             stackId="dorm"
             fill="#539883" // Success Green
-            radius={[3, 3, 0, 0]}
+            radius={narrow ? [0, 3, 3, 0] : [3, 3, 0, 0]}
             maxBarSize={big ? 80 : 48}
           >
             {big && <LabelList dataKey="totalCapacity" position="top" formatter={(v: number) => t("Jami {value}", { value: barLabel(v) }).replace(/ /g, "\u00a0")} style={labelStyle} />}

@@ -32,6 +32,11 @@ export interface StatCardProps {
    * title). It sits beside the card, not inside it, so pressing it does not open the card.
    */
   corner?: React.ReactNode;
+  /**
+   * Tighter spacing and a smaller figure, for cards stacked in a column that has to fit the
+   * screen height. The "Batafsil" line is left out: the whole card is still the link.
+   */
+  dense?: boolean;
 }
 
 export function StatCard({
@@ -48,6 +53,7 @@ export function StatCard({
   onOpen,
   href,
   corner,
+  dense = false,
 }: StatCardProps) {
   const t = useT();
   const colorMap = {
@@ -98,6 +104,7 @@ export function StatCard({
   const className = cn(
     "group relative rounded-2xl border p-4 shadow-card transition-all duration-200 hover:shadow-cardHover overflow-hidden flex flex-col justify-between gap-1",
     corner ? "h-full" : "hover:-translate-y-0.5",
+    dense && "!gap-0 !px-3.5 !py-2 [@media(max-height:760px)]:!py-1",
     (onOpen || href) &&
       "cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
     scheme.border,
@@ -123,8 +130,15 @@ export function StatCard({
                 </span>
               )}
             </div>
-            <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-              <span className="whitespace-nowrap text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+            <div className={cn("flex flex-wrap items-baseline gap-x-2", dense ? "mt-0.5" : "mt-1")}>
+              <span
+                className={cn(
+                  "whitespace-nowrap font-extrabold tracking-tight text-slate-900 tabular-nums",
+                  dense
+                    ? "text-2xl sm:text-3xl [@media(max-height:760px)]:!text-2xl"
+                    : "text-3xl sm:text-4xl"
+                )}
+              >
                 {formatNumber(value)}
               </span>
               {unit && (
@@ -164,7 +178,12 @@ export function StatCard({
 
       {/* Sub-metrics footer row */}
       {subMetrics && subMetrics.length > 0 && (
-        <div className="mt-2.5 grid grid-cols-3 divide-x divide-slate-200/80 rounded-xl bg-white/70 ring-1 ring-white/80 backdrop-blur-sm py-2 text-xs relative z-10">
+        <div
+          className={cn(
+            "grid grid-cols-3 divide-x divide-slate-200/80 rounded-xl bg-white/70 ring-1 ring-white/80 backdrop-blur-sm text-xs relative z-10",
+            dense ? "mt-1 py-1 [@media(max-height:760px)]:mt-0.5 [@media(max-height:760px)]:py-0" : "mt-2.5 py-2"
+          )}
+        >
           {subMetrics.map((sm, idx) => (
             <div key={idx} className="flex flex-col px-3 sm:px-4">
               <span className="text-[11px] text-slate-500 font-medium leading-tight">
@@ -178,7 +197,7 @@ export function StatCard({
         </div>
       )}
 
-      {(onOpen || href) && (
+      {(onOpen || href) && !dense && (
         <span className="relative z-10 mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary">
           {t("Batafsil")}
           <ArrowRight

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ActivityChartCard } from "@/components/activity/ActivityChartCard";
 import { DashboardSection } from "@/components/dashboard/DashboardSection";
+import { FacultyTeachersCard } from "./FacultyTeachersCard";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { getDatasetByPeriod } from "@/data/mocks/dashboard.mock";
 import { KPI_CARDS } from "@/features/dashboard/kpiCards";
@@ -15,6 +16,7 @@ import { buildKpiTiles } from "@/features/kpi/tiles";
 import { buildKpiSections, type KpiPageId } from "@/features/kpi/view";
 import { useT } from "@/i18n/LanguageProvider";
 import { formatNumber } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 import { KpiTableCard } from "./KpiTableCard";
 import { usePeriodParam, withPeriod } from "./usePeriodParam";
 
@@ -90,12 +92,17 @@ export function KpiDetailPage({ id }: { id: KpiPageId }) {
             <div className="space-y-3">
               {section.table && <KpiTableCard table={section.table} />}
               {section.charts.length > 0 && (
-                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                <div
+                  className={cn(
+                    "grid grid-cols-1 gap-3",
+                    section.columns === 3 ? "md:grid-cols-3" : "lg:grid-cols-2"
+                  )}
+                >
                   {section.charts.map((chart, index) => (
                     <div
                       key={chart.title}
                       className={
-                        section.charts.length % 2 === 1 && index === section.charts.length - 1
+                        !section.columns && section.charts.length % 2 === 1 && index === section.charts.length - 1
                           ? "lg:col-span-2"
                           : undefined
                       }
@@ -108,6 +115,8 @@ export function KpiDetailPage({ id }: { id: KpiPageId }) {
             </div>
           </DashboardSection>
         ))}
+
+        {id === "teachers" && <FacultyTeachersCard period={period} />}
       </div>
     </DashboardLayout>
   );

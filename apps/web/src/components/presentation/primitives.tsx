@@ -89,12 +89,12 @@ function ring(size: FitSize, layout: "side" | "stacked", names: string[], max = 
     return Math.max(140, Math.min(size.h - 8, Math.round(size.w * 0.46), 560));
   }
   // A long name takes a second legend line.
-  const perLine = Math.floor((size.w - 110) / 7);
+  const perLine = Math.floor((size.w - 130) / 8);
   const rows = names.length + names.filter((name) => name.length > perLine).length;
-  return Math.max(140, Math.min(size.w - 16, size.h - rows * 34 - 24, max));
+  return Math.max(140, Math.min(size.w - 16, size.h - rows * 37 - 24, max));
 }
 
-const stackedMin = (items: number) => 300 + items * 34 + 24;
+const stackedMin = (items: number) => 300 + items * 37 + 24;
 
 export function Donut({
   ctx,
