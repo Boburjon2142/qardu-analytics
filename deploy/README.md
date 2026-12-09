@@ -145,7 +145,8 @@ Nginx :80 ──/panel/──> panel (python server.py) 127.0.0.1:8000   (STATS_
 
 ```bash
 cd /var/www/qardu/src && sudo git pull
-# 1) Panel kodi, xizmat foydalanuvchisi, systemd. data/ va uploadlarga TEGMAYDI.
+# 1) Panel kodi, xizmat foydalanuvchisi, systemd (portal bilan bir xil python3.14; panel uchun 3.9+ kerak).
+#    data/ va uploadlarga TEGMAYDI.
 sudo bash deploy/scripts/deploy-panel.sh
 # 2) Bazani FAQAT backupdan keyin va alohida ko'chiring (lokal kompyuterdan):
 #      scp stats/data/stats.db SSH_USER@SERVER:/tmp/stats.db
