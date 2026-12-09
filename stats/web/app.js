@@ -7,6 +7,15 @@ const store = {
 };
 const S = { cfg: null, user: null, boards: [], lang: store.get('lang') || 'lat', menuOpen: false, renderId: 0 };
 const app = document.getElementById('app');
+/* Panel domen ichidagi yo'lda (masalan /panel) ishlashi mumkin: server <meta name="app-base"> beradi.
+   Bo'sh bo'lsa hamma yo'l avvalgidek ildizdan boshlanadi. */
+const BASE = (document.querySelector('meta[name="app-base"]')?.content || '').replace(/\/+$/, '');
+const withBase = (u) => (BASE && typeof u === 'string' && u.startsWith('/') && !u.startsWith('//') && u !== BASE && !u.startsWith(`${BASE}/`) ? BASE + u : u);
+const appPath = () => {
+  let p = location.pathname;
+  if (BASE && (p === BASE || p.startsWith(`${BASE}/`))) p = p.slice(BASE.length);
+  return p.replace(/\/+$/, '') || '/';
+};
 
 /* ---------- DOM ---------- */
 function h(tag, attrs, ...kids) {
@@ -19,7 +28,7 @@ function fill(el, attrs, kids) {
     if (v == null || v === false) continue;
     if (k === 'class') el.setAttribute('class', v);
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else el.setAttribute(k, v === true ? '' : v);
+    else el.setAttribute(k, v === true ? '' : (k === 'href' || k === 'src') ? withBase(v) : v);
   }
   kids.flat(Infinity).forEach((x) => { if (x != null && x !== false) el.append(x.nodeType ? x : String(x)); });
 }
@@ -167,7 +176,7 @@ const siteLogo = (cls) => h('img', { class: cls, src: logoSrc(document.documentE
 
 /* ---------- API ---------- */
 async function api(path, method = 'GET', body) {
-  const res = await fetch(path, {
+  const res = await fetch(withBase(path), {
     method,
     credentials: 'same-origin',
     headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
@@ -184,7 +193,7 @@ function toast(msg) {
   document.body.append(t);
   setTimeout(() => t.remove(), 3500);
 }
-function go(path) { history.pushState(null, '', path); route(); }
+function go(path) { history.pushState(null, '', withBase(path)); route(); }
 /* Uch rejim: kunduzgi (light), QarDU (qardu: kunduzgi asosda universitet ranglari) va tungi (aurora).
    QarDU rejimi data-theme="light" ustiga data-skin="qardu" qo'yadi: kunduzgi rejimning barcha qoidalari unda ham ishlaydi. */
 const THEMES = [
@@ -649,7 +658,7 @@ function editSite() {
         places: lines(places.value).map((r) => ({ name: r[0], type: r[1] || 'bld', lat: Number(String(r[2]).replace(',', '.')), lng: Number(String(r[3]).replace(',', '.')) })),
       };
       await api('/api/site', 'PUT', body);
-      S.cfg = await (await fetch('/api/config')).json();
+      S.cfg = await (await fetch(withBase('/api/config'))).json();
       dlg.close(); route(); toast('Saqlandi');
     } catch (err) { error.textContent = tr(err.message); error.hidden = false; }
   } }, h('h3', { style: 'margin-bottom:12px' }, "Universitet ma'lumotlari"), error,
@@ -1511,7 +1520,7 @@ function stepBoard(delta) {
   if (next) go(`/planshetlar#p-${next.id}`);
 }
 document.addEventListener('keydown', (e) => {
-  if (location.pathname !== '/planshetlar' || document.fullscreenElement || document.querySelector('.present') || document.querySelector('[data-edit], dialog[open]') || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (appPath() !== '/planshetlar' || document.fullscreenElement || document.querySelector('.present') || document.querySelector('[data-edit], dialog[open]') || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.key === 'ArrowRight') stepBoard(1);
   if (e.key === 'ArrowLeft') stepBoard(-1);
 });
@@ -3237,17 +3246,17 @@ function keepNav() {
 }
 async function route() {
   const id = ++S.renderId;
-  const path = location.pathname.replace(/\/+$/, '') || '/';
+  const path = appPath();
   document.title = `${tr(S.cfg.org_short)} — ${tr(S.cfg.panel_name)}`;
   if (!S.user) {
-    if (path !== '/login') history.replaceState(null, '', '/login');
+    if (path !== '/login') history.replaceState(null, '', withBase('/login'));
     app.replaceChildren(viewLogin());
     translate(app);
     return;
   }
-  if (path === '/login') { history.replaceState(null, '', '/'); return route(); }
+  if (path === '/login') { history.replaceState(null, '', withBase('/')); return route(); }
   // Mas'ul xodim faqat o'ziga biriktirilgan planshetlarni va o'z profilini ko'radi.
-  if (S.user.role === 'editor' && path !== '/planshetlar' && path !== '/profil') { history.replaceState(null, '', '/planshetlar' + location.hash); return route(); }
+  if (S.user.role === 'editor' && path !== '/planshetlar' && path !== '/profil') { history.replaceState(null, '', withBase('/planshetlar') + location.hash); return route(); }
   let node;
   const skTimer = setTimeout(() => { if (id === S.renderId && S.user && !route.keep) { app.replaceChildren(...shell(path, skeleton(path))); translate(app); keepNav(); } }, 160);
   try { node = await resolve(path); }
@@ -3287,10 +3296,10 @@ document.addEventListener('mousemove', (e) => {
 });
 
 (async () => {
-  S.cfg = await (await fetch('/api/config')).json();
+  S.cfg = await (await fetch(withBase('/api/config'))).json();
   if (!LANG_TAG[S.lang]) S.lang = 'lat';
   document.documentElement.lang = LANG_TAG[S.lang];
-  const r = await fetch('/api/me', { credentials: 'same-origin' });
+  const r = await fetch(withBase('/api/me'), { credentials: 'same-origin' });
   if (r.ok) await boot().catch(() => { S.user = null; });
   route();
 })();

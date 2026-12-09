@@ -58,6 +58,12 @@ CF_PROXY = os.environ.get("STATS_PROXY") == "cf"
 TRUST_PROXY = SECURE_COOKIE or CF_PROXY or os.environ.get("STATS_PROXY") == "1"
 # Zaxiraning ikkinchi nusxasi uchun boshqa disk yoki tarmoq papkasi (ixtiyoriy).
 BACKUP_COPY_DIR = os.environ.get("STATS_BACKUP_DIR")
+# Panel boshqa saytning ichida (masalan stat.qarshidu.uz/panel/) ishlasa: STATS_BASE_PATH=/panel.
+# Bo'sh bo'lsa panel domen ildizida ishlaydi (avvalgidek).
+BASE_PATH = os.environ.get("STATS_BASE_PATH", "").strip().rstrip("/")
+if BASE_PATH and not re.fullmatch(r"/[A-Za-z0-9._~-]+(/[A-Za-z0-9._~-]+)*", BASE_PATH):
+    raise SystemExit("STATS_BASE_PATH noto'g'ri: masalan /panel")
+COOKIE_PATH = BASE_PATH or "/"
 
 CSP = "; ".join([
     "default-src 'self'",
@@ -975,6 +981,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def dispatch(self, method):
         url = urlsplit(self.path)
+        path = url.path
+        if BASE_PATH:
+            # Faqat BASE_PATH ostidagi yo'llar panelga tegishli; qolganlari bu serverda yo'q.
+            if path == BASE_PATH:
+                return self.send_bytes(301, b"", "text/plain", extra=[("Location", BASE_PATH + "/")])
+            if not path.startswith(BASE_PATH + "/"):
+                return self.send_json({"error": "Topilmadi"}, 404)
+            url = url._replace(path=path[len(BASE_PATH):])
         if not url.path.startswith("/api/"):
             if method != "GET":
                 return self.send_json({"error": "Topilmadi"}, 404)
@@ -1004,7 +1018,13 @@ class Handler(BaseHTTPRequestHandler):
         content_type = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
         if content_type.startswith("text/") or content_type.endswith("javascript"):
             content_type += "; charset=utf-8"
-        self.send_bytes(200, target.read_bytes(), content_type)
+        body = target.read_bytes()
+        if BASE_PATH and target.name == "index.html":
+            html = body.decode("utf-8")
+            html = re.sub(r'(href|src)="/(?!/)', lambda m: f'{m.group(1)}="{BASE_PATH}/', html)
+            html = html.replace("<head>", f'<head>\n  <meta name="app-base" content="{BASE_PATH}">', 1)
+            body = html.encode("utf-8")
+        self.send_bytes(200, body, content_type)
 
     def api(self, conn, method, path, query):
         if (method, path) == ("GET", "/api/config"):
@@ -1021,7 +1041,7 @@ class Handler(BaseHTTPRequestHandler):
         if (method, path) == ("POST", "/api/logout"):
             digest = hashlib.sha256((self.token() or "").encode()).hexdigest()
             conn.execute("DELETE FROM session WHERE token=?", (digest,))
-            return self.send_json({"ok": True}, extra=[("Set-Cookie", "sid=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict")])
+            return self.send_json({"ok": True}, extra=[("Set-Cookie", f"sid=; Path={COOKIE_PATH}; Max-Age=0; HttpOnly; SameSite=Strict")])
         if (method, path) == ("GET", "/api/me"):
             return self.send_json(user_public(conn, user))
         if (method, path) == ("POST", "/api/me/password"):
@@ -1204,7 +1224,7 @@ class Handler(BaseHTTPRequestHandler):
         conn.execute("INSERT INTO session(token,user_id,expires,last_seen) VALUES(?,?,?,?)",
                      (hashlib.sha256(token.encode()).hexdigest(), row["id"], time.time() + SESSION_SECONDS, time.time()))
         conn.commit()
-        cookie = f"sid={token}; Path=/; Max-Age={SESSION_SECONDS}; HttpOnly; SameSite=Strict"
+        cookie = f"sid={token}; Path={COOKIE_PATH}; Max-Age={SESSION_SECONDS}; HttpOnly; SameSite=Strict"
         if SECURE_COOKIE:
             cookie += "; Secure"
         self.send_json({"ok": True}, extra=[("Set-Cookie", cookie)])

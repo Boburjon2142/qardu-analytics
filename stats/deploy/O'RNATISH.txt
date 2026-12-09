@@ -3,6 +3,12 @@ QarDU statistika paneli: stat.qarshidu.uz ga o'rnatish (Ubuntu 22.04 / 24.04)
 
 GitHub: https://github.com/Boburjon2142/STATS
 
+DIQQAT: bu fayl panelni alohida (mustaqil) sayt sifatida o'rnatish uchun yozilgan va uni
+stat.qarshidu.uz ildizida joylash portalni almashtirib yuboradi. Panel endi QarDU Analytics
+loyihasining bir qismi va portal ichida /panel/ yo'lida ishlaydi (STATS_BASE_PATH=/panel).
+O'rnatish uchun deploy/README.md (portal repo ildizida) 6-bo'limiga qarang; quyidagi
+qo'llanma faqat mustaqil o'rnatish uchun tarixiy ma'lumot.
+
 MUHIM: stat.qarshidu.uz hozir boshqa portalga xizmat qilmoqda. Uni almashtirishdan
 oldin server administratori amaldagi sayt kodi, Nginx sozlamalari va ma'lumotlar
 bazasining alohida backupini olsin. Eski portalni backup qilmasdan o'chirmang.
