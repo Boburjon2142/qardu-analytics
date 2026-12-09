@@ -10,6 +10,7 @@ const app = document.getElementById('app');
 /* Panel domen ichidagi yo'lda (masalan /panel) ishlashi mumkin: server <meta name="app-base"> beradi.
    Bo'sh bo'lsa hamma yo'l avvalgidek ildizdan boshlanadi. */
 const BASE = (document.querySelector('meta[name="app-base"]')?.content || '').replace(/\/+$/, '');
+const PORTAL = document.querySelector('meta[name="portal-url"]')?.content || '';
 const withBase = (u) => (BASE && typeof u === 'string' && u.startsWith('/') && !u.startsWith('//') && u !== BASE && !u.startsWith(`${BASE}/`) ? BASE + u : u);
 const appPath = () => {
   let p = location.pathname;
@@ -3053,6 +3054,13 @@ const themeSeg = () => {
   wrap.addEventListener('mouseleave', () => wrap.classList.remove('open'));
   return wrap;
 };
+/* Portalning asosiy sahifasiga qaytish. href'ni withBase'dan o'tkazmaymiz: u panel yo'li emas. */
+function homeLink() {
+  if (!PORTAL) return null;
+  const a = h('a', { class: 'login-home' }, icon('back'), 'Asosiy sahifaga qaytish');
+  a.setAttribute('href', PORTAL);
+  return a;
+}
 function viewLogin() {
   const error = h('p', { class: 'error', hidden: true });
   const login = h('input', { name: 'login', autocomplete: 'username', placeholder: 'Loginingiz', required: true, autofocus: true });
@@ -3081,7 +3089,8 @@ function viewLogin() {
       h('small', { class: 'copy' }, `© ${S.cfg.org_name}`)),
     h('main', { class: 'login-side' }, h('div', { class: 'login-tools' }, langSeg(), themeSeg()),
       h('div', { class: 'login-box' }, h('h2', {}, 'Tizimga kirish'), h('p', {}, 'Davom etish uchun login va parolingizni kiriting'), form,
-        h('p', { class: 'hint' }, icon('info'), 'Login va parolni tizim administratori beradi'))));
+        h('p', { class: 'hint' }, icon('info'), 'Login va parolni tizim administratori beradi'),
+        homeLink())));
 }
 
 /* ---------- Shell va router ---------- */

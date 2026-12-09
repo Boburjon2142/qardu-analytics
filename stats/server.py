@@ -64,6 +64,11 @@ BASE_PATH = os.environ.get("STATS_BASE_PATH", "").strip().rstrip("/")
 if BASE_PATH and not re.fullmatch(r"/[A-Za-z0-9._~-]+(/[A-Za-z0-9._~-]+)*", BASE_PATH):
     raise SystemExit("STATS_BASE_PATH noto'g'ri: masalan /panel")
 COOKIE_PATH = BASE_PATH or "/"
+# Login sahifasidagi "Asosiy sahifaga qaytish" tugmasi manzili. /panel ostida standart "/" (portal
+# bosh sahifasi); mustaqil rejimda bo'sh (tugma ko'rinmaydi), lokal sinov uchun masalan http://localhost:3000/.
+PORTAL_URL = os.environ.get("STATS_PORTAL_URL", "/" if BASE_PATH else "").strip()
+if PORTAL_URL and not re.fullmatch(r"(/(?!/)[A-Za-z0-9._~/-]*|https?://[A-Za-z0-9.:\[\]-]+(/[A-Za-z0-9._~/-]*)?)", PORTAL_URL):
+    raise SystemExit("STATS_PORTAL_URL noto'g'ri: masalan / yoki https://stat.qarshidu.uz/")
 
 CSP = "; ".join([
     "default-src 'self'",
@@ -1019,10 +1024,13 @@ class Handler(BaseHTTPRequestHandler):
         if content_type.startswith("text/") or content_type.endswith("javascript"):
             content_type += "; charset=utf-8"
         body = target.read_bytes()
-        if BASE_PATH and target.name == "index.html":
+        if (BASE_PATH or PORTAL_URL) and target.name == "index.html":
             html = body.decode("utf-8")
-            html = re.sub(r'(href|src)="/(?!/)', lambda m: f'{m.group(1)}="{BASE_PATH}/', html)
-            html = html.replace("<head>", f'<head>\n  <meta name="app-base" content="{BASE_PATH}">', 1)
+            if BASE_PATH:
+                html = re.sub(r'(href|src)="/(?!/)', lambda m: f'{m.group(1)}="{BASE_PATH}/', html)
+            metas = (f'\n  <meta name="app-base" content="{BASE_PATH}">' if BASE_PATH else "") + \
+                    (f'\n  <meta name="portal-url" content="{PORTAL_URL}">' if PORTAL_URL else "")
+            html = html.replace("<head>", "<head>" + metas, 1)
             body = html.encode("utf-8")
         self.send_bytes(200, body, content_type)
 

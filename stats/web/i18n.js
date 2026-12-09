@@ -14,6 +14,7 @@ export const DICT = {
   Menyu: ['Меню', 'Menu'], Chiqish: ['Выйти', 'Log out'], Administrator: ['Администратор', 'Administrator'], Rahbar: ['Руководитель', 'Management'], Prorektor: ['Проректор', 'Vice-Rector'], "Ko'ruvchi": ['Наблюдатель', 'Viewer'], Rektor: ['Ректор', 'Rector'],
   'Tizimga kirish': ['Вход в систему', 'Sign in'], 'Davom etish uchun login va parolingizni kiriting': ['Введите логин и пароль, чтобы продолжить', 'Enter your login and password to continue'],
   Login: ['Логин', 'Login'], Parol: ['Пароль', 'Password'], Loginingiz: ['Ваш логин', 'Your login'], Parolingiz: ['Ваш пароль', 'Your password'], Kirish: ['Войти', 'Sign in'], "Parolni ko'rsatish": ['Показать пароль', 'Show password'],
+  'Asosiy sahifaga qaytish': ['Вернуться на главную страницу', 'Back to the home page'],
   'Login va parolni tizim administratori beradi': ['Логин и пароль выдаёт администратор системы', 'Your login and password are issued by the system administrator'],
   'Talaba va kadrlar statistikasi': ['Статистика студентов и кадров', 'Student and staff statistics'], "Mas'ul prorektorlar kiritadigan ko'rsatkichlar": ['Показатели, вводимые ответственными проректорами', 'Indicators entered by responsible vice-rectors'], 'Xarita va taqdimot planshetlari': ['Карта и презентационные планшеты', 'Map and presentation boards'],
   '© {}': ['© {}', '© {}'],
