@@ -7,9 +7,11 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const statsDir = path.resolve(here, "../../../stats");
+// Port 8000 is often taken (an older standalone panel, the Django API), so dev uses 8002.
+const panelPort = process.env.PANEL_PORT ?? "8002";
 const python = process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3");
 
-const panel = spawn(python, ["server.py", "--host", "127.0.0.1", "--port", "8000"], {
+const panel = spawn(python, ["server.py", "--host", "127.0.0.1", "--port", panelPort], {
   cwd: statsDir,
   stdio: "inherit",
   // Next's dev proxy rewrites the Host header, so the panel must be told which origin to trust.
@@ -20,7 +22,11 @@ const panel = spawn(python, ["server.py", "--host", "127.0.0.1", "--port", "8000
   },
 });
 const nextBin = path.resolve(here, "../node_modules/next/dist/bin/next");
-const web = spawn(process.execPath, [nextBin, "dev"], { cwd: path.resolve(here, ".."), stdio: "inherit" });
+const web = spawn(process.execPath, [nextBin, "dev"], {
+  cwd: path.resolve(here, ".."),
+  stdio: "inherit",
+  env: { ...process.env, PANEL_ORIGIN: `http://127.0.0.1:${panelPort}` },
+});
 
 const stop = () => { panel.kill(); web.kill(); };
 process.on("SIGINT", stop);
