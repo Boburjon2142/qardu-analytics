@@ -45,7 +45,7 @@ systemctl restart qardu-panel
 
 echo "== health check"
 for _ in 1 2 3 4 5 6 7 8 9 10; do
-    code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/panel/api/config || true)
+    code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8120/panel/api/config || true)
     [ "$code" = "200" ] && { echo "panel OK (/panel/api/config -> 200)"; exit 0; }
     sleep 1
 done

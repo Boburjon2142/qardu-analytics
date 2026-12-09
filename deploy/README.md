@@ -136,7 +136,7 @@ Portal parollari/session'i panelga uzatilmaydi: panelning o'z akkauntlari va o'z
 (`sid`, `Path=/panel`) bor.
 
 ```text
-Nginx :80 ──/panel/──> panel (python server.py) 127.0.0.1:8000   (STATS_BASE_PATH=/panel)
+Nginx :80 ──/panel/──> panel (python server.py) 127.0.0.1:8120   (STATS_BASE_PATH=/panel)
           ──/api/────> gunicorn 127.0.0.1:8100
           ──/────────> Next.js 127.0.0.1:3100
 ```
@@ -165,7 +165,7 @@ sudo bash deploy/scripts/deploy.sh
 **Tekshirish:**
 
 ```bash
-curl -fsS http://127.0.0.1:8000/panel/api/config | head -c 80
+curl -fsS http://127.0.0.1:8120/panel/api/config | head -c 80
 curl -sI  https://stat.qarshidu.uz/panel/ | grep -iE 'HTTP|content-security'
 systemctl status qardu-panel --no-pager
 ```
