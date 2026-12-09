@@ -2,6 +2,7 @@ import React from "react";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
+import { getPanelUrl } from "@/lib/panel-url";
 
 describe("AppSidebar Component", () => {
   beforeEach(() => {
@@ -44,6 +45,33 @@ describe("AppSidebar Component", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("links 'Kirish' to the statistics panel login when NEXT_PUBLIC_PANEL_URL is set", () => {
+    vi.stubEnv("NEXT_PUBLIC_PANEL_URL", "https://panel.example.uz/");
+    try {
+      render(<AppSidebar mobileOpen={false} onMobileClose={() => {}} />);
+      const link = screen.getByRole("link", { name: "Kirish" });
+      expect(link).toHaveAttribute("href", "https://panel.example.uz/");
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noreferrer");
+      expect(screen.queryByRole("button", { name: "Kirish" })).toBeNull();
+      // Other navigation is untouched.
+      expect(screen.getByRole("link", { name: /Bitiruvchilar portali/ })).toHaveAttribute(
+        "href",
+        "https://alumni.qarshidu.uz/"
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("rejects non-https / javascript panel URLs and keeps the dialog", () => {
+    for (const bad of ["javascript:alert(1)", "http://evil.example", "not a url"]) {
+      expect(getPanelUrl(bad)).toBeNull();
+    }
+    expect(getPanelUrl("http://localhost:8001/")).toBe("http://localhost:8001/");
+    expect(getPanelUrl(undefined)).toBeNull();
   });
 
   it("is collapsed by default and persists expanded toggle in localStorage", () => {

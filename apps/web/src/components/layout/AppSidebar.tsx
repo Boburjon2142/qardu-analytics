@@ -12,6 +12,7 @@ import {
   LogIn,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getPanelUrl } from "@/lib/panel-url";
 import { useT } from "@/i18n/LanguageProvider";
 import {
   UniversityIcon,
@@ -90,6 +91,7 @@ export function AppSidebar({
   const [internalCollapsed, setIsCollapsed] = useState<boolean>(true);
   const isCollapsed = collapsed ?? internalCollapsed;
   const [loginOpen, setLoginOpen] = useState(false);
+  const panelUrl = getPanelUrl();
 
   useEffect(() => {
     const savedState = localStorage.getItem("qardu_sidebar_collapsed");
@@ -317,22 +319,45 @@ export function AppSidebar({
         {/* Sign in */}
         <div className="p-2 border-t border-white/15">
           <div className="relative group">
-            <button
-              type="button"
-              onClick={() => {
-                setLoginOpen(true);
-                if (mobileOpen) onMobileClose();
-              }}
-              aria-haspopup="dialog"
-              aria-label={isCollapsed && !mobileOpen ? t("Kirish") : undefined}
-              className={cn(
+            {(() => {
+              const signInClass = cn(
                 "flex w-full items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white font-semibold text-sm text-brand-navy hover:bg-brand-orange hover:text-brand-navy-dark transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-orange",
                 isCollapsed && !mobileOpen && "mx-auto h-11 w-11 p-0"
-              )}
-            >
-              <LogIn className="w-[22px] h-[22px] shrink-0" aria-hidden="true" />
-              {(!isCollapsed || mobileOpen) && <span>{t("Kirish")}</span>}
-            </button>
+              );
+              const signInLabel = isCollapsed && !mobileOpen ? t("Kirish") : undefined;
+              const signInContent = (
+                <>
+                  <LogIn className="w-[22px] h-[22px] shrink-0" aria-hidden="true" />
+                  {(!isCollapsed || mobileOpen) && <span>{t("Kirish")}</span>}
+                </>
+              );
+              // Statistics panel configured: open its own login page (same new-tab behavior as the
+              // alumni link). Otherwise keep the informational dialog.
+              return panelUrl ? (
+                <a
+                  href={panelUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={signInLabel}
+                  className={signInClass}
+                >
+                  {signInContent}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginOpen(true);
+                    if (mobileOpen) onMobileClose();
+                  }}
+                  aria-haspopup="dialog"
+                  aria-label={signInLabel}
+                  className={signInClass}
+                >
+                  {signInContent}
+                </button>
+              );
+            })()}
             {isCollapsed && !mobileOpen && (
               <div
                 role="tooltip"
