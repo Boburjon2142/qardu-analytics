@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Sync the statistics panel (stats/) from the repo checkout into /opt/qardu-panel and restart it.
+# Usage: sudo bash deploy/scripts/deploy-panel.sh      (run from the repo checkout, after git pull)
+#
+# Never touches the live data: data/ (SQLite, credentials, backups), web/img/uploads and
+# web/img/avatars are excluded from the sync. First run creates the service user, directories and
+# systemd unit; it does NOT create accounts or copy a database (see deploy/README.md section 6).
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SRC="$REPO_DIR/stats"
+DEST=/opt/qardu-panel
+SVC_USER=qardu-panel
+
+[ "$(id -u)" -eq 0 ] || { echo "Run with sudo." >&2; exit 1; }
+[ -f "$SRC/server.py" ] || { echo "Missing $SRC/server.py" >&2; exit 1; }
+for tool in python3 rsync curl; do command -v "$tool" >/dev/null || { echo "Missing: $tool" >&2; exit 1; }; done
+
+id "$SVC_USER" >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin "$SVC_USER"
+install -d -o "$SVC_USER" -g "$SVC_USER" -m 755 "$DEST"
+install -d -o "$SVC_USER" -g "$SVC_USER" -m 700 "$DEST/data"
+install -d -o "$SVC_USER" -g "$SVC_USER" -m 755 "$DEST/web/img/uploads" "$DEST/web/img/avatars"
+
+echo "== sync code (data and uploads are excluded)"
+rsync -a --delete \
+    --exclude 'data/' --exclude 'web/img/uploads/' --exclude 'web/img/avatars/' \
+    --exclude '.venv/' --exclude '__pycache__/' --exclude '.git/' --exclude '.playwright-mcp/' \
+    --exclude 'credentials.txt' --exclude '*.db' \
+    "$SRC"/ "$DEST"/
+chown -R "$SVC_USER:$SVC_USER" "$DEST"
+chmod 700 "$DEST/data"
+
+install -m 644 "$REPO_DIR/deploy/systemd/qardu-panel.service" /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable qardu-panel >/dev/null
+systemctl restart qardu-panel
+
+echo "== health check"
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/panel/api/config || true)
+    [ "$code" = "200" ] && { echo "panel OK (/panel/api/config -> 200)"; exit 0; }
+    sleep 1
+done
+echo "Panel did not become healthy: journalctl -u qardu-panel -n 50" >&2
+exit 1

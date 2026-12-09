@@ -70,6 +70,8 @@ describe("AppSidebar Component", () => {
     for (const bad of ["javascript:alert(1)", "http://evil.example", "not a url"]) {
       expect(getPanelUrl(bad)).toBeNull();
     }
+    expect(getPanelUrl("//evil.example/panel/")).toBeNull();
+    expect(getPanelUrl("/panel/")).toBe("/panel/");
     expect(getPanelUrl("http://localhost:8001/")).toBe("http://localhost:8001/");
     expect(getPanelUrl(undefined)).toBeNull();
   });

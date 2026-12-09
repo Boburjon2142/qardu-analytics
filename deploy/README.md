@@ -127,6 +127,52 @@ Avval `213.230.96.104` IP manzili orqali HTTP bilan ishlagan bo'lsa:
 3. Eski `/var/www/qardu/api` va `/var/www/qardu/web` papkalarini birinchi muvaffaqiyatli
    `deploy.sh` dan keyin o'chirish mumkin. Mavjud DB va ma'lumotlar saqlanib qoladi.
 
+## 6. Statistika paneli (`stats/`, `https://stat.qarshidu.uz/panel/`)
+
+Panel shu loyihaning bir qismi: alohida Python ilovasi (SQLite) va o'z login sahifasi, Nginx orqali
+**shu saytning `/panel/` yo'lida** beriladi (subdomen kerak emas). Portaldagi "Kirish" tugmasi
+`/panel/` ga olib boradi (production build'da `NEXT_PUBLIC_PANEL_URL=/panel/` standart qiymat).
+Portal parollari/session'i panelga uzatilmaydi: panelning o'z akkauntlari va o'z cookie'si
+(`sid`, `Path=/panel`) bor.
+
+```text
+Nginx :80 ──/panel/──> panel (python server.py) 127.0.0.1:8000   (STATS_BASE_PATH=/panel)
+          ──/api/────> gunicorn 127.0.0.1:8100
+          ──/────────> Next.js 127.0.0.1:3100
+```
+
+**Birinchi o'rnatish** (portal 1–6 bosqichlari bajarilgan bo'lsin):
+
+```bash
+cd /var/www/qardu/src && sudo git pull
+# 1) Panel kodi, xizmat foydalanuvchisi, systemd. data/ va uploadlarga TEGMAYDI.
+sudo bash deploy/scripts/deploy-panel.sh
+# 2) Bazani FAQAT backupdan keyin va alohida ko'chiring (lokal kompyuterdan):
+#      scp stats/data/stats.db SSH_USER@SERVER:/tmp/stats.db
+#    xizmatni to'xtatib: sudo systemctl stop qardu-panel
+sudo install -o qardu-panel -g qardu-panel -m 600 /tmp/stats.db /opt/qardu-panel/data/stats.db && rm /tmp/stats.db
+sudo systemctl start qardu-panel
+#    Baza ko'chirilmasa, panel bo'sh bazada ishga tushadi va /opt/qardu-panel/data/credentials.txt
+#    yaratadi: parollarni o'qib, xavfsiz joyga ko'chiring va faylni o'chiring.
+# 3) Nginx: yangilangan conf (location /panel/) ni o'rnating
+sudo install -m 644 deploy/nginx/stat.qarshidu.uz.conf /etc/nginx/sites-available/
+sudo nginx -t && sudo systemctl reload nginx
+# 4) Portalni qayta build qiling ("Kirish" /panel/ ga olib boradi)
+sudo bash deploy/scripts/deploy.sh
+```
+
+**Tekshirish:**
+
+```bash
+curl -fsS http://127.0.0.1:8000/panel/api/config | head -c 80
+curl -sI  https://stat.qarshidu.uz/panel/ | grep -iE 'HTTP|content-security'
+systemctl status qardu-panel --no-pager
+```
+
+Keyingi yangilashlarda: `git pull && sudo bash deploy/scripts/deploy-panel.sh`. Baza va yuklangan
+rasmlar o'zgarmaydi. `credentials.txt` va `*.db` Git'ga kirmaydi; ularni chat/Git orqali yubormang.
+Admin bilan kirib, hamma akkaunt parollarini almashtiring.
+
 ## 5. Xavfsizlik bo'yicha eslatmalar
 
 - `/etc/qardu/api.env` (`root:qardu`, 640) va `/var/backups/qardu` (700) Git'ga kirmaydi.
