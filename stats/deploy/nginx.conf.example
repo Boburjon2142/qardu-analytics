@@ -1,0 +1,72 @@
+# QarshiDU statistika paneli: stat.qarshidu.uz
+# Fayl /etc/nginx/sites-available/ (yoki conf.d/) ichiga qo'yiladi: u http{} bloki ichida o'qiladi.
+# Sertifikat: sudo certbot --nginx -d stat.qarshidu.uz
+
+# Login sahifasiga bitta IP dan daqiqasiga 10 ta, API ga soniyasiga 20 ta so'rov.
+limit_req_zone $binary_remote_addr zone=stats_login:10m rate=10r/m;
+limit_req_zone $binary_remote_addr zone=stats_api:10m rate=20r/s;
+limit_conn_zone $binary_remote_addr zone=stats_conn:10m;
+
+server {
+    listen 443 ssl http2;
+    server_name stat.qarshidu.uz;
+
+    ssl_certificate     /etc/letsencrypt/live/stat.qarshidu.uz/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/stat.qarshidu.uz/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_tickets off;
+
+    server_tokens off;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    # Sekin ulanishlar bilan serverni band qilishga (slowloris) qarshi.
+    client_max_body_size 8m;
+    client_body_timeout 15s;
+    client_header_timeout 15s;
+    keepalive_timeout 30s;
+    send_timeout 30s;
+    limit_conn stats_conn 30;
+    limit_req_status 429;
+
+    # Ixtiyoriy: panelni faqat universitet tarmog'idan ochiladigan qilish (eng kuchli himoya).
+    # allow 10.0.0.0/8;
+    # allow 192.168.0.0/16;
+    # deny all;
+
+    # Zaxira, baza va boshqa yashirin fayllar hech qachon tashqariga berilmaydi.
+    location ~ /\.|\.db$|credentials {
+        return 404;
+    }
+
+    location = /api/login {
+        limit_req zone=stats_login burst=5 nodelay;
+        proxy_pass http://127.0.0.1:8000;
+        include /etc/nginx/proxy_params_stats;
+    }
+
+    location /api/ {
+        limit_req zone=stats_api burst=40 nodelay;
+        proxy_pass http://127.0.0.1:8000;
+        include /etc/nginx/proxy_params_stats;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        include /etc/nginx/proxy_params_stats;
+    }
+}
+
+server {
+    listen 80;
+    server_name stat.qarshidu.uz;
+    server_tokens off;
+    return 301 https://$host$request_uri;
+}
+
+# /etc/nginx/proxy_params_stats fayli (alohida yarating):
+#   proxy_set_header Host $host;
+#   proxy_set_header X-Real-IP $remote_addr;      # server shu sarlavhadan haqiqiy IP ni oladi
+#   proxy_set_header X-Forwarded-Proto https;
+#   proxy_connect_timeout 5s;
+#   proxy_read_timeout 60s;
+#   proxy_send_timeout 60s;

@@ -1,0 +1,46 @@
+{
+  "org_name": "Qarshi davlat universiteti",
+  "org_short": "QarDU",
+  "panel_name": "Statistika paneli",
+  "tagline": "Universitet ko'rsatkichlari, xaritasi va planshetlari bitta boshqaruv panelida.",
+  "demo": false,
+  "about": [
+    [
+      "Manzili",
+      "Qashqadaryo viloyati, Qarshi shahri, Ko'chabog' ko'chasi, 17-uy."
+    ],
+    [
+      "Fakultetlar",
+      "Tillar; Pedagogika, sport va san'at; Tibbiyot; Fizika-matematika; Iqtisodiyot va ijtimoiy fanlar; Tabiiy fanlar va agronomiya."
+    ],
+    [
+      "Kutubxona",
+      "O'quv adabiyotlari fondi 410 801 nusxa."
+    ],
+    [
+      "Geografiya maydoni",
+      "30 turdagi qurilma o'rnatilgan."
+    ]
+  ],
+  "map": {
+    "center": [
+      38.8575,
+      65.8093
+    ],
+    "zoom": 16,
+    "places": [
+      {
+        "name": "Bosh bino",
+        "type": "main",
+        "lat": 38.8575429,
+        "lng": 65.8093183
+      }
+    ]
+  },
+  "open_data": {
+    "openalex_id": "I4210128068",
+    "ror": "0350qvj56",
+    "mailto": "",
+    "refresh_hours": 24
+  }
+}
