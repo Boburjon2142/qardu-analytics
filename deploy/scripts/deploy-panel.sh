@@ -14,7 +14,12 @@ SVC_USER=qardu-panel
 
 [ "$(id -u)" -eq 0 ] || { echo "Run with sudo." >&2; exit 1; }
 [ -f "$SRC/server.py" ] || { echo "Missing $SRC/server.py" >&2; exit 1; }
-for tool in python3 rsync curl; do command -v "$tool" >/dev/null || { echo "Missing: $tool" >&2; exit 1; }; done
+# Same interpreter as the portal (python3.14, see install-python.sh). The panel needs Python >= 3.9,
+# so Ubuntu 20.04's system python3 (3.8) is not enough.
+PYTHON=${PYTHON:-python3.14}
+for tool in "$PYTHON" rsync curl; do command -v "$tool" >/dev/null || { echo "Missing: $tool (run deploy/scripts/install-python.sh for Python)" >&2; exit 1; }; done
+PYTHON_BIN=$(readlink -f "$(command -v "$PYTHON")")
+"$PYTHON_BIN" -c 'import sys; sys.exit(sys.version_info < (3, 9))' || { echo "$PYTHON_BIN is older than Python 3.9" >&2; exit 1; }
 
 id "$SVC_USER" >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin "$SVC_USER"
 install -d -o "$SVC_USER" -g "$SVC_USER" -m 755 "$DEST"
@@ -30,7 +35,10 @@ rsync -a --delete \
 chown -R "$SVC_USER:$SVC_USER" "$DEST"
 chmod 700 "$DEST/data"
 
-install -m 644 "$REPO_DIR/deploy/systemd/qardu-panel.service" /etc/systemd/system/
+runuser -u "$SVC_USER" -- "$PYTHON_BIN" -c 'import sys' 2>/dev/null \
+    || { echo "User $SVC_USER cannot run $PYTHON_BIN (is it under /root?); re-run install-python.sh." >&2; exit 1; }
+sed "s|@PYTHON@|$PYTHON_BIN|" "$REPO_DIR/deploy/systemd/qardu-panel.service" > /etc/systemd/system/qardu-panel.service
+chmod 644 /etc/systemd/system/qardu-panel.service
 systemctl daemon-reload
 systemctl enable qardu-panel >/dev/null
 systemctl restart qardu-panel

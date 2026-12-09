@@ -13,7 +13,8 @@ Environment=STATS_SECURE=1
 Environment=STATS_BASE_PATH=/panel
 # Optional second backup copy on another disk:
 # Environment=STATS_BACKUP_DIR=/mnt/backup/qardu-panel
-ExecStart=/usr/bin/python3 server.py --host 127.0.0.1 --port 8000
+# @PYTHON@ is replaced by deploy-panel.sh with the resolved interpreter (python3.14, like the portal API).
+ExecStart=@PYTHON@ server.py --host 127.0.0.1 --port 8000
 Restart=always
 UMask=0077
 
