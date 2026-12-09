@@ -64,6 +64,10 @@ BASE_PATH = os.environ.get("STATS_BASE_PATH", "").strip().rstrip("/")
 if BASE_PATH and not re.fullmatch(r"/[A-Za-z0-9._~-]+(/[A-Za-z0-9._~-]+)*", BASE_PATH):
     raise SystemExit("STATS_BASE_PATH noto'g'ri: masalan /panel")
 COOKIE_PATH = BASE_PATH or "/"
+# Panel boshqa server (masalan Next.js dev proksi) ortida Host sarlavhasini o'zgartirsa, Origin bilan
+# mos kelmaydi. Shunda ishonchli origin'lar vergul bilan beriladi: STATS_TRUSTED_ORIGINS=http://localhost:3000.
+# Standart bo'sh: faqat Origin == Host qabul qilinadi (Nginx Host'ni o'zgartirmaydi).
+TRUSTED_ORIGINS = {o.strip().lower().rstrip("/") for o in os.environ.get("STATS_TRUSTED_ORIGINS", "").split(",") if o.strip()}
 # Login sahifasidagi "Asosiy sahifaga qaytish" tugmasi manzili. /panel ostida standart "/" (portal
 # bosh sahifasi); mustaqil rejimda bo'sh (tugma ko'rinmaydi), lokal sinov uchun masalan http://localhost:3000/.
 PORTAL_URL = os.environ.get("STATS_PORTAL_URL", "/" if BASE_PATH else "").strip()
@@ -966,6 +970,8 @@ class Handler(BaseHTTPRequestHandler):
             return False
         origin = self.headers.get("Origin")
         if origin:
+            if origin.lower().rstrip("/") in TRUSTED_ORIGINS:
+                return True
             return urlsplit(origin).netloc.lower() == (self.headers.get("Host") or "").lower()
         return True
 
