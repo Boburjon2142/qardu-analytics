@@ -53,8 +53,8 @@ describe("AppSidebar Component", () => {
       render(<AppSidebar mobileOpen={false} onMobileClose={() => {}} />);
       const link = screen.getByRole("link", { name: "Kirish" });
       expect(link).toHaveAttribute("href", "https://panel.example.uz/");
-      expect(link).toHaveAttribute("target", "_blank");
-      expect(link).toHaveAttribute("rel", "noreferrer");
+      // Opens in the same tab: no new window.
+      expect(link).not.toHaveAttribute("target");
       expect(screen.queryByRole("button", { name: "Kirish" })).toBeNull();
       // Other navigation is untouched.
       expect(screen.getByRole("link", { name: /Bitiruvchilar portali/ })).toHaveAttribute(

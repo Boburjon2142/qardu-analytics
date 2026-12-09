@@ -331,13 +331,12 @@ export function AppSidebar({
                   {(!isCollapsed || mobileOpen) && <span>{t("Kirish")}</span>}
                 </>
               );
-              // Statistics panel configured: open its own login page (same new-tab behavior as the
-              // alumni link). Otherwise keep the informational dialog.
+              // Statistics panel configured: open its own login page in this same tab (the panel is
+              // a separate section of this site, not an external page). Plain <a>, not next/link:
+              // /panel/ is served by another app behind Nginx. Otherwise keep the dialog.
               return panelUrl ? (
                 <a
                   href={panelUrl}
-                  target="_blank"
-                  rel="noreferrer"
                   aria-label={signInLabel}
                   className={signInClass}
                 >
