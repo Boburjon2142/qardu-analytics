@@ -9,3 +9,14 @@
 
 # editors / OS
 Thumbs.db
+
+# statistics panel (stats/): never commit its database, credentials, backups, uploads or local env
+stats/data/
+stats/.venv/
+stats/__pycache__/
+stats/.playwright-mcp/
+stats/web/img/uploads/
+stats/web/img/avatars/
+*.db
+*.sqlite
+credentials.txt

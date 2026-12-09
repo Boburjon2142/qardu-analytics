@@ -1,0 +1,34 @@
+# /etc/systemd/system/qardu-panel.service
+# Statistics panel (stats/), served by Nginx under https://stat.qarshidu.uz/panel/.
+# Code lives in /opt/qardu-panel (synced by deploy/scripts/deploy-panel.sh); data/ is the live
+# SQLite database and is never replaced by a deploy.
+[Unit]
+Description=QarDU statistics panel
+After=network.target
+
+[Service]
+User=qardu-panel
+WorkingDirectory=/opt/qardu-panel
+Environment=STATS_SECURE=1
+Environment=STATS_BASE_PATH=/panel
+# Optional second backup copy on another disk:
+# Environment=STATS_BACKUP_DIR=/mnt/backup/qardu-panel
+ExecStart=/usr/bin/python3 server.py --host 127.0.0.1 --port 8000
+Restart=always
+UMask=0077
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/qardu-panel/data /opt/qardu-panel/web/img/uploads /opt/qardu-panel/web/img/avatars
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

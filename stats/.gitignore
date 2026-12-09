@@ -1,0 +1,12 @@
+# Local Python environment and generated files
+.venv/
+__pycache__/
+*.py[cod]
+.playwright-mcp/
+
+# Local database, backups, credentials, and API keys
+data/
+
+# User-uploaded media
+web/img/uploads/
+web/img/avatars/

@@ -160,6 +160,10 @@ Skriptlar: `dev`, `build`, `start`, `lint`, `test` (Vitest), `test:e2e` (Playwri
 
 **Oxirgi tekshiruv (2026-11-26):** web — `tsc --noEmit`, `eslint`, `vitest` (32/32) o‘tdi; api — `ruff`, `manage.py check`, `pytest` (128/128, milestone 2.3 bilan) o‘tdi; ikkala server lokalda ishga tushirildi. Playwright e2e ishga tushirilmagan.
 
+**Lokal ishga tushirish (portal + statistika paneli, bitta sayt):** `cd apps/web && npm run dev:all`,
+so'ng http://localhost:3000/ — "Kirish" shu saytning `/panel/` bo'limini (panelning o'z login sahifasi)
+shu tabda ochadi. Panel `stats/` papkasida (Python + SQLite, `stats/data/` Git'ga kirmaydi).
+
 **Serverga yuklash (stat.qarshidu.uz):** Nginx + systemd + PostgreSQL, HTTPS (Let's Encrypt) — qadamlar: [`deploy/README.md`](./deploy/README.md).
 
 > Vizual regressiya testi (`apps/web/e2e/visual-regression.spec.ts`) hozir piksel taqqoslamaydi; u dizayn regressiyasi isboti emas.

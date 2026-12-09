@@ -1,0 +1,72 @@
+QarDU statistika paneli: stat.qarshidu.uz ga o'rnatish (Ubuntu 22.04 / 24.04)
+===========================================================================
+
+GitHub: https://github.com/Boburjon2142/STATS
+
+DIQQAT: bu fayl panelni alohida (mustaqil) sayt sifatida o'rnatish uchun yozilgan va uni
+stat.qarshidu.uz ildizida joylash portalni almashtirib yuboradi. Panel endi QarDU Analytics
+loyihasining bir qismi va portal ichida /panel/ yo'lida ishlaydi (STATS_BASE_PATH=/panel).
+O'rnatish uchun deploy/README.md (portal repo ildizida) 6-bo'limiga qarang; quyidagi
+qo'llanma faqat mustaqil o'rnatish uchun tarixiy ma'lumot.
+
+MUHIM: stat.qarshidu.uz hozir boshqa portalga xizmat qilmoqda. Uni almashtirishdan
+oldin server administratori amaldagi sayt kodi, Nginx sozlamalari va ma'lumotlar
+bazasining alohida backupini olsin. Eski portalni backup qilmasdan o'chirmang.
+
+GitHub repoda faqat kod va web assetlar bor. data/ (SQLite baza, parollar,
+backup va API kalitlari) ataylab repoga kiritilmagan. Lokal bazani faqat SSH/SCP
+orqali alohida ko'chiring; credentials.txt faylini serverga yoki GitHub'ga yubormang.
+
+1) Server va DNS holatini tekshirish
+   - Ubuntu 22.04 yoki 24.04 serverga sudo huquqli SSH kirishi kerak.
+   - stat.qarshidu.uz A yozuvi server IP manziliga yo'nalgan bo'lishi kerak.
+   - Nginx va TLS sertifikatining amaldagi sozlamalarini tekshiring; domen hozir
+     ishlayotganligi sababli mavjud virtual hostni backup qilmasdan almashtirmang.
+
+2) Paketlar va xizmat foydalanuvchisi
+   sudo apt update && sudo apt install -y git python3 nginx certbot python3-certbot-nginx
+   sudo useradd -r -s /usr/sbin/nologin stats
+
+   Agar stats foydalanuvchisi yoki /opt/stats mavjud bo'lsa, qayta yaratishdan
+   oldin server administratori ularning amaldagi saytga tegishli emasligini tekshirsin.
+
+3) Kodni joylash
+   sudo git clone https://github.com/Boburjon2142/STATS.git /opt/stats
+   sudo mkdir -p /opt/stats/data /opt/stats/web/img/uploads
+   sudo chown -R stats:stats /opt/stats
+   sudo chmod 700 /opt/stats/data
+
+4) Lokal SQLite bazasini xavfsiz ko'chirish (faqat tasdiqlangan backupdan keyin)
+   Lokal kompyuterdan: scp data/stats.db SSH_USER@SERVER:/tmp/stats.db
+   Serverda xizmat hali ishga tushmaganini tekshirgach:
+   sudo install -o stats -g stats -m 600 /tmp/stats.db /opt/stats/data/stats.db
+   rm /tmp/stats.db
+
+   Serverdagi eski portalning bazasini bu fayl ustidan yozmang. U alohida backupda
+   qolsin. Lokal credentials.txt faylini faqat mas'ullarga xavfsiz kanal orqali
+   yetkazing; chat, GitHub yoki ommaviy fayl ulashish xizmatiga joylamang.
+
+5) Systemd xizmati
+   sudo cp /opt/stats/deploy/stats.service /etc/systemd/system/stats.service
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now stats
+   sudo systemctl status stats
+
+6) Nginx va HTTPS
+   - deploy/nginx.conf.example ni /etc/nginx/sites-available/stats ga o'rnating.
+   - Fayl oxiridagi izohga muvofiq /etc/nginx/proxy_params_stats yarating.
+   - TLS sertifikati mavjud bo'lmasa, avval HTTP konfiguratsiyasini sozlab oling,
+     keyin: sudo certbot --nginx -d stat.qarshidu.uz
+   - Mavjud sayt konfiguratsiyasini backup qilgach, yangi konfiguratsiyani ulang:
+     sudo ln -s /etc/nginx/sites-available/stats /etc/nginx/sites-enabled/stats
+     sudo nginx -t && sudo systemctl reload nginx
+
+7) Tekshirish va xavfsizlik
+   sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full'
+   sudo journalctl -u stats -f
+   curl -I https://stat.qarshidu.uz/
+   - Admin akkaunt bilan kirib, barcha akkauntlarning parollarini almashtiring.
+   - Google tarjima kaliti kerak bo'lsa, data/secret/google_translate.key ni
+     alohida ko'chiring va chmod 600 qiling.
+
+Yangilashda /opt/stats/data ni almashtirmang: u ishlab turgan ma'lumotlar bazasidir.
