@@ -3055,9 +3055,9 @@ const themeSeg = () => {
   return wrap;
 };
 /* Portalning asosiy sahifasiga qaytish. href'ni withBase'dan o'tkazmaymiz: u panel yo'li emas. */
-function homeLink() {
+function homeLink(cls = 'login-home') {
   if (!PORTAL) return null;
-  const a = h('a', { class: 'login-home' }, icon('back'), 'Asosiy sahifaga qaytish');
+  const a = h('a', { class: cls, title: 'Asosiy sahifaga qaytish' }, icon('back'), h('span', { class: 'nl' }, 'Asosiy sahifaga qaytish'));
   a.setAttribute('href', PORTAL);
   return a;
 }
@@ -3123,6 +3123,7 @@ function shell(path, content) {
       link('/planshetlar', 'board', 'Planshetlar', path === '/planshetlar'),
       h('div', { class: 'subnav' }, S.boards.map((b, i) => h('a', { href: `/planshetlar#p-${b.id}`, 'data-link': true, onclick: closeMenu, class: path === '/planshetlar' && b.id === activeHash ? 'on' : '' }, h('em', {}, i + 1), h('span', {}, b.title))))),
     h('div', { class: 'side-foot' },
+      homeLink('side-home'),
       h('div', { class: 'who' },
         h('a', { class: `who-link ${path === '/profil' ? 'on' : ''}`, href: '/profil', 'data-link': true, onclick: closeMenu, title: 'Profil' }, avatar(S.user), h('div', {}, h('b', {}, S.user.full_name), h('small', {}, ROLE_NAME[S.user.role]))),
         h('button', { class: 'icon-btn plain', 'aria-label': 'Chiqish', title: 'Chiqish', onclick: logout }, icon('logout'))),
