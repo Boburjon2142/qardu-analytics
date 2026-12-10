@@ -73,8 +73,9 @@ export function AppHeader({
 
   return (
     <header ref={headerRef} className="sticky top-0 z-[60] w-full bg-gradient-to-r from-brand-navy to-brand-navy-light text-white border-b-[3px] border-brand-orange shadow-card transition-all">
+      {/* Below 1280px: a thin row above, there is no room beside the title. */}
       {sampleData && (
-        <div className="w-full px-4 pt-1.5 sm:px-6">
+        <div className="w-full px-4 pt-1.5 sm:px-6 xl:hidden">
           <SampleDataNotice variant="chip" />
         </div>
       )}
@@ -121,6 +122,9 @@ export function AppHeader({
                 {t(title)}
               </h1>
             </div>
+
+            {/* 1280px and wider: right of the logo and title, as on the statistics panel. */}
+            {sampleData && <SampleDataNotice variant="chip" className="ml-1 hidden whitespace-nowrap xl:inline-flex" />}
           </div>
         </div>
 
@@ -129,7 +133,7 @@ export function AppHeader({
           {/* Last updated indicator (Desktop) */}
           {lastUpdated && (
             <div
-              className="hidden xl:flex items-center text-xs text-white/80 mr-1 py-1 px-2.5 rounded-lg bg-white/10 border border-white/15"
+              className="hidden 2xl:flex items-center text-xs text-white/80 mr-1 py-1 px-2.5 rounded-lg bg-white/10 border border-white/15"
               title={t("Ma'lumotlar oxirgi marta yangilangan vaqti")}
             >
               <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block mr-1.5 animate-pulse" />
