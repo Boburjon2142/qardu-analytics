@@ -215,6 +215,7 @@ export const DICT = {
   "Qo'shimcha bo'lim yo'q. «Yangi bo'lim» tugmasi bilan diagramma, jadval yoki matn qo'shing.": ['Дополнительных разделов нет. Добавьте диаграмму, таблицу или текст кнопкой «Новый раздел».', 'No extra sections. Add a chart, table or text with the «New section» button.'],
   yana: ['ещё', 'more'], 'ta planshet': ['планшета(ов)', 'boards'],
   'Hisoblash formulasi': ['Формула расчёта', 'Calculation formula'],
+  'Sayt sinov rejimida ishlab chiqilmoqda.': ['Сайт разрабатывается в тестовом режиме.', 'The site is under development in test mode.'],
   'QarshiDU rejimi': ['Режим QarshiDU', 'QarshiDU mode'],
   'QarDU rejimi': ['Режим QarDU', 'QarDU mode'],
   "Ko'rinish rejimi": ['Режим оформления', 'Display mode'],

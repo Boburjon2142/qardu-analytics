@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { SampleDataNotice } from "./SampleDataNotice";
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -53,6 +53,18 @@ export function AppHeader({
   sampleData = false,
 }: AppHeaderProps) {
   const { lang, t } = useLanguage();
+  const headerRef = useRef<HTMLElement>(null);
+  // The sidebar starts right under the header, whose height varies (badge row, wrapping on phones).
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const publish = () => document.documentElement.style.setProperty("--app-header-h", `${el.offsetHeight}px`);
+    publish();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(publish);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const handlePrint = () => {
     if (typeof window !== "undefined") {
       window.print();
@@ -60,13 +72,13 @@ export function AppHeader({
   };
 
   return (
-    <header className="sticky top-0 z-30 w-full bg-gradient-to-r from-brand-navy to-brand-navy-light text-white border-b-[3px] border-brand-orange shadow-card transition-all">
+    <header ref={headerRef} className="sticky top-0 z-[60] w-full bg-gradient-to-r from-brand-navy to-brand-navy-light text-white border-b-[3px] border-brand-orange shadow-card transition-all">
       {sampleData && (
-        <div className="mx-auto w-full max-w-[106rem] px-4 pt-1.5 sm:px-6">
+        <div className="w-full px-4 pt-1.5 sm:px-6">
           <SampleDataNotice variant="chip" />
         </div>
       )}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between px-4 sm:px-6 py-2.5 gap-3 max-w-[106rem] mx-auto w-full">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between px-4 sm:px-6 py-2.5 gap-3 w-full">
         {/* Left Section: Mobile Toggle & Brand / Title / Breadcrumb */}
         <div className="flex min-w-0 items-center gap-3">
           <button
@@ -96,7 +108,7 @@ export function AppHeader({
               </div>
             </Link>
 
-            <div>
+            <div className="sm:border-l sm:border-white/30 sm:pl-3.5">
               {/* Breadcrumbs */}
               <nav aria-label={t("Sahifa yo'li")} className="flex items-center gap-1.5 text-xs text-white/85 font-medium sm:whitespace-nowrap">
                 <span className="hover:text-white">{t("QarshiDU Statistika")}</span>

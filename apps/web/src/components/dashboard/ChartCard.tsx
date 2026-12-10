@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import React from "react";
-import { AlertCircle, FileQuestion, RefreshCw } from "lucide-react";
+import { AlertCircle, FileQuestion, PieChart, RefreshCw, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/LanguageProvider";
 import { CARD_THEMES, type CardAccent } from "./cardThemes";
@@ -20,6 +20,8 @@ export interface ChartCardProps {
   className?: string;
   /** Section color theme (tinted gradient, accent bar). Neutral white card when omitted. */
   accent?: CardAccent;
+  /** Icon of the tile left of the title (as on the statistics panel's cards). */
+  icon?: LucideIcon;
 }
 
 export function ChartCard({
@@ -35,6 +37,7 @@ export function ChartCard({
   children,
   className,
   accent,
+  icon: Icon = PieChart,
 }: ChartCardProps) {
   const t = useT();
   const theme = accent ? CARD_THEMES[accent] : null;
@@ -47,28 +50,26 @@ export function ChartCard({
       )}
     >
       {/* Card Header */}
-      <div className="flex items-start justify-between gap-3 mb-1">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
+      <div className="mb-2 flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3A4FC4] text-white max-sm:h-9 max-sm:w-9"
+          >
+            <Icon className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold leading-tight tracking-tight text-slate-900 sm:text-base">
               {title}
             </h3>
-            {unit && (
-              <span
-                className={cn(
-                  "text-[11px] font-medium px-2 py-0.5 rounded-md max-sm:px-1.5 max-sm:py-0 max-sm:text-[10px]",
-                  theme ? theme.chip : "bg-slate-100 text-slate-500"
-                )}
-              >
+            {(subtitle || unit) && (
+              <p className="text-xs font-medium leading-snug text-slate-500">
+                {subtitle}
+                {subtitle && unit ? " · " : ""}
                 {unit}
-              </span>
+              </p>
             )}
           </div>
-          {subtitle && (
-            <p className="mt-1 text-xs text-slate-500 font-medium">
-              {subtitle}
-            </p>
-          )}
         </div>
 
         {headerAction && <div className="shrink-0">{headerAction}</div>}

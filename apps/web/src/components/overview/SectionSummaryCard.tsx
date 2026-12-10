@@ -35,16 +35,34 @@ export function SectionSummaryCard({
   const Icon = ICONS[section.id];
   const className = cn("flex flex-col rounded-2xl border p-4 shadow-card", !presentation && "max-sm:p-3", theme.surface);
 
+  const header = (
+    <span className="flex items-center gap-2.5">
+      <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl max-sm:h-8 max-sm:w-8", theme.chip)}>
+        <Icon className="h-5 w-5" />
+      </span>
+      <span className={cn("font-bold leading-tight text-slate-900", presentation ? "text-lg" : "text-sm sm:text-base")}>
+        {section.title}
+      </span>
+    </span>
+  );
+
   const body = (
     <>
-      <span className="flex items-center gap-2.5">
-        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl max-sm:h-8 max-sm:w-8", theme.chip)}>
-          <Icon className="h-5 w-5" />
-        </span>
-        <span className={cn("font-bold leading-tight text-slate-900", presentation ? "text-lg" : "text-sm")}>
-          {section.title}
-        </span>
-      </span>
+      {presentation ? (
+        header
+      ) : (
+        <div className="flex items-center justify-between gap-2">
+          {header}
+          {/* The link covers the whole card through its ::after box (the card is its positioned parent). */}
+          <Link
+            href={section.href}
+            aria-label={`${section.title}: ${t("Batafsil")}`}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAEDFB] text-[#3A4FC4] after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary"
+          >
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </Link>
+        </div>
+      )}
       <dl className={cn("flex-1 divide-y divide-slate-200/70", presentation ? "mt-2 flex flex-col" : "mt-2 sm:mt-3")}>
         {section.rows.map((row) => (
           <div
@@ -76,15 +94,6 @@ export function SectionSummaryCard({
       className={cn(className, "group relative transition-shadow hover:shadow-cardHover", theme.hover)}
     >
       {body}
-      {/* The link covers the whole card through its ::after box. */}
-      <Link
-        href={section.href}
-        aria-label={`${section.title}: ${t("Batafsil")}`}
-        className="mt-2 inline-flex items-center gap-1 self-start rounded text-xs font-semibold text-primary after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary"
-      >
-        {t("Batafsil")}
-        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-      </Link>
     </article>
   );
 }
