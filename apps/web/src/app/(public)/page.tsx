@@ -17,7 +17,7 @@ import { usePrinting } from "@/components/print/usePrinting";
 import { useT } from "@/i18n/LanguageProvider";
 import { localizeDataset } from "@/i18n/localizeDataset";
 import { formatNumber, formatPercentage } from "@/lib/formatters";
-import { PlaceholderCard } from "@/components/dashboard/PlaceholderCard";
+import { ManagementStructure } from "@/components/overview/ManagementStructure";
 import {
   LABORATORY_COLORS,
   LIBRARY_CHARTS,
@@ -116,10 +116,10 @@ export default function DashboardPage() {
                   icon={card.icon}
                   accentColor={card.accent}
                   // The students' growth is already shown by the corner chart.
-                  trendText={card.trendText && t(card.trendText)}
+                  trendText={(data?.kpiDetails?.[card.id]?.trendText ?? card.trendText) && t(data?.kpiDetails?.[card.id]?.trendText ?? card.trendText ?? "")}
                   corner={<HeadlineTrend chart={trends[card.id]} dense />}
                   dense
-                  subMetrics={card.subMetrics.map((m) => ({
+                  subMetrics={(data?.kpiDetails?.[card.id]?.subMetrics ?? card.subMetrics).map((m) => ({
                     label: t(m.label),
                     value: t(m.value),
                   }))}
@@ -137,11 +137,7 @@ export default function DashboardPage() {
               />
             </div>
           </div>
-          <PlaceholderCard
-            title="Universitet tuzilmasi"
-            note="Bu bo'lim tayyorlanmoqda."
-            className="xl:order-first xl:col-span-2"
-          />
+          <ManagementStructure className="xl:order-first xl:col-span-2" />
           </div>
         </section>
 

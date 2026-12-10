@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { SampleDataNotice } from "./SampleDataNotice";
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -34,6 +35,8 @@ interface AppHeaderProps {
   /** Page heading and last breadcrumb (Uzbek source strings). */
   title?: string;
   breadcrumb?: string;
+  /** Shows the "site is in test mode" badge next to the breadcrumb. */
+  sampleData?: boolean;
 }
 
 export function AppHeader({
@@ -47,6 +50,7 @@ export function AppHeader({
   presentDisabled,
   title = "Universitet statistikasi",
   breadcrumb = "Bosh sahifa",
+  sampleData = false,
 }: AppHeaderProps) {
   const { lang, t } = useLanguage();
   const handlePrint = () => {
@@ -57,6 +61,11 @@ export function AppHeader({
 
   return (
     <header className="sticky top-0 z-30 w-full bg-gradient-to-r from-brand-navy to-brand-navy-light text-white border-b-[3px] border-brand-orange shadow-card transition-all">
+      {sampleData && (
+        <div className="mx-auto w-full max-w-[106rem] px-4 pt-1.5 sm:px-6">
+          <SampleDataNotice variant="chip" />
+        </div>
+      )}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between px-4 sm:px-6 py-2.5 gap-3 max-w-[106rem] mx-auto w-full">
         {/* Left Section: Mobile Toggle & Brand / Title / Breadcrumb */}
         <div className="flex min-w-0 items-center gap-3">

@@ -64,13 +64,13 @@ describe("Language switch", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "English" }));
-    expect(screen.getByRole("note")).toHaveTextContent("not official statistics");
+    expect(screen.getByRole("note")).toHaveTextContent("The site is under development in test mode");
     expect(screen.getByRole("link", { name: /Alumni portal/ })).toBeInTheDocument();
     expect(localStorage.getItem("qardu_lang")).toBe("en");
     expect(document.documentElement.lang).toBe("en");
 
     fireEvent.click(screen.getByRole("button", { name: "O'zbekcha" }));
-    expect(screen.getByRole("note")).toHaveTextContent("rasmiy statistikasi emas");
+    expect(screen.getByRole("note")).toHaveTextContent("sinov rejimida");
     expect(document.documentElement.lang).toBe("uz");
   });
 });

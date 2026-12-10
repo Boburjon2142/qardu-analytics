@@ -1518,3 +1518,44 @@ svg.trend { width: 100%; height: auto; display: block; overflow: visible; }
 /* Rejim tanlagich belgilari: har biri o'z rejimi ranglarida */
 svg.i.ti-day { stroke: url(#ic-day); }
 svg.i.ti-night { stroke: url(#ic-night); }
+
+/* ===== Portal uslubidagi yuqori panel va yon menyu (ochiq portal bilan bir xil ko'rinish) =====
+   Ranglar: navy #3143A8 / #4257BE, to'q ko'k #17205F, to'q sariq #FE6803 (apps/web/tailwind.config.ts). */
+:root:root:root .topbar { height: 72px; background: linear-gradient(90deg, #3143A8, #4257BE); border-bottom: 3px solid #FE6803; color: #fff; box-shadow: 0 4px 14px rgba(23,32,95,.22); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:root:root .topbar .brand, :root:root:root .topbar .brand b { color: #fff; }
+:root:root:root .topbar .panel-name { color: rgba(255,255,255,.92); border-left-color: rgba(255,255,255,.3); font-weight: 500; }
+:root:root:root .topbar .icon-btn { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fff; }
+:root:root:root .topbar .icon-btn:hover { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.4); }
+:root:root:root .topbar .icon-btn svg.i { color: #fff; }
+:root:root:root .topbar :focus-visible { outline-color: #fff; }
+
+:root:root:root .sidebar { background: linear-gradient(180deg, #3143A8 0%, #2A3A96 55%, #232F80 100%); border-right: 0; color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:root:root .sidebar .nav a { color: rgba(255,255,255,.86); font-weight: 600; }
+:root:root:root .sidebar .nav a:hover { background: rgba(255,255,255,.12); color: #fff; }
+:root:root:root .sidebar .nav a.on { background: #FE6803; color: #fff; box-shadow: 0 6px 16px -8px rgba(0,0,0,.45); }
+:root:root:root .sidebar .nav a svg.i { color: currentColor; }
+:root:root:root .sidebar .subnav { border-left-color: rgba(255,255,255,.22); }
+:root:root:root .sidebar .subnav a { color: rgba(255,255,255,.78); font-weight: 400; }
+:root:root:root .sidebar .subnav a.on { background: rgba(255,255,255,.16); color: #fff; box-shadow: none; }
+:root:root:root .sidebar .subnav em { color: rgba(255,255,255,.55); }
+:root:root:root .sidebar .side-toggle { color: rgba(255,255,255,.8); }
+:root:root:root .sidebar .side-toggle:hover { background: rgba(255,255,255,.12); color: #fff; }
+:root:root:root .sidebar .side-toggle svg.i { color: currentColor; }
+:root:root:root .sidebar .side-foot { border-top-color: rgba(255,255,255,.18); }
+:root:root:root .sidebar .side-home { border-color: rgba(255,255,255,.28); color: #fff; background: rgba(255,255,255,.06); }
+:root:root:root .sidebar .side-home:hover { background: rgba(255,255,255,.16); }
+:root:root:root .sidebar .who b { color: #fff; }
+:root:root:root .sidebar .who small { color: rgba(255,255,255,.7); }
+:root:root:root .sidebar .who-link:hover, :root:root:root .sidebar .who-link.on { background: rgba(255,255,255,.12); }
+:root:root:root .sidebar .who .ava, :root:root:root .sidebar .ava { background: #FE6803; color: #fff; }
+:root:root:root .sidebar .icon-btn { background: rgba(255,255,255,.1); color: #fff; }
+:root:root:root .sidebar .icon-btn svg.i { color: #fff; }
+:root:root:root .sidebar .seg { background: rgba(255,255,255,.12); }
+:root:root:root .sidebar .seg button { color: rgba(255,255,255,.85); }
+:root:root:root .sidebar .seg button.on { background: #fff; color: #17205F; box-shadow: none; }
+:root:root:root .sidebar :focus-visible { outline-color: #fff; }
+@media (min-width: 1100px) { .sidebar { top: 72px; height: calc(100vh - 72px); } }
+
+/* Yon menyu aylantirilganda ham aylantirish yo'lagi ko'rinmaydi (sichqoncha g'ildiragi va barmoq bilan surish ishlayveradi). */
+.sidebar .nav { scrollbar-width: none; -ms-overflow-style: none; }
+.sidebar .nav::-webkit-scrollbar { display: none; width: 0; height: 0; }

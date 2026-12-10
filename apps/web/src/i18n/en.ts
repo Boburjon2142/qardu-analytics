@@ -52,8 +52,11 @@ export const EN: Record<string, string> = {
 
   // Sample data notice
   "Sinov ma'lumotlari": "Sample data",
-  "Sahifadagi raqamlar namunaviy bo'lib, Qarshi davlat universitetining rasmiy statistikasi emas.":
-    "The figures on this page are samples, not official statistics of Karshi State University.",
+  "Boshqaruv tuzilmasi": "Management structure",
+  "Biriktirilmagan": "Not assigned",
+  "Rektor": "Rector",
+  "Sayt sinov rejimida ishlab chiqilmoqda.":
+    "The site is under development in test mode.",
 
   // KPI cards
   "Asosiy ko'rsatkichlar": "Key indicators",

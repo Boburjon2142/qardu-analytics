@@ -98,8 +98,16 @@ export interface FacultyTeacherData {
   phdCount: number;
 }
 
+/** Text under a headline card, when it comes from the statistics panel instead of the defaults. */
+export interface KpiCardDetails {
+  trendText?: string;
+  subMetrics: { label: string; value: string }[];
+}
+
 export interface DashboardDataset {
   period: ReportingPeriod;
+  /** Headline-card details taken from the statistics panel; absent for sample-only periods. */
+  kpiDetails?: Partial<Record<"students" | "faculties" | "teachers", KpiCardDetails>>;
   kpi: KpiSummary;
   students: {
     byFaculty: FacultyStudentData[];
