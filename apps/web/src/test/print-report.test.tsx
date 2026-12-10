@@ -26,7 +26,7 @@ describe("Printing", () => {
     render(<PrintReport data={data} periodLabel="2024–2025 o'quv yili" isSampleData />);
 
     expect(screen.getByText(/2024–2025 o'quv yili/)).toBeInTheDocument();
-    expect(screen.getByRole("note")).toHaveTextContent("rasmiy statistikasi emas");
+    expect(screen.getByRole("note")).toHaveTextContent("sinov rejimida");
     for (const faculty of data.students.byFaculty) {
       // Once in the students' chart and once in the teachers'.
       expect(screen.getAllByText(faculty.name)).toHaveLength(2);

@@ -1040,7 +1040,37 @@ class Handler(BaseHTTPRequestHandler):
             body = html.encode("utf-8")
         self.send_bytes(200, body, content_type)
 
+    PUBLIC_HOME_KEYS = (
+        "students.total", "students.bachelor", "students.master", "doc.total",
+        "org.departments", "programs.total", "programs.master",
+        "staff.total", "staff.dsc", "staff.phd", "women.total", "sci.potential",
+    )
+
+    def public_home(self, conn):
+        """Ochiq portal bosh sahifasi uchun: faqat ro'yxatdagi jami sonlar, tizimga kirmasdan."""
+        marks = ",".join("?" * len(self.PUBLIC_HOME_KEYS))
+        rows = conn.execute(f"SELECT key,value,updated_at FROM row_value WHERE value IS NOT NULL AND key IN ({marks})",
+                            self.PUBLIC_HOME_KEYS).fetchall()
+        stamps = [r["updated_at"] for r in rows if r["updated_at"]]
+        updated = max(stamps, key=lambda t: datetime.strptime(t, "%d.%m.%Y, %H:%M")) if stamps else None
+        return self.send_json({"values": {r["key"]: r["value"] for r in rows},
+                               "faculties": len(seed.FACS), "updated": updated})
+
+    def public_structure(self, conn):
+        """Ochiq portal uchun boshqaruv tuzilmasi: faqat lavozim, F.I.Sh. va yo'nalish nomi.
+        Rasm, login, mas'ul xodimlar va planshetlar bu yerga chiqmaydi."""
+        prorectors, _ = people_map(conn)
+        person = lambda u: {"name": u["full_name"], "position": u["position"]} if u else None
+        rector = conn.execute("SELECT full_name,position FROM user WHERE role='rector' ORDER BY id LIMIT 1").fetchone()
+        branches = [{"direction": d["name"], "responsible": d["responsible"], "person": person(prorectors.get(d["id"]))}
+                    for d in conn.execute("SELECT id,name,responsible FROM direction ORDER BY sort")]
+        return self.send_json({"rector": person(rector), "branches": branches})
+
     def api(self, conn, method, path, query):
+        if (method, path) == ("GET", "/api/public/structure"):
+            return self.public_structure(conn)
+        if (method, path) == ("GET", "/api/public/home"):
+            return self.public_home(conn)
         if (method, path) == ("GET", "/api/config"):
             row = conn.execute("SELECT value FROM setting WHERE key='site'").fetchone()
             site = json.loads(row["value"]) if row else {}

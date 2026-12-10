@@ -173,7 +173,8 @@ function translate(root) {
   });
 }
 const logoSrc = (white) => `/img/logo/${S.lang}-${white ? 'white' : 'ink'}.${S.lang === 'cyr' ? 'png' : 'svg'}`;
-const siteLogo = (cls) => h('img', { class: cls, src: logoSrc(document.documentElement.dataset.theme !== 'light'), alt: S.cfg.org_name });
+// Yuqori panel (topbar) har doim to'q ko'k, shuning uchun logotip doim oq variantda.
+const siteLogo = (cls) => h('img', { class: cls, src: logoSrc(true), alt: S.cfg.org_name });
 
 /* ---------- API ---------- */
 async function api(path, method = 'GET', body) {
@@ -198,7 +199,7 @@ function go(path) { history.pushState(null, '', withBase(path)); route(); }
 /* Uch rejim: kunduzgi (light), QarDU (qardu: kunduzgi asosda universitet ranglari) va tungi (aurora).
    QarDU rejimi data-theme="light" ustiga data-skin="qardu" qo'yadi: kunduzgi rejimning barcha qoidalari unda ham ishlaydi. */
 const THEMES = [
-  { id: 'qardu', l: 'QarDU rejimi', ic: () => qarduMark() },
+  { id: 'qardu', l: 'QarshiDU rejimi', ic: () => qarduMark() },
   { id: 'light', l: 'Kunduzgi rejim', ic: () => modeIcon('cap', 'ti-day') },
   { id: 'aurora', l: 'Tungi rejim', ic: () => modeIcon('moon', 'ti-night') },
 ];

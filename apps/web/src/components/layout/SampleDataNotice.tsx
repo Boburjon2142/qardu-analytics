@@ -7,12 +7,12 @@ import { useT } from "@/i18n/LanguageProvider";
 
 interface SampleDataNoticeProps {
   /** "bar": full-width strip above the page; "badge": compact chip (presentation slides). */
-  variant?: "bar" | "badge";
+  variant?: "bar" | "badge" | "chip";
   className?: string;
 }
 
 const MESSAGE =
-  "Sahifadagi raqamlar namunaviy bo'lib, Qarshi davlat universitetining rasmiy statistikasi emas.";
+  "Sayt sinov rejimida ishlab chiqilmoqda.";
 
 /**
  * Marks the dashboard as showing synthetic sample data. Kept visible in print as well, so a
@@ -20,6 +20,22 @@ const MESSAGE =
  */
 export function SampleDataNotice({ variant = "bar", className }: SampleDataNoticeProps) {
   const t = useT();
+  if (variant === "chip") {
+    // Sits in the dark page header: shows the message itself, not just a label.
+    return (
+      <span
+        role="note"
+        aria-label={t("Sinov ma'lumotlari")}
+        className={cn(
+          "inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold leading-tight text-amber-900",
+          className
+        )}
+      >
+        <FlaskConical className="h-3 w-3 shrink-0" aria-hidden="true" />
+        {t(MESSAGE)}
+      </span>
+    );
+  }
   if (variant === "badge") {
     return (
       <span

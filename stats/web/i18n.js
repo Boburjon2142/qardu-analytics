@@ -6,6 +6,7 @@ const PROREKTOR = (ru, en) => [`Проректор по ${ru}`, `Vice-Rector for
 export const DICT = {
   /* Umumiy interfeys */
   'Qarshi davlat universiteti': ['Каршинский государственный университет', 'Karshi State University'],
+  QarshiDU: ['КарГУ', 'KSU'],
   QarDU: ['КарГУ', 'KSU'],
   'Statistika paneli': ['Статистическая панель', 'Statistics Panel'],
   "Universitet ko'rsatkichlari, xaritasi va planshetlari bitta boshqaruv panelida.": ['Показатели университета, карта и планшеты на одной панели управления.', 'University indicators, map and boards in a single dashboard.'],
@@ -214,6 +215,7 @@ export const DICT = {
   "Qo'shimcha bo'lim yo'q. «Yangi bo'lim» tugmasi bilan diagramma, jadval yoki matn qo'shing.": ['Дополнительных разделов нет. Добавьте диаграмму, таблицу или текст кнопкой «Новый раздел».', 'No extra sections. Add a chart, table or text with the «New section» button.'],
   yana: ['ещё', 'more'], 'ta planshet': ['планшета(ов)', 'boards'],
   'Hisoblash formulasi': ['Формула расчёта', 'Calculation formula'],
+  'QarshiDU rejimi': ['Режим QarshiDU', 'QarshiDU mode'],
   'QarDU rejimi': ['Режим QarDU', 'QarDU mode'],
   "Ko'rinish rejimi": ['Режим оформления', 'Display mode'],
   Dinamika: ['Динамика', 'Trend'], 'ta davr': ['периодов', 'periods'], 'har oy avtomatik saqlanadi': ['сохраняется автоматически каждый месяц', 'saved automatically every month'],

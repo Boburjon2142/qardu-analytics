@@ -17,13 +17,13 @@ describe("Sample data notice", () => {
     render(<SampleDataNotice />);
     const note = screen.getByRole("note", { name: "Sinov ma'lumotlari" });
     expect(note).toHaveTextContent("Sinov ma'lumotlari.");
-    expect(note).toHaveTextContent("rasmiy statistikasi emas");
+    expect(note).toHaveTextContent("sinov rejimida");
   });
 
   it("badge variant is compact and keeps the full message as a tooltip", () => {
     render(<SampleDataNotice variant="badge" />);
     const badge = screen.getByRole("note");
     expect(badge).toHaveTextContent("Sinov ma'lumotlari");
-    expect(badge).toHaveAttribute("title", expect.stringContaining("rasmiy statistikasi emas"));
+    expect(badge).toHaveAttribute("title", expect.stringContaining("sinov rejimida"));
   });
 });

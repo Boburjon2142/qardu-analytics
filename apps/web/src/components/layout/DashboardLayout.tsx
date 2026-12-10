@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
-import { SampleDataNotice } from "./SampleDataNotice";
 import { USES_SAMPLE_DATA } from "@/features/dashboard/services/dashboardRepository";
 import { ReportingPeriod } from "@/features/dashboard/types";
 import { cn } from "@/lib/utils";
@@ -75,8 +74,6 @@ export function DashboardLayout({
           isCollapsed ? "lg:ml-[72px]" : "lg:ml-[240px]"
         )}
       >
-        {isSampleData && <SampleDataNotice />}
-
         <AppHeader
           onMobileMenuOpen={() => setMobileOpen(true)}
           period={period}
@@ -88,6 +85,7 @@ export function DashboardLayout({
           presentDisabled={presentDisabled}
           title={title}
           breadcrumb={breadcrumb}
+          sampleData={isSampleData}
         />
 
         <main className="flex-1 p-2.5 sm:p-4 lg:p-5 max-w-[106rem] w-full mx-auto">
