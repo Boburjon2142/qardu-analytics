@@ -59,6 +59,21 @@ export function DashboardLayout({
 
   return (
     <div className="min-h-[100dvh] bg-canvas bg-gradient-to-br from-[#DCE5FB] via-[#EAEFFB] to-[#F3ECF8] bg-fixed text-slate-900 flex flex-col print:bg-none print:bg-white">
+      {/* Header over the full width; the sidebar starts below it, as in the statistics panel. */}
+      <AppHeader
+        onMobileMenuOpen={() => setMobileOpen(true)}
+        period={period}
+        onPeriodChange={onPeriodChange}
+        lastUpdated={lastUpdated}
+        isRefreshing={isRefreshing}
+        onRefresh={onRefresh}
+        onPresent={onPresent}
+        presentDisabled={presentDisabled}
+        title={title}
+        breadcrumb={breadcrumb}
+        sampleData={isSampleData}
+      />
+
       {/* Sidebar */}
       <AppSidebar
         mobileOpen={mobileOpen}
@@ -74,20 +89,6 @@ export function DashboardLayout({
           isCollapsed ? "lg:ml-[72px]" : "lg:ml-[240px]"
         )}
       >
-        <AppHeader
-          onMobileMenuOpen={() => setMobileOpen(true)}
-          period={period}
-          onPeriodChange={onPeriodChange}
-          lastUpdated={lastUpdated}
-          isRefreshing={isRefreshing}
-          onRefresh={onRefresh}
-          onPresent={onPresent}
-          presentDisabled={presentDisabled}
-          title={title}
-          breadcrumb={breadcrumb}
-          sampleData={isSampleData}
-        />
-
         <main className="flex-1 p-2.5 sm:p-4 lg:p-5 max-w-[106rem] w-full mx-auto">
           {children}
         </main>

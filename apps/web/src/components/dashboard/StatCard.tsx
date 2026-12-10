@@ -58,28 +58,28 @@ export function StatCard({
   const t = useT();
   const colorMap = {
     blue: {
-      border: "border-slate-200/90 hover:border-blue-300",
-      topBar: "border-t-[3px] border-t-primary",
-      bgGradient: "bg-gradient-to-br from-[#D9E4F8] via-[#EBF1FB] to-white",
-      iconBg: "bg-[#EEF2F9] text-[#3E5BA1] ring-1 ring-[#DCE4F2]",
+      border: "",
+      topBar: "",
+      bgGradient: "",
+      iconBg: "",
       textAccent: "text-blue-600",
       badge: "bg-blue-50 text-blue-700 border-blue-200",
       glow: "hover:shadow-blue-500/10",
     },
     green: {
-      border: "border-slate-200/90 hover:border-emerald-300",
-      topBar: "border-t-[3px] border-t-[#539883]",
-      bgGradient: "bg-gradient-to-br from-[#D0EBE0] via-[#E8F5EF] to-white",
-      iconBg: "bg-[#EDF5F2] text-[#2F7561] ring-1 ring-[#D9EAE3]",
+      border: "",
+      topBar: "",
+      bgGradient: "",
+      iconBg: "",
       textAccent: "text-emerald-600",
       badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
       glow: "hover:shadow-emerald-500/10",
     },
     indigo: {
-      border: "border-slate-200/90 hover:border-indigo-300",
-      topBar: "border-t-[3px] border-t-indigo-600",
-      bgGradient: "bg-gradient-to-br from-[#DDDFF5] via-[#EDEEF9] to-white",
-      iconBg: "bg-[#F0F0F8] text-[#5C61A2] ring-1 ring-[#E1E2F1]",
+      border: "",
+      topBar: "",
+      bgGradient: "",
+      iconBg: "",
       textAccent: "text-indigo-600",
       badge: "bg-indigo-50 text-indigo-700 border-indigo-200",
       glow: "hover:shadow-indigo-500/10",
@@ -101,8 +101,9 @@ export function StatCard({
     );
   }
 
+  // Look of the statistics panel's cards: white, light border, solid indigo icon tile, arrow button.
   const className = cn(
-    "group relative rounded-2xl border p-4 shadow-card transition-all duration-200 hover:shadow-cardHover overflow-hidden flex flex-col justify-between gap-1 max-sm:p-3",
+    "group relative rounded-2xl border border-[#E5E7EE] bg-white hover:border-[#C9CDDB] p-4 shadow-card transition-all duration-200 hover:shadow-cardHover overflow-hidden flex flex-col justify-between gap-1 max-sm:p-3",
     corner ? "h-full" : "hover:-translate-y-0.5",
     dense && "!gap-0 !px-3.5 !py-2 [@media(max-height:760px)]:!py-1",
     (onOpen || href) &&
@@ -118,17 +119,29 @@ export function StatCard({
     <>
       <div className="relative z-10">
         <div className="flex items-start justify-between">
-          <div className={cn(corner && "min-w-0 pr-24 max-sm:pr-20")}>
-            <div className="flex flex-wrap items-center gap-2">
-              {corner && <Icon className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />}
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                {title}
+          <div className={cn("min-w-0 flex-1", corner && "pr-24 max-sm:pr-20")}>
+            <div className="flex items-center gap-3">
+              <span
+                className={cn(
+                  "flex shrink-0 items-center justify-center rounded-xl bg-[#3A4FC4] text-white",
+                  dense ? "h-9 w-9" : "h-10 w-10"
+                )}
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
-              {trendText && (
-                <span className="text-[11px] font-semibold text-[#2F7561] bg-[#EDF5F2] px-1.5 py-0.5 rounded-md">
-                  {trendText}
-                </span>
-              )}
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="text-sm font-bold leading-tight text-slate-900 sm:text-base">{title}</span>
+                  {trendText && (
+                    <span className="rounded-md bg-[#EAEDFB] px-1.5 py-0.5 text-[11px] font-semibold text-[#3A4FC4]">
+                      {trendText}
+                    </span>
+                  )}
+                </div>
+                {subtitle && (
+                  <p className="text-xs font-medium leading-snug text-slate-500">{subtitle}</p>
+                )}
+              </div>
             </div>
             <div className={cn("flex flex-wrap items-baseline gap-x-2", dense ? "mt-0.5" : "mt-1")}>
               <span
@@ -157,39 +170,31 @@ export function StatCard({
             </div>
           </div>
 
-          {!corner && (
-            <div
-              className={cn(
-                "flex items-center justify-center w-10 h-10 rounded-xl shrink-0 transition-transform duration-200 group-hover:scale-105",
-                scheme.iconBg
-              )}
+          {!corner && (onOpen || href) && (
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAEDFB] text-[#3A4FC4] transition-transform duration-200 group-hover:translate-x-0.5"
             >
-              <Icon className="w-5 h-5" />
-            </div>
+              <ArrowRight className="h-4 w-4" />
+            </span>
           )}
         </div>
-
-        {subtitle && (
-          <p className="mt-2 text-xs text-slate-600 font-medium leading-relaxed">
-            {subtitle}
-          </p>
-        )}
       </div>
 
       {/* Sub-metrics footer row */}
       {subMetrics && subMetrics.length > 0 && (
         <div
           className={cn(
-            "grid grid-cols-3 divide-x divide-slate-200/80 rounded-xl bg-white/70 ring-1 ring-white/80 backdrop-blur-sm text-xs relative z-10",
-            dense ? "mt-1 py-1 [@media(max-height:760px)]:mt-0.5 [@media(max-height:760px)]:py-0" : "mt-2 py-1.5 sm:mt-2.5 sm:py-2"
+            "grid grid-cols-3 gap-2 border-t border-[#E5E7EE] text-xs relative z-10",
+            dense ? "mt-1.5 pt-1.5 [@media(max-height:760px)]:mt-1 [@media(max-height:760px)]:pt-1" : "mt-3 pt-2.5"
           )}
         >
           {subMetrics.map((sm, idx) => (
-            <div key={idx} className="flex flex-col px-2.5 sm:px-4">
-              <span className="text-[11px] text-slate-500 font-medium leading-tight">
+            <div key={idx} className="flex min-w-0 flex-col">
+              <span className="text-[11px] text-slate-500 font-medium leading-tight sm:text-xs">
                 {sm.label}
               </span>
-              <span className="font-bold text-slate-900 text-[13px] tabular-nums sm:text-sm">
+              <span className={cn("font-bold text-slate-900 tabular-nums", dense ? "text-sm sm:text-base" : "text-base sm:text-lg")}>
                 {sm.value}
               </span>
             </div>
@@ -198,13 +203,7 @@ export function StatCard({
       )}
 
       {(onOpen || href) && !dense && (
-        <span className="relative z-10 mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary">
-          {t("Batafsil")}
-          <ArrowRight
-            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </span>
+        <span className="sr-only">{t("Batafsil")}</span>
       )}
     </>
   );

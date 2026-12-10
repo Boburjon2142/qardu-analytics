@@ -47,6 +47,7 @@ const ICONS = {
   map: 'M12 21s7-6.1 7-11.5A7 7 0 005 9.500C5 14.900 12 21 12 21zM12 12a2.500 2.500 0 100-5 2.500 2.500 0 000 5z',
   home: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  flask: 'M9 3h6M10 3v6L5 19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1l-5-10V3M7.5 14h9',
   board: 'M3 4h18v12H3zM8 20h8M12 16v4',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   back: 'M19 12H5M11 6l-6 6 6 6',
@@ -3133,6 +3134,7 @@ function shell(path, content) {
   const layout = h('div', { class: `layout ${collapsed ? 'collapsed' : ''}` }, side, scrim, h('main', { class: `main ${path === '/planshetlar' || path === '/' || path.startsWith('/indicators') || path.startsWith('/bolim') ? 'wide' : ''}` }, content));
   return [
     h('header', { class: 'topbar' }, h('a', { href: '/', 'data-link': true, class: 'brand' }, siteLogo('top-logo'), h('small', { class: 'panel-name' }, S.cfg.panel_name)),
+      h('span', { class: 'dev-badge', role: 'note' }, icon('flask'), 'Sayt sinov rejimida ishlab chiqilmoqda.'),
       h('span', { class: 'spacer' }), themeSeg(),
       h('button', { class: 'icon-btn plain menu-btn', 'aria-label': 'Menyu', onclick: () => { side.classList.add('open'); scrim.classList.add('open'); } }, icon('menu'))),
     layout,

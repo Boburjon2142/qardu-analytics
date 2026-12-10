@@ -280,7 +280,7 @@ export function PresentationMode<D = DashboardDataset>({
               )}
               priority
             />
-            {isSampleData && <SampleDataNotice variant="badge" />}
+            {isSampleData && <SampleDataNotice variant="chip" className="max-w-[12rem] sm:max-w-none" />}
           </div>
         </div>
       </header>

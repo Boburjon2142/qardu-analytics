@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -137,56 +136,27 @@ export function AppSidebar({
       <aside
         aria-label={t("Asosiy navigatsiya")}
         className={cn(
-          "fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-gradient-to-b from-brand-navy-light to-brand-navy text-white border-r border-brand-navy transition-[width,transform] duration-200 ease-in-out shadow-subtle",
+          "fixed top-[var(--app-header-h,72px)] bottom-0 left-0 z-50 flex flex-col bg-gradient-to-b from-brand-navy-light to-brand-navy text-white border-r border-brand-navy transition-[width,transform] duration-200 ease-in-out shadow-subtle",
           // Desktop collapsed vs expanded
           isCollapsed ? "lg:w-[72px]" : "lg:w-[240px]",
           // Mobile open vs closed
           mobileOpen ? "translate-x-0 w-[260px]" : "-translate-x-full lg:translate-x-0"
         )}
       >
-        {/* Collapse / expand toggle on the sidebar edge (desktop) */}
-        <button
-          type="button"
-          onClick={toggleCollapse}
-          className="hidden lg:flex absolute -right-3 top-[58px] z-50 items-center justify-center w-6 h-6 rounded-full border border-brand-navy/20 bg-white text-brand-navy shadow-card hover:bg-brand-orange hover:text-brand-navy-dark transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
-          aria-label={t(isCollapsed ? "Yon panelni kengaytirish" : "Yon panelni ixchamlashtirish")}
-          title={t(isCollapsed ? "Yon panelni kengaytirish" : "Yon panelni ixchamlashtirish")}
-        >
-          {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-        </button>
-
-        {/* Brand Header */}
-        <div className="flex items-center justify-between h-[70px] px-3.5 border-b border-white/15">
-          <Link
-            href="/"
-            onClick={onMobileClose}
-            aria-label={t("Bosh sahifaga o'tish")}
-            title={t("Bosh sahifaga o'tish")}
-            className="flex items-center gap-3 overflow-hidden rounded-lg outline-none transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-brand-orange"
-          >
-            <div className="relative w-10 h-10 shrink-0">
-              <Image
-                src="/assets/qardu-analytics-logo.svg"
-                alt={t("QarDU Analytics logotipi")}
-                fill
-                sizes="40px"
-                className="object-contain"
-                priority
-              />
-            </div>
-            {(!isCollapsed || mobileOpen) && (
-              <div className="flex flex-col min-w-0">
-                <span className="font-bold text-white text-sm tracking-tight truncate">
-                  {t("QarshiDU Statistika")}
-                </span>
-                <span className="text-[11px] text-white/85 truncate">
-                  {t("Ochiq ma'lumotlar")}
-                </span>
-              </div>
+        {/* Collapse / expand toggle (desktop) and close button (phone), as at the top of the panel's menu */}
+        <div className="flex items-center justify-end px-2 pt-2">
+          <button
+            type="button"
+            onClick={toggleCollapse}
+            className={cn(
+              "hidden h-8 items-center rounded-lg px-2.5 text-white/80 outline-none transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white lg:flex",
+              isCollapsed ? "w-full justify-center px-0" : "justify-end"
             )}
-          </Link>
-
-          {/* Mobile close button */}
+            aria-label={t(isCollapsed ? "Yon panelni kengaytirish" : "Yon panelni ixchamlashtirish")}
+            title={t(isCollapsed ? "Yon panelni kengaytirish" : "Yon panelni ixchamlashtirish")}
+          >
+            {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+          </button>
           <button
             type="button"
             onClick={onMobileClose}
@@ -200,7 +170,7 @@ export function AppSidebar({
         {/* Navigation List */}
         <nav
           className={cn(
-            "flex-1 py-4 px-2 space-y-1.5",
+            "flex-1 pb-4 pt-2 px-2 space-y-1.5",
             isCollapsed && !mobileOpen ? "overflow-visible" : "overflow-y-auto"
           )}
         >

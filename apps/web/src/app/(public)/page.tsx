@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import { Award, BedDouble, Building2, FlaskConical, GraduationCap, Library, Medal, Users } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { ChartCard } from "@/components/dashboard/ChartCard";
@@ -155,7 +156,7 @@ export default function DashboardPage() {
         >
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             {/* Chart 1: O'qituvchilar fakultetlar kesimida */}
-            <ChartCard
+            <ChartCard icon={Users}
               accent="indigo"
               title={t("O'qituvchilar soni fakultetlar kesimida")}
               unit={t("nafar")}
@@ -174,7 +175,7 @@ export default function DashboardPage() {
             </ChartCard>
 
             {/* Chart 2: Talabalar fakultetlar kesimida */}
-            <ChartCard
+            <ChartCard icon={GraduationCap}
               accent="blue"
               title={t("Talabalar soni fakultetlar kesimida")}
               unit={t("nafar")}
@@ -193,7 +194,7 @@ export default function DashboardPage() {
             </ChartCard>
 
             {/* Chart 3: Yotoqxona bilan ta'minlanganlik */}
-            <ChartCard
+            <ChartCard icon={BedDouble}
               accent="blue"
               className="lg:col-span-2 xl:col-span-1"
               title={t("Yotoqxona bilan ta'minlanganlik")}
@@ -220,7 +221,7 @@ export default function DashboardPage() {
         >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             {/* Chart 6: Universitet binolari va sig'imi */}
-            <ChartCard
+            <ChartCard icon={Building2}
               accent="green"
               title={t("Universitet binolari va sig'imi")}
               unit={t("o'rin")}
@@ -236,7 +237,7 @@ export default function DashboardPage() {
             </ChartCard>
 
             {/* Chart 7: Yotoqxona sig'imi */}
-            <ChartCard
+            <ChartCard icon={BedDouble}
               accent="green"
               title={t("Yotoqxona sig'imi (Band va bo'sh o'rinlar)")}
               unit={t("o'rin")}
@@ -259,7 +260,7 @@ export default function DashboardPage() {
           </h2>
           {/* Degrees and titles are two rings: a professor or associate professor also holds a degree. */}
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
-            <ChartCard accent="green" title={t("Laboratoriyalar turlari bo'yicha")} unit={t("ta")}>
+            <ChartCard icon={FlaskConical} accent="green" title={t("Laboratoriyalar turlari bo'yicha")} unit={t("ta")}>
               <DoughnutChart
                 data={facts.laboratories.items.map((item) => ({
                   id: item.label,
@@ -276,7 +277,7 @@ export default function DashboardPage() {
                 height={220}
               />
             </ChartCard>
-            <ChartCard accent="indigo" title={t("Ilmiy darajalar")} unit={t("nafar")}>
+            <ChartCard icon={Award} accent="indigo" title={t("Ilmiy darajalar")} unit={t("nafar")}>
               <DoughnutChart
                 data={data?.teachersAndResearch.byDegree ?? []}
                 layout="side"
@@ -286,7 +287,7 @@ export default function DashboardPage() {
                 height={220}
               />
             </ChartCard>
-            <ChartCard accent="indigo" className="lg:col-span-2 xl:col-span-1" title={t("Ilmiy unvonlar")} unit={t("nafar")}>
+            <ChartCard icon={Medal} accent="indigo" className="lg:col-span-2 xl:col-span-1" title={t("Ilmiy unvonlar")} unit={t("nafar")}>
               <DoughnutChart
                 data={data?.teachersAndResearch.byTitle ?? []}
                 layout="side"
@@ -306,6 +307,7 @@ export default function DashboardPage() {
               return (
                 <ChartCard
                   key={chart.stock}
+                  icon={Library}
                   accent="indigo"
                   title={t(chart.title)}
                   unit={t(chart.unit)}
