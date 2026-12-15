@@ -12,6 +12,7 @@ from datetime import date
 import pytest
 from django.core.cache import cache
 from django.core.management import call_command
+from django.db import connection, transaction
 from rest_framework.test import APIClient
 
 from apps.access.services import assign_role, assign_supervision
@@ -22,7 +23,11 @@ PAST = date(2025, 1, 1)
 
 
 @pytest.fixture(autouse=True)
-def _clear_cache():
+def _clear_cache(request):
+    # The cache is database-backed; thread tests (committed_db) unblock the DB themselves.
+    if "committed_db" in request.fixturenames:
+        yield
+        return
     cache.clear()
     yield
     cache.clear()
@@ -82,3 +87,30 @@ def client_for():
         return client
 
     return _client
+
+
+GUARDED_TABLES = (
+    "audit_auditevent",
+    "organization_organizationunit",
+    "organization_organizationunitversion",
+    "organization_organizationchangerequest",
+    "access_roleassignment",
+    "access_supervisionscope",
+)
+
+
+@pytest.fixture
+def committed_db(django_db_setup, django_db_blocker):
+    """Real commits for thread-based concurrency tests (same approach as organization tests).
+
+    The append-only guards also block Django's flush, so teardown lifts them on the *test*
+    database only, truncates, and puts them back."""
+    with django_db_blocker.unblock():
+        yield
+        with transaction.atomic(), connection.cursor() as cur:
+            for table in GUARDED_TABLES:
+                cur.execute(f"ALTER TABLE {table} DISABLE TRIGGER USER")  # noqa: S608
+            cur.execute("TRUNCATE accounts_user, organization_organizationunit CASCADE")
+            cur.execute("TRUNCATE audit_auditevent")
+            for table in GUARDED_TABLES:
+                cur.execute(f"ALTER TABLE {table} ENABLE TRIGGER USER")  # noqa: S608

@@ -82,7 +82,7 @@ Django session (DB-backed), `HttpOnly`, `Secure` (staging/prod), `SameSite=Lax`,
 | 2.2 | `OrganizationUnit/Version` + exclusion constraint, sintetik seed, scope'li o'qish API | #1, #5, #8 |
 | 2.3 ✅ | `RoleAssignment`, `SupervisionScope`, admin API, policy to'liq | #2, #4, #5, #6 — o'tdi (128/128) |
 | 2.4 🟡 | `OrganizationChangeRequest` + tasdiq + `effective_from` — **kod va testlar tayyor (2026-12-12), dev bazaga migratsiya 0003/0004 hali qo'llanmagan** | #3, #10 — o'tdi (test baza, 206/206) |
-| 2.5 | To'liq izolyatsiya/concurrency to'plami, `AuditEvent` immutability, Phase 2 hisoboti | #9 va barchasi |
+| 2.5 🟡 | To'liq izolyatsiya/concurrency to'plami, `AuditEvent` immutability, Phase 2 hisoboti — **testlar tayyor (2026-12-15, 514 o'tdi / 2 skip): `apps/access/tests/test_isolation_{inventory,matrix,concurrency}.py`; Phase 2 hisoboti hali yozilmagan** | #9 va barchasi |
 Frontend login sahifasi 2.1 dan keyin alohida kichik milestone (hozircha backend birinchi).
 
 ## 6. Qarorlar (P2-1…P2-8: Approved 2026-11-21)

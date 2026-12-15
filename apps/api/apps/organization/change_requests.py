@@ -9,7 +9,7 @@ never decides their own proposal is enforced here too.
 from datetime import date
 
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -152,7 +152,12 @@ def _apply(cr, decider, request):
             if OrganizationUnit.objects.filter(code=payload["code"]).exists():
                 raise ChangeConflict("A unit with this code now exists.")
             parent = _unit_by_code(payload["parent_code"])
-            unit = OrganizationUnit.objects.create(code=payload["code"])
+            try:
+                # Savepoint: a parallel approval of the same code loses at the UNIQUE index.
+                with transaction.atomic():
+                    unit = OrganizationUnit.objects.create(code=payload["code"])
+            except IntegrityError as exc:
+                raise ChangeConflict("A unit with this code now exists.") from exc
             create_version(
                 unit=unit,
                 name=payload["name"],
