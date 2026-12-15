@@ -69,7 +69,16 @@ def ancestor_ids(unit_id: int, on: date) -> set[int]:
 
 @transaction.atomic
 def create_version(
-    *, unit, name, unit_type, valid_from, parent_unit=None, valid_to=None, actor=None, request=None
+    *,
+    unit,
+    name,
+    unit_type,
+    valid_from,
+    parent_unit=None,
+    valid_to=None,
+    change_request=None,
+    actor=None,
+    request=None,
 ):
     """Add a version, rejecting orphans and parent cycles. Overlaps are rejected by the database."""
     if valid_to is not None and valid_to <= valid_from:
@@ -92,6 +101,7 @@ def create_version(
                 parent_unit=parent_unit,
                 valid_from=valid_from,
                 valid_to=valid_to,
+                change_request=change_request,
             )
     except IntegrityError as exc:
         raise ValidationError("The version overlaps another version of this unit.") from exc

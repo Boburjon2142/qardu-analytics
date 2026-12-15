@@ -122,7 +122,7 @@ Ruxsat nazorati **RBAC + organizational scope + object-level permissions + confi
 | --- | --- | --- |
 | **Phase 0** | TT gap-analysis; arxitektura, ERD, permission matrix, ADR, MVP backlog | Bajarilgan (hujjatlar Proposed, asosiy qarorlar 2026-11-21 da tasdiqlangan) |
 | **Phase 1** | Repo scaffold, sifat tekshiruvlari, lokal PostgreSQL, bazaviy CI | Bajarilgan (Docker hali yo‘q) |
-| **Phase 2** | Authentication/RBAC va M01; tuzilma tarixini tasdiqlash | Jarayonda: 2.1, 2.2, 2.3 bajarilgan; 2.4–2.5 qolgan ([reja](./docs/architecture/phase-2-plan.md)) |
+| **Phase 2** | Authentication/RBAC va M01; tuzilma tarixini tasdiqlash | Jarayonda: 2.1, 2.2, 2.3 bajarilgan; 2.4 kodi tayyor (dev bazaga migratsiya kutilmoqda); 2.5 qolgan ([reja](./docs/architecture/phase-2-plan.md)) |
 | **Phase 3** | CUSTOM formalar, natija/reviziya, dalil, approval va audit | Rejada |
 | **Phase 4** | M02/M04/M05, metrikaning to‘g‘ri agregatsiyasi va dashboardlar | Rejada |
 | **Phase 5** | Maxfiy izohlar, bildirishnomalar, Publisher va PUBLIC snapshotlar | Rejada |
