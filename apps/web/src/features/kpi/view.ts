@@ -2,10 +2,12 @@ import { getDatasetByPeriod } from "@/data/mocks/dashboard.mock";
 import { EDUCATION_MOCK } from "@/data/mocks/education.mock";
 import {
   ACCREDITATION_END,
+  ADMISSION_DIRECTIONS,
   AREA_PER_STUDENT,
   COURSE_ATTRITION_WEIGHT,
-  DEPARTMENTS,
-  DIRECTIONS,
+  DUAL_STUDENTS,
+  FOREIGN_BY_COUNTRY,
+  JOINT_STUDENTS,
   DOCTORAL_WEIGHT,
   EMPLOYMENT_TYPE,
   GRANT_WEIGHT,
@@ -13,7 +15,6 @@ import {
   MASTER_WEIGHT,
   SCIENTIFIC_SHARE_EARLY_YEARS,
   SOCIAL_GROUPS,
-  SPECIALITIES,
   STAFF_AGE,
   STAFF_LEAVER_RATE,
   STAFF_TENURE,
@@ -21,7 +22,7 @@ import {
   STUDENT_ATTRITION_RATE,
   TRAINING,
 } from "@/data/mocks/kpi-detail.mock";
-import { STAFF_HEADCOUNT, STUDENT_HEADCOUNT } from "@/data/mocks/overview.mock";
+import { GENDER_ROWS, STAFF_HEADCOUNT, STUDENT_HEADCOUNT } from "@/data/mocks/overview.mock";
 import { total, yearTrend, type ActivityChart, type NamedCount } from "@/features/activity/types";
 import type { ReportingPeriod } from "@/features/dashboard/types";
 import { summarize } from "@/features/education/summary";
@@ -29,6 +30,9 @@ import { YEARS_UNTIL, buildStudentProfile, overviewSeries } from "@/features/ove
 import type { TFunction } from "@/i18n/LanguageProvider";
 import { formatNumber } from "@/lib/formatters";
 import type { KpiCardConfig } from "@/features/dashboard/kpiCards";
+import { staffFigures, type PanelStaff } from "./staffFigures";
+import { orgFigures, type PanelOrg } from "./orgFigures";
+import { studentFigures, type PanelStudents } from "./studentFigures";
 import { allocate, percent } from "./allocate";
 
 export type KpiPageId = KpiCardConfig["id"];
@@ -86,15 +90,16 @@ const PROFILE_DESCRIPTIONS: Record<string, string> = {
     "Qashqadaryodan kelgan talabalar tuman va shaharlar kesimida.",
 };
 
-function students(period: ReportingPeriod, t: TFunction): KpiSection[] {
-  const data = getDatasetByPeriod(period);
-  const { byFaculty, byCourse } = data.students;
+function students(period: ReportingPeriod, t: TFunction, panel?: PanelStudents): KpiSection[] {
+  const figures = studentFigures(period, panel);
+  const { byFaculty, byCourse, ratio } = figures;
   const years = YEARS_UNTIL[period];
-  const headcount = data.kpi.totalStudents;
-  const start = STUDENT_HEADCOUNT[years - 2];
+  const headcount = figures.total;
+  const fitted = (count: number) => Math.round(count * ratio);
+  const start = fitted(STUDENT_HEADCOUNT[years - 2]);
   const education = EDUCATION_MOCK[period];
-  const admitted = summarize(education).admitted;
-  const graduates = total(education.graduation.byLevel);
+  const admitted = fitted(summarize(education).admitted);
+  const graduates = fitted(total(education.graduation.byLevel));
 
   // Whatever the admission and graduation figures leave unexplained is made up of students
   // who came in (transfers, returns) and students who left (expelled, transferred, on leave).
@@ -123,28 +128,30 @@ function students(period: ReportingPeriod, t: TFunction): KpiSection[] {
     ],
   };
 
-  const { bachelors, masters, doctoral } = levelsByFaculty(period);
+  const { bachelors, masters, doctoral } = levelsByFaculty(period, panel);
   const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
+  // The panel counts doctoral students apart from the contingent, so they get no column there.
+  const columns = panel ? [bachelors, masters] : [bachelors, masters, doctoral];
   const byLevelTable: KpiTable = {
     title: "Fakultetlar bo'yicha talabalar soni",
-    description: "Har bir fakultetda bakalavriat, magistratura va doktoranturada necha talaba o'qiydi.",
+    description: panel
+      ? "Har bir fakultetda bakalavriat va magistraturada necha talaba o'qiydi."
+      : "Har bir fakultetda bakalavriat, magistratura va doktoranturada necha talaba o'qiydi.",
     accent: "blue",
     columns: [
       { label: t("Fakultet"), numeric: false },
-      { label: t("Bakalavriat"), numeric: true },
-      { label: t("Magistratura"), numeric: true },
-      { label: t("Doktorantura"), numeric: true },
+      ...["Bakalavriat", "Magistratura", "Doktorantura"].slice(0, columns.length).map((label) => ({ label: t(label), numeric: true })),
       { label: t("Jami"), numeric: true },
     ],
     rows: byFaculty.map((f, i) => ({
       id: f.id,
-      cells: [t(f.name), num(bachelors[i]), num(masters[i]), num(doctoral[i]), num(f.count)],
+      cells: [t(f.name), ...columns.map((column) => num(column[i])), num(f.count)],
     })),
-    footer: [t("Jami"), num(sum(bachelors)), num(sum(masters)), num(sum(doctoral)), num(sum(byFaculty.map((f) => f.count)))],
+    footer: [t("Jami"), ...columns.map((column) => num(sum(column))), num(sum(byFaculty.map((f) => f.count)))],
   };
 
-  const grants = allocate(overviewSeries(period).funding[0].count, byFaculty.map((f) => f.count * (GRANT_WEIGHT[f.id] ?? 1)));
+  const grants = allocate(fitted(overviewSeries(period).funding[0].count), byFaculty.map((f) => f.count * (GRANT_WEIGHT[f.id] ?? 1)));
   const grantShare: ActivityChart = {
     type: "hbars",
     title: "Davlat granti asosida o'qiyotganlar ulushi",
@@ -189,71 +196,112 @@ function students(period: ReportingPeriod, t: TFunction): KpiSection[] {
     items: SOCIAL_GROUPS.map(([name, share]) => row(name, t(name), Math.round(headcount * share))),
   };
 
-  const profile = buildStudentProfile(period, t);
+  const profile = buildStudentProfile(period, t, panel);
   const described = (charts: ActivityChart[]) =>
     charts.map((chart) => ({ ...chart, description: PROFILE_DESCRIPTIONS[chart.title] }));
 
   const level: ActivityChart = {
     type: "donut",
     title: "Talabalar soni ta'lim darajasi kesimida",
-    description: "Bakalavriat, magistratura va doktoranturada o'qiyotgan talabalar soni.",
     unit: "nafar",
     accent: "blue",
-    items: data.students.byLevel.map((item) => ({ ...item, name: t(item.name) })),
+    description: panel
+      ? "Bakalavriat va magistraturada o'qiyotgan talabalar soni."
+      : "Bakalavriat, magistratura va doktoranturada o'qiyotgan talabalar soni.",
+    items: figures.byLevel.map((item) => ({ ...item, name: t(item.name) })),
   };
 
-  const inOrder = (title: string, description: string, items: NamedCount[], color: string): ActivityChart => ({
-    type: "hbars",
-    title,
-    description,
-    unit: "nafar",
-    accent: "blue",
-    color,
-    keepOrder: true,
-    items: items.map((item) => ({ ...item, name: t(item.name), color: undefined })),
-  });
-  const forms = [
-    inOrder("Ta'lim turi kesimida", "Kunduzgi, sirtqi, kechki va masofaviy ta'limda o'qiyotgan talabalar soni.", data.students.byType, "#3E5BA1"),
-    inOrder("Kurslar kesimida", "Har bir kursda o'qiyotgan talabalar soni.", byCourse, "#5C61A2"),
+  const cut = (
+    type: ActivityChart["type"],
+    title: string,
+    description: string,
+    items: ActivityChart["items"]
+  ): ActivityChart => ({ type, title, description, unit: "nafar", accent: "blue", items });
+
+  /** Splits `whole` in the proportion of `source`, keeping each item's name and colour. */
+  const share = (source: { name: string; count: number; color?: string }[], whole: number) => {
+    const counts = allocate(whole, source.map((item) => item.count));
+    return source.map((item, i) => ({ id: item.name, name: t(item.name), count: counts[i], color: item.color }));
+  };
+  // Dual, joint and foreign students follow the contingent in the earlier years.
+  const scale = panel ? 1 : headcount / getDatasetByPeriod("2024-2025").kpi.totalStudents;
+  const dual = panel?.dual ?? Math.round(DUAL_STUDENTS * scale);
+  const dualByFaculty = allocate(dual, bachelors);
+  const joint = JOINT_STUDENTS.map(([name, students, color]) => ({ name, count: Math.round(students * scale), color }));
+  const foreignTotal = panel?.foreign ?? Math.round(sum(FOREIGN_BY_COUNTRY.map(([, count]) => count)) * scale);
+  const foreignCounts = allocate(foreignTotal, FOREIGN_BY_COUNTRY.map(([, count]) => count));
+  const foreign = FOREIGN_BY_COUNTRY.map(([name], i) => ({ name, count: foreignCounts[i] }));
+
+  const cuts: ActivityChart[] = [
+    cut("donut", "Talabalar jinsi bo'yicha", "Talabalar orasida ayollar va erkaklar ulushi.",
+      share(GENDER_ROWS.map(([name, count, color]) => ({ name, count, color })), headcount)),
+    cut("donut", "Ta'lim shakli kesimida", "Kunduzgi, sirtqi, kechki va masofaviy ta'limda o'qiyotgan talabalar ulushi.",
+      share(figures.byType.map(({ name, count }) => ({ name, count })), headcount)),
+    cut("donut", "Kurslar kesimida", "Har bir kursda o'qiyotgan talabalar ulushi.",
+      share(byCourse.map(({ name, count }) => ({ name, count })), headcount)),
+    cut("donut", "Dual ta'lim talabalari fakultetlar kesimida",
+      "Dual ta'limda o'qiyotgan 3–4-kurs talabalari.",
+      byFaculty.map((f, i) => row(f.id, t(f.name), dualByFaculty[i]))),
+    cut("donut", "Qo'shma ta'lim dasturlari talabalari",
+      "Xorijiy universitetlar bilan qo'shma dasturlarda tahsil olayotgan talabalar.",
+      share(joint, sum(joint.map((item) => item.count)))),
+    cut("donut", "Xorijiy talabalar", "Xorijiy davlatlardan kelgan talabalar soni.",
+      share(foreign, sum(foreign.map((item) => item.count)))),
   ];
 
+  const admittedBachelors = fitted(education.admission.byLevel.find((item) => item.name === "Bakalavriat")?.count ?? 0);
+  const admission: ActivityChart = {
+    type: "hbars",
+    title: "Bakalavriatga yo'nalishlar bo'yicha qabul",
+    description: "Shu o'quv yilida har bir ta'lim yo'nalishiga qabul qilingan talabalar soni.",
+    unit: "nafar",
+    accent: "blue",
+    color: "#3E5BA1",
+    keepOrder: true,
+    items: split(ADMISSION_DIRECTIONS, admittedBachelors, t),
+  };
+
   return [
+    { title: "Talabalar kesimlari", charts: cuts, columns: 3 },
     { title: "Kontingent harakati", charts: [movement, attritionShare] },
     { title: "Fakultetlar bo'yicha talabalar soni", table: byLevelTable, charts: [] },
-    { title: "Ta'lim shakllari va kurslar tahlili", charts: forms },
     { title: "Talabalar tarkibi", charts: [level, grantShare, age, social] },
-    { title: "Talabalar portreti", charts: described(profile.portrait), columns: 3 },
+    { title: "Talabalar portreti", charts: described(profile.portrait.filter((chart) => chart.title !== "Talabalar jinsi bo'yicha")) },
     { title: "Talabalar geografiyasi", charts: described(profile.geography) },
+    { title: "Yo'nalishlar bo'yicha qabul", charts: [admission] },
   ];
 }
 
 /** Students of each faculty split by education level, in the order of `students.byFaculty`. */
-export function levelsByFaculty(period: ReportingPeriod) {
-  const { byFaculty, byLevel } = getDatasetByPeriod(period).students;
+export function levelsByFaculty(period: ReportingPeriod, panel?: PanelStudents) {
+  const { byFaculty, byLevel } = studentFigures(period, panel);
   const level = (id: string) => byLevel.find((item) => item.id === id)?.count ?? 0;
   const masters = allocate(level("master"), byFaculty.map((f) => f.count * (MASTER_WEIGHT[f.id] ?? 1)));
-  const doctoral = allocate(level("phd"), byFaculty.map((f) => f.count * (DOCTORAL_WEIGHT[f.id] ?? 1)));
-  const bachelors = byFaculty.map((f, i) => f.count - masters[i] - doctoral[i]);
+  const doctoral = allocate(panel?.doctoral ?? level("phd"), byFaculty.map((f) => f.count * (DOCTORAL_WEIGHT[f.id] ?? 1)));
+  // The panel's doctoral students come on top of the faculty totals, the sample ones are inside them.
+  const bachelors = byFaculty.map((f, i) => f.count - masters[i] - (panel ? 0 : doctoral[i]));
   return { bachelors, masters, doctoral };
 }
 
-function faculties(period: ReportingPeriod, t: TFunction): KpiSection[] {
-  const data = getDatasetByPeriod(period);
-  const { byFaculty } = data.students;
-  const teachers = data.teachersAndResearch.byFaculty;
+function faculties(period: ReportingPeriod, t: TFunction, panel?: PanelOrg): KpiSection[] {
+  const students = studentFigures(period, panel?.students);
+  const staff = staffFigures(period, panel?.staff);
+  const { byFaculty } = students;
+  const teachers = staff.byFaculty;
+  const { departments: DEPARTMENTS, directions: DIRECTIONS, specialities: SPECIALITIES } = orgFigures(panel);
   const years = YEARS_UNTIL[period];
   const alphabetical = [...byFaculty].sort((a, b) => byName(t(a.name), t(b.name)));
 
   const teacherCount = (id: string) => teachers.find((f) => f.id === id)?.teacherCount ?? 0;
   // The per-faculty degree counts are not scaled with the period, so they are fitted to its totals.
-  const withDegree = data.teachersAndResearch.byDegree.filter((d) => d.id !== "no_degree").reduce((a, d) => a + d.count, 0);
+  const withDegree = staff.byDegree.filter((d) => d.id !== "no_degree").reduce((a, d) => a + d.count, 0);
   const facultyDegrees = teachers.reduce((a, f) => a + f.dscCount + f.phdCount, 0);
   const degreeCount = (id: string) => {
     const f = teachers.find((item) => item.id === id);
     return f ? ((f.dscCount + f.phdCount) * withDegree) / facultyDegrees : 0;
   };
 
-  const grants = allocate(overviewSeries(period).funding[0].count, byFaculty.map((f) => f.count * (GRANT_WEIGHT[f.id] ?? 1)));
+  const grants = allocate(Math.round(overviewSeries(period).funding[0].count * students.ratio), byFaculty.map((f) => f.count * (GRANT_WEIGHT[f.id] ?? 1)));
   const grantOf = (id: string) => grants[byFaculty.findIndex((f) => f.id === id)];
 
   const totals = {
@@ -351,8 +399,11 @@ function faculties(period: ReportingPeriod, t: TFunction): KpiSection[] {
     unit: "talaba",
     accent: "green",
     color: "#3E5BA1",
+    // The sample years, scaled so that the selected one is the ratio of the headcounts shown.
     items: yearTrend(
-      STUDENT_HEADCOUNT.map((value, i) => Number((value / STAFF_HEADCOUNT[i]).toFixed(1))),
+      STUDENT_HEADCOUNT.map((value, i) =>
+        Number(((value / STAFF_HEADCOUNT[i]) * (students.ratio / staff.ratio)).toFixed(1))
+      ),
       years
     ),
   };
@@ -371,11 +422,12 @@ function faculties(period: ReportingPeriod, t: TFunction): KpiSection[] {
   ];
 }
 
-function teachers(period: ReportingPeriod, t: TFunction): KpiSection[] {
+function teachers(period: ReportingPeriod, t: TFunction, panel?: PanelStaff): KpiSection[] {
   const data = getDatasetByPeriod(period);
+  const figures = staffFigures(period, panel);
   const years = YEARS_UNTIL[period];
-  const headcount = data.kpi.totalTeachers;
-  const start = STAFF_HEADCOUNT[years - 2];
+  const headcount = figures.total;
+  const start = Math.round(STAFF_HEADCOUNT[years - 2] * figures.ratio);
 
   const leavers = Math.round(start * STAFF_LEAVER_RATE);
   const hired = headcount - start + leavers;
@@ -396,9 +448,10 @@ function teachers(period: ReportingPeriod, t: TFunction): KpiSection[] {
   };
 
   const scientificShare = (p: ReportingPeriod) => {
-    const { teachersAndResearch, kpi } = getDatasetByPeriod(p);
-    const doctors = teachersAndResearch.byDegree.filter((d) => d.id !== "no_degree").reduce((a, d) => a + d.count, 0);
-    return percent(doctors, kpi.totalTeachers);
+    // Only the selected year can carry the panel's figures; the others are sample years.
+    const { byDegree, total: staff } = staffFigures(p, p === period ? panel : undefined);
+    const doctors = byDegree.filter((d) => d.id !== "no_degree").reduce((a, d) => a + d.count, 0);
+    return percent(doctors, staff);
   };
   const shares = [
     ...SCIENTIFIC_SHARE_EARLY_YEARS,
@@ -414,8 +467,8 @@ function teachers(period: ReportingPeriod, t: TFunction): KpiSection[] {
     items: yearTrend(shares, years),
   };
 
-  const members = data.teachersAndResearch.byFaculty;
-  const withDegree = data.teachersAndResearch.byDegree.filter((d) => d.id !== "no_degree").reduce((a, d) => a + d.count, 0);
+  const members = figures.byFaculty;
+  const withDegree = figures.byDegree.filter((d) => d.id !== "no_degree").reduce((a, d) => a + d.count, 0);
   const facultyDegrees = members.reduce((a, f) => a + f.dscCount + f.phdCount, 0);
   const names = new Map(data.students.byFaculty.map((f) => [f.id, f.name]));
   const byFaculty: ActivityChart = {
@@ -475,8 +528,8 @@ function teachers(period: ReportingPeriod, t: TFunction): KpiSection[] {
 }
 
 /** Detail blocks of one headline card, for the selected reporting period. */
-export function buildKpiSections(id: KpiPageId, period: ReportingPeriod, t: TFunction): KpiSection[] {
-  const sections = id === "students" ? students(period, t) : id === "faculties" ? faculties(period, t) : teachers(period, t);
+export function buildKpiSections(id: KpiPageId, period: ReportingPeriod, t: TFunction, panel?: PanelStudents, staff?: PanelStaff, org?: PanelOrg): KpiSection[] {
+  const sections = id === "students" ? students(period, t, panel) : id === "faculties" ? faculties(period, t, org) : teachers(period, t, staff);
   // The values are written on the bars, so nobody has to read them off an axis.
   return sections.map((section) => ({
     ...section,

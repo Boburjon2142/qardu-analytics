@@ -1044,6 +1044,14 @@ class Handler(BaseHTTPRequestHandler):
         "students.total", "students.bachelor", "students.master", "doc.total",
         "org.departments", "programs.total", "programs.master",
         "staff.total", "staff.dsc", "staff.phd", "women.total", "sci.potential",
+        # Bosh sahifadagi qolgan kartalar (panelning bosh sahifasi bilan bir xil jami sonlar):
+        "programs.doc", "dual.total", "foreign.total", "sch.total",
+        "sci.councils", "intern.total",
+        "pub.total", "pub.oak", "pub.foreign", "pub.scopus", "pub.wos", "pub.mono",
+        "def.total", "pat.total", "pub.sw",
+        "grad.total", "emp.employed", "emp.yellow", "emp.none",
+        "bld.total", "seats.total", "dorm.beds", "eq.pc", "eq.panel", "eq.books",
+        "org.faculties", "rank.qs_asia", "rank.green",
     )
 
     def public_home(self, conn):

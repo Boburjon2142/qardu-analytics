@@ -1,6 +1,6 @@
 # Phase 2 rejasi — Identity + M01 (ERD va ruxsat matritsasi)
 
-> **Maqom:** P2-1…P2-8 qarorlari egasi tomonidan **tasdiqlangan (2026-11-21)**; reja qolgani PROPOSED. Milestone 2.1 va 2.2 implementatsiya qilingan va dev bazaga qo'llangan. **2.3 implementatsiya qilingan va test bazada sinalgan (2026-11-26); `access` migratsiyalari egasining ruxsati bilan dev bazaga qo'llangan (2026-11-27).** Kalendar kuni — `Asia/Tashkent`; login throttle keshi — PostgreSQL (`DatabaseCache`, `core` 0001 migratsiyasi). Manba: TT v4.0 (loyiha, imzosiz), `erd.md`, `permission-matrix.md`.
+> **Maqom:** P2-1…P2-8 qarorlari egasi tomonidan **tasdiqlangan (2026-11-21)**; reja qolgani PROPOSED. Milestone 2.1 va 2.2 implementatsiya qilingan va dev bazaga qo'llangan. **2.3 implementatsiya qilingan va test bazada sinalgan (2026-11-26); `access` migratsiyalari egasining ruxsati bilan dev bazaga qo'llangan (2026-11-27). 2.4 kodi va testlari tayyor (2026-12-12); `organization` 0003/0004 dev bazaga hali qo'llanmagan.** Kalendar kuni — `Asia/Tashkent`; login throttle keshi — PostgreSQL (`DatabaseCache`, `core` 0001 migratsiyasi). Manba: TT v4.0 (loyiha, imzosiz), `erd.md`, `permission-matrix.md`.
 > Phase 2 doirasi: autentifikatsiya/sessiya, foydalanuvchilar, muddatli rollar, tashkiliy tuzilma tarixi, tuzilma o'zgarishi taklifi/tasdig'i, backend ruxsat tekshiruvi, audit skeleti.
 > **Doiradan tashqari:** formalar, natijalar, dalil fayllari, izohlar, analitika, nashr, bildirishnomalar (Phase 3–5).
 > Barcha ma'lumot **sintetik**. Haqiqiy tuzilma/shaxslar (B1–B4) OPEN.
@@ -81,8 +81,8 @@ Django session (DB-backed), `HttpOnly`, `Secure` (staging/prod), `SameSite=Lax`,
 | 2.1 | Custom `User`, login/logout/me, CSRF, throttle, `AuditEvent` skeleti, `policy` moduli bo'sh qobiq. **Migratsiya #1** | Auth testlari, #6–7, #11–12 |
 | 2.2 | `OrganizationUnit/Version` + exclusion constraint, sintetik seed, scope'li o'qish API | #1, #5, #8 |
 | 2.3 ✅ | `RoleAssignment`, `SupervisionScope`, admin API, policy to'liq | #2, #4, #5, #6 — o'tdi (128/128) |
-| 2.4 | `OrganizationChangeRequest` + tasdiq + `effective_from` | #3, #10 |
-| 2.5 | To'liq izolyatsiya/concurrency to'plami, `AuditEvent` immutability, Phase 2 hisoboti | #9 va barchasi |
+| 2.4 🟡 | `OrganizationChangeRequest` + tasdiq + `effective_from` — **kod va testlar tayyor (2026-12-12), dev bazaga migratsiya 0003/0004 hali qo'llanmagan** | #3, #10 — o'tdi (test baza, 206/206) |
+| 2.5 🟡 | To'liq izolyatsiya/concurrency to'plami, `AuditEvent` immutability, Phase 2 hisoboti — **testlar tayyor (2026-12-15, 514 o'tdi / 2 skip): `apps/access/tests/test_isolation_{inventory,matrix,concurrency}.py`; Phase 2 hisoboti hali yozilmagan** | #9 va barchasi |
 Frontend login sahifasi 2.1 dan keyin alohida kichik milestone (hozircha backend birinchi).
 
 ## 6. Qarorlar (P2-1…P2-8: Approved 2026-11-21)
@@ -107,6 +107,22 @@ Frontend login sahifasi 2.1 dan keyin alohida kichik milestone (hozircha backend
 | P2-13 | Publisher | Phase 2 da tuzilmani o'qish huquqi yo'q (Phase 5 da qayta ko'riladi) |
 | P2-14 | Grantlar tarixi | Grant tahrirlanmaydi va o'chirilmaydi: faqat `valid_to` o'rnatiladi yoki qisqartiriladi (DB trigger). API orqali o'tgan sanadan boshlash va orqaga qaytib bekor qilish taqiqlangan. Kelajakdagi grantni bekor qilish = bo'sh oraliq |
 | P2-15 | Bootstrap | Birinchi `tech_admin` faqat CLI orqali: `manage.py assignrole` (`assigned_by` = NULL, audit qilinadi) |
+
+## 6b. Milestone 2.4 qarorlari (egasi tasdiqlagan 2026-12-12)
+| ID | Qaror |
+|---|---|
+| P2-16 | Tex. admin taklif qiladi, `org_structure_approver` tasdiqlaydi/rad etadi |
+| P2-17 | `effective_from` bugundan oldin bo'lishi mumkin emas |
+| P2-18 | Rad etilgan taklif qayta ochilmaydi (yangi taklif yaratiladi) |
+| P2-19 | `payload` — `kind` bo'yicha qat'iy sxema (create: code, name, unit_type, parent_code; rename: name; reparent: parent_code; close: bo'sh) |
+| P2-20 | Tasdiqda konflikt bo'lsa avtomatik tuzatilmaydi: 409, taklif `proposed` qoladi, hech narsa yozilmaydi |
+| P2-21 | Admin + org-tasdiqlovchi rollari bir odamda bo'lsa ham o'z taklifini tasdiqlay olmaydi |
+
+**Amalga oshirishda qo'shilgan (Proposed, tasdiq kutadi):**
+- Tasdiq paytida `effective_from` o'tib ketgan bo'lsa — 409 (tarix orqaga yozilmasin).
+- Kodlar: o'qish huquqi yo'q → **404**; o'qiy oladi, amalga ruxsati yo'q → **403** (auditga `denied`); allaqachon hal qilingan/tuzilma o'zgargan → **409**.
+- `OrganizationUnitVersion.change_request` FK; versiya himoya triggeri shu ustunni ham qamraydi.
+- Yangi endpointlarga throttle belgilanmagan (qiymat OPEN).
 
 ## 7. Xavflar
 - **Ikki tex. admin o'zaro kelishuvi:** P2-6 faqat o'ziga tayinlashni bloklaydi; A admin B ga rol berishi, B esa A ga rektor rolini berishi mumkin. Har bir grant audit qilinadi; ikki kishilik tasdiq kerakmi — egasi qarori.

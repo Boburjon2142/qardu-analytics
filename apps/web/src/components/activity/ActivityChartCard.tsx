@@ -7,6 +7,7 @@ import { useIsNarrow } from "@/components/charts/useIsNarrow";
 import { VerticalBarChart } from "@/components/charts/VerticalBarChart";
 import { BridgeLedger } from "@/components/charts/BridgeLedger";
 import { BarRows } from "@/components/charts/BarRows";
+import { PlanBadge } from "./PlanBadge";
 import { ChartCard } from "@/components/dashboard/ChartCard";
 import { total, type ActivityChart } from "@/features/activity/types";
 import { useT } from "@/i18n/LanguageProvider";
@@ -22,13 +23,14 @@ export const withPercentages = (chart: ActivityChart) => {
 
 export function ActivityChartCard({
   chart,
-  donutLayout = "side",
+  donutLayout: layout = "side",
 }: {
   chart: ActivityChart;
   /** "stacked" puts the legend under the ring, for narrow columns. */
   donutLayout?: "side" | "stacked";
 }) {
   const t = useT();
+  const donutLayout = chart.legendBelow ? "stacked" : layout;
   const unit = t(chart.unit);
   const phone = useIsNarrow();
   const [view, setView] = useState(0);
@@ -45,7 +47,9 @@ export function ActivityChartCard({
       subtitle={chart.description && t(chart.description)}
       unit={unit}
       headerAction={
-        chart.views && (
+        chart.plan ? (
+          <PlanBadge plan={chart.plan} color={chart.color ?? "#3E5BA1"} />
+        ) : chart.views && (
           <div role="group" aria-label={t("Davr kesimi")} className="flex rounded-lg border border-slate-200 bg-white p-0.5">
             {chart.views.map((option, index) => (
               <button
@@ -73,7 +77,8 @@ export function ActivityChartCard({
           centerLabel={t("Jami")}
           centerValue={total(chart.items)}
           unit={unit}
-          height={donutLayout === "side" ? 200 : 220}
+          height={donutLayout !== "side" ? 220 : chart.inThirds ? 160 : 200}
+          compactSide={chart.inThirds}
         />
       ) : chart.type === "bridge" ? (
         <BridgeLedger items={chart.items} unit={chart.unit} caption={t(chart.title)} />
@@ -100,6 +105,7 @@ export function ActivityChartCard({
             data={chart.noShare || chart.unit === "%" ? items : withPercentages(chart)}
             color={chart.color}
             unit={chart.unit}
+            framed={chart.inThirds}
           />
         </>
       ) : chart.type === "hbars" ? (

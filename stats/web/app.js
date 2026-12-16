@@ -70,6 +70,9 @@ const ICONS = {
   link: 'M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1',
   org: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
   chev: 'M6 9l6 6 6-6',
+  sliders: 'M3 6h8M15 6h6M3 12h4M11 12h10M3 18h10M17 18h4M13 4v4M9 10v4M15 16v4',
+  chevL: 'M15 6l-6 6 6 6',
+  chevR: 'M9 6l6 6-6 6',
   doc: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',
   flow: 'M3 8h5v5H3zM16 11h5v5h-5zM8 10.500h3.500v3h4.500',
   trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
@@ -464,13 +467,7 @@ function masonry(grid) {
 }
 async function viewIndicators() {
   const dirs = await api('/api/indicators');
-  const filled = dirs.reduce((a, d) => a + d.manual_filled, 0);
-  const manual = dirs.reduce((a, d) => a + d.manual_total, 0);
-  const hemis = dirs.reduce((a, d) => a + d.hemis_total, 0);
-  const open = dirs.reduce((a, d) => a + (d.open_total || 0), 0);
-  const count = dirs.reduce((a, d) => a + d.indicators.length, 0);
-  const lastDate = dirs.map((d) => d.last_at).filter(Boolean).sort((a, b) => b.split(',')[0].split('.').reverse().join('').localeCompare(a.split(',')[0].split('.').reverse().join('')))[0];
-  const list = h('div', { class: 'grid ind-dirs masonry' });
+  const list = h('div', { class: 'grid ind-dirs' });
   const paint = (q) => {
     const term = q.trim().toLowerCase();
     const cards = dirs.flatMap((d) => {
@@ -478,32 +475,30 @@ async function viewIndicators() {
       if (term && !hits.length) return [];
       const f = fillPct(d); const empty = d.manual_total - d.manual_filled;
       const segs = f == null ? [{ label: 'HEMIS', value: 1, color: COLORS[2] }] : [{ label: "To'ldirilgan", value: d.manual_filled, color: COLORS[0] }, { label: "Bo'sh", value: empty, color: COLORS[1] }];
-      return [h('a', { class: 'card', href: `/indicators/${d.id}`, 'data-link': true },
-        h('div', { class: 'card-head' }, h('div', { class: 'badge-i' }, icon(d.icon)), h('div', { class: 'grow' }, h('h3', {}, d.name), h('small', {}, d.person || d.responsible),
-          h('small', { class: d.staff.length ? 'staff' : 'staff none' }, d.staff.length ? `Xodim: ${d.staff.join(', ')}` : 'Xodim: biriktirilmagan')), h('span', { class: 'go' }, icon('arrow'))),
+      return [h('a', { class: 'card dir-card', href: `/indicators/${d.id}`, 'data-link': true },
+        h('div', { class: 'card-head' }, h('div', { class: 'badge-i' }, icon(d.icon)), h('div', { class: 'grow' }, h('h3', {}, d.name), h('small', { class: 'dir-person' }, d.person || d.responsible)),
+          h('span', { class: 'go' }, icon('arrow'))),
+        h('div', { class: 'dir-staff' },
+          d.staff.length ? d.staff.map((n) => h('span', {}, n)) : h('span', { class: 'none' }, 'Xodim biriktirilmagan')),
         h('div', { class: 'dir-body' }, donut(segs, f == null ? 'HEMIS' : `${f}%`, f == null ? '' : "to'ldirilgan"),
           h('div', {}, h('div', { class: 'big md', style: 'margin:0' }, d.indicators.length, h('span', {}, "ko'rsatkich")),
             h('p', { class: 'note' }, f == null ? "Barchasi HEMIS'dan" : `${d.manual_filled} / ${d.manual_total} qator to'ldirilgan`),
             empty > 0 ? h('span', { class: 'warn-chip' }, `${empty} ta bo'sh`) : null)),
         h('div', { class: 'kv' }, hits.map((i) => h('div', {}, h('span', {}, i.name), h('b', {}, fmt(i.rows[0].value, 3))))),
-        h('p', { class: 'meta' }, d.last_at ? `Oxirgi kiritish: ${d.last_at} · ${d.last_by}` : 'Tizimda hali kiritilmagan'))];
+        h('p', { class: 'meta' }, icon('clock'), d.last_at ? h('span', {}, h('b', {}, `Oxirgi kiritish: ${d.last_at}`), h('small', {}, d.last_by)) : h('span', {}, h('b', {}, 'Tizimda hali kiritilmagan'))))];
     });
     list.replaceChildren(...(cards.length ? cards : [h('div', { class: 'card empty', style: 'grid-column:1/-1' }, "Bunday ko'rsatkich topilmadi")]));
     translate(list);
   };
   paint('');
   const page = h('div', { class: 'stack' },
-    h('div', { class: 'page-title' }, h('h1', {}, "Ko'rsatkichlar hisoboti"), h('p', {}, "Mas'ul yo'nalishlar bo'yicha universitet ko'rsatkichlari")),
-    h('div', { class: 'grid g3' },
-      kpi("Qo'lda kiritiladigan qatorlar", 'edit', null, `${Math.round(pct(filled, manual))}%`, null, [{ label: "To'ldirilgan", value: filled }, { label: "Bo'sh", value: manual - filled }]),
-      kpi("Ma'lumot manbai", 'chart', null, manual + hemis + open, 'qator', [{ label: "Qo'lda", value: manual }, { label: 'HEMIS', value: hemis }, ...(open ? [{ label: 'OpenAlex', value: open }] : [])], `${count} ta ko'rsatkich`),
-      kpi('Oxirgi kiritish', 'clock', null, (lastDate || '—').split(',')[0], null, null, dirs.find((d) => d.last_at === lastDate)?.last_by)),
-    h('div', { class: 'toolbar' },
-      h('label', { class: 'search' }, icon('search'), h('input', { type: 'search', placeholder: "Ko'rsatkich nomi yoki raqami…", 'aria-label': "Ko'rsatkichni qidirish", oninput: (e) => paint(e.target.value) })),
-      h('a', { class: 'btn', href: '/api/indicators/export?dir=all', download: 'korsatkichlar.xlsx' }, icon('down'), 'Excel'),
-      false ? h('label', { class: 'btn', style: 'cursor:pointer' }, icon('edit'), "Excel'dan yuklash", h('input', { type: 'file', accept: '.xlsx', hidden: true, onchange: (e) => { if (e.target.files[0]) importExcel(e.target.files[0]); e.target.value = ''; } })) : null),
-    list);
-  page.afterMount = () => masonry(list);
+    h('div', { class: 'ind-head' },
+      h('div', { class: 'page-title' }, h('h1', {}, "Ko'rsatkichlar hisoboti"), h('p', {}, "Mas'ul yo'nalishlar bo'yicha universitet ko'rsatkichlari")),
+      h('div', { class: 'toolbar' },
+        h('label', { class: 'search' }, icon('search'), h('input', { type: 'search', placeholder: "Ko'rsatkich nomi yoki raqami…", 'aria-label': "Ko'rsatkichni qidirish", oninput: (e) => paint(e.target.value) })),
+        h('a', { class: 'btn', href: '/api/indicators/export?dir=all', download: 'korsatkichlar.xlsx' }, icon('down'), 'Excel'),
+        false ? h('label', { class: 'btn', style: 'cursor:pointer' }, icon('edit'), "Excel'dan yuklash", h('input', { type: 'file', accept: '.xlsx', hidden: true, onchange: (e) => { if (e.target.files[0]) importExcel(e.target.files[0]); e.target.value = ''; } })) : null)),
+    h('div', { class: 'ind-wrap' }, list));
   return page;
 }
 
@@ -2658,11 +2653,6 @@ function viewBoards() {
   const bar = h('div', { class: 'board-bar' });
   let editing = false; let draft = null; let draftTitle = '';
   const refreshBoards = async (targetId) => { S.boards = await api('/api/boards'); go(`/planshetlar#p-${targetId}`); };
-  const newBoard = () => formDialog('Yangi planshet', [{ name: 'title', label: 'Nomi', required: true },
-    { name: 'copy', label: 'Asos', type: 'select', options: [['', tr("Bo'sh planshet")], ...S.boards.map((b) => [b.id, tr(b.title)])] }], "Qo'shish", async (v) => {
-    const res = await api('/api/boards', 'POST', { title: v.title, copy_from: v.copy ? Number(v.copy) : null });
-    await refreshBoards(res.id);
-  });
   const moveBoard = async (d) => {
     const ids = S.boards.map((b) => b.id); const i = ids.indexOf(board.id); const j = i + d;
     if (j < 0 || j >= ids.length) return;
@@ -2672,40 +2662,9 @@ function viewBoards() {
   const removeBoard = () => askDelete("Bu planshet butunlay o'chiriladi.", async () => {
     try { await api(`/api/boards/${board.id}`, 'DELETE'); S.boards = await api('/api/boards'); go(`/planshetlar#p-${S.boards[0].id}`); toast("O'chirildi"); } catch (e) { toast(e.message); }
   });
-  const editAccess = async () => {
-    try {
-      const st = await api('/api/structure');
-      formDialog('Planshetni biriktirish', [
-        { name: 'directions', label: 'Tahrirlay oladigan prorektorlar', type: 'checks', value: board.directions || [], options: st.branches.map((x) => [x.direction_id, x.responsible]) },
-        { name: 'restricted', label: "Kim ko'radi", type: 'select', value: board.restricted ? '1' : '0',
-          options: [['0', 'Barcha foydalanuvchilar'], ['1', "Faqat rektor, biriktirilgan prorektor va mas'ul xodim"]] },
-      ], 'Saqlash', async (v) => {
-        await api(`/api/boards/${board.id}/access`, 'PUT', { directions: v.directions, restricted: v.restricted === '1' });
-        await refreshBoards(board.id);
-        toast('Saqlandi');
-      });
-    } catch (e) { toast(e.message); }
-  };
   const archiveBoard = () => askDelete("Planshet ro'yxatdan olinib, arxivga o'tadi. Uni «Arxiv» oynasidan istalgan vaqt qaytarish mumkin.", async () => {
     try { await api(`/api/boards/${board.id}/archive`, 'POST', {}); S.boards = await api('/api/boards'); go(`/planshetlar#p-${S.boards[0].id}`); toast('Arxivga olindi'); } catch (e) { toast(e.message); }
   }, 'Arxivga olish', 'Arxivga olinsinmi?');
-  const openArchive = async () => {
-    try {
-      const list = await api('/api/boards/archive');
-      const dlg = h('dialog', { onclose: () => dlg.remove() },
-        h('div', { class: 'title-row', style: 'margin-bottom:10px' }, h('h3', {}, 'Arxivdagi planshetlar'), h('button', { class: 'btn', onclick: () => dlg.close() }, 'Yopish')),
-        h('p', { class: 'note', style: 'margin:0 0 10px' }, "Bu planshetlarning ma'lumoti boshqa planshetlarga ko'chirilgan. Qaytarilgan planshet ro'yxat oxiriga qo'shiladi."),
-        list.length ? list.map((x) => h('div', { class: 'ver' }, h('span', {}, h('b', {}, x.title), ` · ${x.scope}`), h('button', {
-          class: 'btn',
-          onclick: async () => {
-            try { await api(`/api/boards/${x.id}/unarchive`, 'POST', {}); S.boards = await api('/api/boards'); dlg.close(); go(`/planshetlar#p-${x.id}`); toast('Qaytarildi'); } catch (e) { toast(e.message); }
-          },
-        }, 'Qaytarish'))) : h('p', { class: 'note' }, "Arxiv bo'sh"));
-      translate(dlg);
-      document.body.append(dlg);
-      dlg.showModal();
-    } catch (e) { toast(e.message); }
-  };
   const { act, sync, mutate } = blockEditor(() => draft, holder, () => paint());
   // Administrator - hammasi; prorektor - bo'lim qo'shish, o'chirish, joyi va kengligi; mas'ul xodim - raqamlar va yangi qatorlar.
   act.role = isAdmin ? 'admin' : S.user.role === 'prorector' ? 'prorector' : 'editor';
@@ -2735,16 +2694,8 @@ function viewBoards() {
         h('button', { class: 'btn', onclick: () => { editing = false; draft = null; act.linkMode = false; act.valDraft = {}; act.newPaths = new Set(); S.customDraft = {}; S.trPending = null; paint(); } }, 'Bekor qilish'),
       ] : [
         canEdit ? h('button', { class: 'btn', onclick: () => { draft = structuredClone(board.blocks); draftTitle = board.title; S.customDraft = {}; S.trPending = null; editing = true; paint(); } }, icon('edit'), 'Tahrirlash') : null,
-        isAdmin && board.summary ? h('button', { class: 'btn primary', onclick: () => openRefPicker(board, async (msg) => { await refreshBoards(board.id); toast(msg); }) }, '+ ', "Blok qo'shish") : null,
-        board.summary ? h('span', { class: 'b-linked' }, icon('lock'), "Faqat ma'lumot beradi: tahrirlanmaydi") : null,
-        isAdmin ? h('button', { class: 'btn', onclick: editAccess }, icon('users'), 'Biriktirish') : null,
-        isAdmin ? h('button', { class: 'btn', onclick: newBoard }, '+ ', 'Yangi planshet') : null,
-        isAdmin ? h('button', { class: 'btn', onclick: openArchive }, icon('board'), 'Arxiv') : null,
-        linkCount(board.blocks) ? h('span', { class: 'b-linked' }, `Ko'rsatkichlarga ulangan: ${linkCount(board.blocks)} ta qiymat`) : null,
         h('button', { class: 'btn', onclick: () => startPresentation(S.boards.indexOf(board)) }, icon('expand'), 'Taqdimot'),
-        h('button', { class: 'btn', onclick: history_ }, icon('clock'), 'Tarix'),
-        h('button', { class: 'btn', onclick: printAll }, icon('down'), 'Hammasini yuklab olish'),
-        h('button', { class: 'btn', onclick: png }, icon('down'), 'Yuklab olish'),
+        downloadMenu(),
         h('button', { class: 'btn', onclick: () => holder.firstChild.requestFullscreen?.() }, icon('expand'), "To'liq ekran"),
       ]].flat().filter(Boolean));
     translate(holder);
@@ -2778,31 +2729,33 @@ function viewBoards() {
       editing = false; draft = null; act.linkMode = false; S.values = await api('/api/values'); route(); toast('Saqlandi');
     } catch (e) { toast(e.message); }
   }
-  async function history_() {
-    try {
-      const versions = await api(`/api/boards/${board.id}/versions`);
-      const dlg = h('dialog', { onclose: () => dlg.remove() },
-        h('div', { class: 'title-row', style: 'margin-bottom:10px' }, h('h3', {}, "O'zgarishlar tarixi"), h('button', { class: 'btn', onclick: () => dlg.close() }, 'Yopish')),
-        versions.length ? versions.map((x) => h('div', { class: 'ver' }, h('span', {}, `${x.ts} · ${x.user_name}`), canEdit ? h('button', {
-          class: 'btn',
-          onclick: async () => {
-            try {
-              await api(`/api/boards/${board.id}/restore/${x.id}`, 'POST', {});
-              S.boards = await api('/api/boards');
-              dlg.close(); route(); toast('Tiklandi');
-            } catch (e) { toast(e.message); }
-          },
-        }, 'Tiklash') : null)) : h('p', { class: 'note' }, "Hali o'zgarishlar yo'q"));
-      translate(dlg);
-      document.body.append(dlg);
-      dlg.showModal();
-    } catch (e) { toast(e.message); }
-  }
+  const history_ = () => boardHistory(board, canEdit);
   function printAll() {
     const area = document.getElementById('print-area');
     area.replaceChildren(...S.boards.map((b) => renderBoard(b, false)));
     translate(area);
     window.print();
+  }
+  /* Ochiladigan menyu: bitta tugma, ichida bir nechta amal. Tashqariga bosilsa yoki Escape bosilsa yopiladi. */
+  function dropMenu(iconName, label, items) {
+    const menu = h('details', { class: 'dl-menu' },
+      h('summary', { class: 'btn' }, icon(iconName), label, icon('chev')),
+      h('div', { class: 'dl-list' }, items.map((it) =>
+        h('button', { type: 'button', onclick: () => { menu.open = false; it.run(); } }, it.icon ? icon(it.icon) : null, it.label))));
+    menu.addEventListener('toggle', () => {
+      if (!menu.open) return;
+      const away = (e) => { if (!menu.contains(e.target)) { menu.open = false; } };
+      const esc = (e) => { if (e.key === 'Escape') { menu.open = false; menu.firstChild.focus(); } };
+      const off = () => { document.removeEventListener('click', away, true); document.removeEventListener('keydown', esc, true); };
+      document.addEventListener('click', away, true); document.addEventListener('keydown', esc, true);
+      menu.addEventListener('toggle', () => { if (!menu.open) off(); }, { once: true });
+    });
+    return menu;
+  }
+  function downloadMenu() {
+    return dropMenu('down', 'Yuklab olish', [
+      { label: 'Shu planshet: rasm (PNG)', run: png },
+      { label: 'Hamma planshetlar: PDF (chop etish)', run: printAll }]);
   }
   async function png() {
     try {
@@ -2866,7 +2819,7 @@ function changePassword() {
 }
 
 /* ---------- Foydalanuvchilar ---------- */
-async function viewUsers() {
+async function viewUsers(embed = false) {
   const [users, dirs] = await Promise.all([api('/api/users'), api('/api/indicators')]);
   const roleOpts = Object.entries(ROLE_NAME).map(([v, l]) => [v, tr(l)]);
   const dirOpts = [['', '—'], ...dirs.map((d) => [d.id, tr(d.name)])];
@@ -2890,6 +2843,12 @@ async function viewUsers() {
     const names = u.boards.map((id) => S.boards.find((b) => b.id === id)?.title).filter(Boolean);
     return h('td', { title: names.join(', ') }, h('div', { class: 'board-chips' }, names.slice(0, 3).map((n) => h('span', { class: 'tag' }, n)), names.length > 3 ? h('span', { class: 'tag' }, `+${names.length - 3}`) : null));
   };
+  if (embed) return { addButton: h('button', { class: 'btn primary', onclick: add }, '+ ', "Foydalanuvchi qo'shish"),
+    table: h('section', { class: 'card', style: 'overflow-x:auto' }, h('table', { class: 'data' },
+      h('thead', {}, h('tr', {}, ['Login', 'F.I.O.', 'Rol', "Yo'nalish / planshetlar", ''].map((c) => h('th', {}, c)))),
+      h('tbody', {}, users.map((u) => h('tr', {}, h('td', {}, u.login), h('td', {}, h('div', { class: 'u-cell' }, avatar(u), h('div', {}, h('b', {}, u.full_name), u.position ? h('small', {}, u.position) : null))), h('td', {}, ROLE_NAME[u.role]), scopeCell(u),
+        h('td', { class: 'row-actions' }, h('button', { class: 'btn', onclick: () => edit(u) }, icon('edit'), 'Tahrirlash'),
+          u.id === S.user.id ? null : h('button', { class: 'btn', onclick: () => askDelete("Bu foydalanuvchi o'chiriladi.", async () => { try { await api(`/api/users/${u.id}`, 'DELETE'); route(); toast("O'chirildi"); } catch (e) { toast(e.message); } }) }, "O'chirish"))))))) };
   return h('div', { class: 'stack' },
     h('div', { class: 'title-row' }, h('div', { class: 'page-title' }, h('h1', {}, 'Foydalanuvchilar'), h('p', {}, "Akkauntlar, rollar, mas'ul yo'nalishlar va biriktirilgan planshetlar")), h('button', { class: 'btn primary', onclick: add }, '+ ', "Foydalanuvchi qo'shish")),
     h('section', { class: 'card', style: 'overflow-x:auto' }, h('table', { class: 'data' },
@@ -2920,7 +2879,14 @@ function directionStats(d) {
   d.indicators.forEach((ind) => ind.rows.forEach((r) => { total += 1; if (r.value == null) empty += 1; else if (r.updated_by === 'Taxminiy qiymat') est += 1; }));
   return { empty, est, total, done: total - empty - est };
 }
-async function viewControl() {
+/* Sozlama qatori: belgi, sarlavha va izoh chapda, boshqaruv o'ngda, qo'shimchasi pastda. */
+function setCard(ic, title, sub, controls, extra) {
+  return h('section', { class: 'card set-card' },
+    h('div', { class: 'card-head' }, h('div', { class: 'badge-i' }, icon(ic)), h('div', { class: 'grow' }, h('h3', {}, title), h('small', {}, sub)),
+      controls ? h('div', { class: 'set-ctl' }, controls) : null),
+    extra ? h('div', { class: 'set-extra' }, extra) : null);
+}
+async function viewControl(embed = false) {
   const isAdmin = S.user.role === 'admin';
   const [dirs, v, settings, snaps, audit] = await Promise.all([api('/api/indicators'), api('/api/values'), api('/api/settings'), api('/api/snapshots'), isAdmin ? api('/api/audit') : []]);
   const state = deadlineState(settings.deadline);
@@ -2937,21 +2903,146 @@ async function viewControl() {
   const problems = CHECKS.map(([label, a, b]) => ({ label, a: a(v), b: b(v) })).filter((c) => Number.isFinite(c.a) && Number.isFinite(c.b) && Math.abs(c.a - c.b) > 0.5);
   const deadlineInput = h('input', { type: 'date', value: settings.deadline || '', class: 'date-input', 'aria-label': 'Muddat' });
   const periodInput = h('input', { class: 'date-input', placeholder: 'Masalan, 2026-yanvar', 'aria-label': 'Davr nomi' });
-  return h('div', { class: 'stack' },
-    h('div', { class: 'page-title' }, h('h1', {}, 'Nazorat'), h('p', {}, "Mas'ullar, ma'lumotlar mosligi va davrlar")),
-    h('section', { class: 'card' }, h('div', { class: 'card-head' }, h('div', { class: 'badge-i sm' }, icon('clock')), h('div', { class: 'grow' }, h('h3', {}, "To'ldirish muddati"),
-      h('small', {}, !state ? 'Muddat belgilanmagan' : state.late ? `Muddat o'tgan: ${dayText(settings.deadline)}` : `${dayText(settings.deadline)} gacha, ${state.days} kun qoldi`)),
-    isAdmin ? [deadlineInput, h('button', { class: 'btn primary', onclick: async () => { try { await api('/api/settings', 'PUT', { deadline: deadlineInput.value }); route(); toast('Saqlandi'); } catch (e) { toast(e.message); } } }, 'Saqlash')] : null)),
-    h('section', { class: 'card', style: 'overflow-x:auto' }, h('h3', { style: 'margin-bottom:10px' }, "Mas'ullar nazorati"), h('table', { class: 'data' },
+  const parts = {
+    deadline: setCard('clock', "To'ldirish muddati", !state ? 'Muddat belgilanmagan' : state.late ? `Muddat o'tgan: ${dayText(settings.deadline)}` : `${dayText(settings.deadline)} gacha, ${state.days} kun qoldi`,
+      isAdmin ? [deadlineInput, h('button', { class: 'btn primary', onclick: async () => { try { await api('/api/settings', 'PUT', { deadline: deadlineInput.value }); route(); toast('Saqlandi'); } catch (e) { toast(e.message); } } }, 'Saqlash')] : null),
+    duties: h('section', { class: 'card', style: 'overflow-x:auto' }, h('h3', { style: 'margin-bottom:10px' }, "Mas'ullar nazorati"), h('table', { class: 'data' },
       h('thead', {}, h('tr', {}, ["Yo'nalish", "Mas'ul", "To'ldirilgan", "Bo'sh", 'Oxirgi kiritish'].map((c) => h('th', {}, c)))),
       h('tbody', {}, dirs.map((d) => { const s = directionStats(d); return h('tr', {}, h('td', {}, h('a', { href: `/indicators/${d.id}`, 'data-link': true, class: 'plain-link' }, d.name)), h('td', {}, d.responsible), h('td', {}, `${s.done} / ${s.total}`), h('td', {}, s.empty ? h('span', { class: 'warn-chip' }, s.empty) : '0'), h('td', {}, d.last_at || '—')); })))),
-    h('section', { class: 'card' }, h('h3', { style: 'margin-bottom:10px' }, "Ma'lumotlar mosligi"),
+    consistency: h('section', { class: 'card' }, h('h3', { style: 'margin-bottom:10px' }, "Ma'lumotlar mosligi"),
       problems.length ? h('div', { class: 'checks' }, problems.map((c) => h('div', {}, icon('info'), h('span', {}, c.label), h('b', {}, `${fmt(c.a, 1)} ≠ ${fmt(c.b, 1)}`)))) : h('p', { class: 'note' }, 'Nomuvofiqlik topilmadi')),
-    h('section', { class: 'card' }, h('h3', { style: 'margin-bottom:4px' }, 'Davrlar bo\'yicha saqlash'), h('p', { class: 'note' }, "Joriy qiymatlar nusxasi saqlanadi va ko'rsatkichlar sahifasida dinamika chiqadi. Kamida 2 davr kerak."),
-      isAdmin ? h('div', { class: 'toolbar', style: 'margin-top:12px' }, periodInput, h('button', { class: 'btn primary', onclick: async () => { try { await api('/api/snapshots', 'POST', { period: periodInput.value }); route(); toast('Saqlandi'); } catch (e) { toast(e.message); } } }, 'Davrni saqlash')) : null,
-      snaps.periods.length ? h('div', { class: 'plain-chips' }, snaps.periods.map((p) => h('span', {}, p, isAdmin ? h('button', { class: 'chip-x', 'aria-label': "O'chirish", onclick: () => askDelete("Bu davr ma'lumotlari o'chiriladi.", async () => { try { await api(`/api/snapshots/${encodeURIComponent(p)}`, 'DELETE'); route(); } catch (e) { toast(e.message); } }) }, '×') : null))) : h('p', { class: 'note', style: 'margin-top:10px' }, 'Hali davr saqlanmagan')),
-    auditCard);
+    periods: setCard('chart', "Davrlar bo'yicha saqlash", "Joriy qiymatlar nusxasi saqlanadi va ko'rsatkichlar sahifasida dinamika chiqadi. Kamida 2 davr kerak.",
+      isAdmin ? [periodInput, h('button', { class: 'btn primary', onclick: async () => { try { await api('/api/snapshots', 'POST', { period: periodInput.value }); route(); toast('Saqlandi'); } catch (e) { toast(e.message); } } }, 'Davrni saqlash')] : null,
+      snaps.periods.length ? h('div', { class: 'plain-chips' }, snaps.periods.map((p) => h('span', {}, p, isAdmin ? h('button', { class: 'chip-x', 'aria-label': "O'chirish", onclick: () => askDelete("Bu davr ma'lumotlari o'chiriladi.", async () => { try { await api(`/api/snapshots/${encodeURIComponent(p)}`, 'DELETE'); route(); } catch (e) { toast(e.message); } }) }, '×') : null))) : h('p', { class: 'note' }, 'Hali davr saqlanmagan')),
+    audit: auditCard, auditRows: audit,
+  };
+  if (embed) return parts;
+  return h('div', { class: 'stack' },
+    h('div', { class: 'page-title' }, h('h1', {}, 'Nazorat'), h('p', {}, "Mas'ullar, ma'lumotlar mosligi va davrlar")),
+    parts.deadline, parts.duties, parts.consistency, parts.periods, parts.audit);
 }
+/* ---------- Sozlamalar (administrator): nazorat, foydalanuvchilar, xavfsizlik ---------- */
+const SETTINGS_TABS = [
+  ['umumiy', 'Umumiy', 'clock', "To'ldirish muddati, davrlar va universitet ma'lumotlari"],
+  ['planshetlar', 'Planshetlar', 'board', "Yangi planshet, biriktirish, blok qo'shish, arxiv va o'zgarishlar tarixi"],
+  ['nazorat', 'Nazorat', 'check', "Mas'ullar holati va ma'lumotlar mosligi"],
+  ['foydalanuvchilar', 'Foydalanuvchilar', 'user', "Akkauntlar, rollar, mas'ul yo'nalishlar va biriktirilgan planshetlar"],
+  ['xavfsizlik', 'Xavfsizlik', 'lock', "Parol va kirish jurnali"],
+];
+async function viewSettings(tabId) {
+  const tab = SETTINGS_TABS.find((x) => x[0] === tabId) || SETTINGS_TABS[0];
+  let action = null; let body = [];
+  if (tab[0] === 'foydalanuvchilar') {
+    const u = await viewUsers(true);
+    action = u.addButton; body = [u.table];
+  } else if (tab[0] === 'planshetlar') {
+    S.boards = await api('/api/boards');
+    const reload = async () => { S.boards = await api('/api/boards'); route(); };
+    action = h('div', { class: 'toolbar' },
+      h('button', { class: 'btn', onclick: boardArchiveList }, icon('doc'), 'Arxiv'),
+      h('button', { class: 'btn primary', onclick: boardNew }, '+ ', 'Yangi planshet'));
+    body = [h('section', { class: 'card', style: 'overflow-x:auto' }, S.boards.length
+      ? h('table', { class: 'data' },
+        h('thead', {}, h('tr', {}, ['№', 'Nomi', "Kim ko'radi", "Oxirgi o'zgarish", ''].map((c) => h('th', {}, c)))),
+        h('tbody', {}, S.boards.map((b, i) => h('tr', {},
+          h('td', {}, String(i + 1)),
+          h('td', {}, h('a', { href: `/planshetlar#p-${b.id}`, 'data-link': true, class: 'plain-link' }, b.title)),
+          h('td', {}, b.restricted ? h('span', { class: 'tag' }, icon('lock'), ' Yopiq') : 'Barcha foydalanuvchilar'),
+          h('td', {}, b.updated_at ? `${b.updated_at}${b.updated_by ? ` · ${b.updated_by}` : ''}` : '—'),
+          h('td', { class: 'row-actions' },
+            b.summary ? h('button', { class: 'btn sm', onclick: () => openRefPicker(b, async (msg) => { await reload(); toast(msg); }) }, '+ ', "Blok qo'shish") : null,
+            h('button', { class: 'btn sm', onclick: () => boardAccess(b, reload) }, icon('users'), 'Biriktirish'),
+            h('button', { class: 'btn sm', onclick: () => boardHistory(b, true) }, icon('clock'), 'Tarix'))))))
+      : h('p', { class: 'note' }, "Planshetlar yo'q"))];
+  } else {
+    const c = await viewControl(true);
+    if (tab[0] === 'umumiy') {
+      body = [c.deadline, c.periods,
+        setCard('map', "Universitet ma'lumotlari", "Umumiy ma'lumotlar va xaritadagi joylar",
+          h('button', { class: 'btn', onclick: editSite }, icon('edit'), 'Tahrirlash'))];
+    } else if (tab[0] === 'nazorat') {
+      body = [c.duties, c.consistency];
+    } else {
+      const count = (re) => c.auditRows.filter((a) => re.test(a.action)).length;
+      body = [
+        h('div', { class: 'grid g3' },
+          kpi('Muvaffaqiyatli kirishlar', 'check', null, count(/^login\.ok$/), 'ta', null, 'Oxirgi yozuvlar ichida'),
+          kpi('Xato urinishlar', 'info', null, count(/^(login\.fail|password\.wrong)$/), 'ta', null, 'Oxirgi yozuvlar ichida'),
+          kpi('Bloklangan kirishlar', 'lock', null, count(/^login\.blocked$/), 'ta', null, 'Oxirgi yozuvlar ichida')),
+        h('section', { class: 'card' }, h('h3', { class: 'card-title' }, "Parolni o'zgartirish"), passwordForm(() => toast('Parol almashtirildi'))),
+        c.audit];
+    }
+  }
+  const nav = h('nav', { class: 'set-nav', 'aria-label': "Sozlamalar bo'limlari" }, SETTINGS_TABS.map(([id, label, ic]) =>
+    h('a', { href: `/sozlamalar/${id}`, 'data-link': true, class: id === tab[0] ? 'on' : '', 'aria-current': id === tab[0] ? 'page' : null }, icon(ic), label)));
+  return h('div', { class: 'stack' },
+    h('div', { class: 'page-title' }, h('h1', {}, 'Sozlamalar'), h('p', {}, "Tizim, foydalanuvchilar va xavfsizlik sozlamalari")),
+    h('div', { class: 'set-layout' }, nav,
+      h('div', { class: 'set-body stack' },
+        h('div', { class: 'set-head' }, h('div', {}, h('h2', {}, tab[1]), h('p', {}, tab[3])), action),
+        ...body)));
+}
+/* ---------- Planshetlarni boshqarish (Sozlamalar > Planshetlar) ---------- */
+async function boardGo(id) { S.boards = await api('/api/boards'); go(`/planshetlar#p-${id}`); }
+function boardNew() {
+  formDialog('Yangi planshet', [{ name: 'title', label: 'Nomi', required: true },
+  { name: 'copy', label: 'Asos', type: 'select', options: [['', tr("Bo'sh planshet")], ...S.boards.map((b) => [b.id, tr(b.title)])] }], "Qo'shish", async (v) => {
+  const res = await api('/api/boards', 'POST', { title: v.title, copy_from: v.copy ? Number(v.copy) : null });
+  await boardGo(res.id);
+});
+}
+async function boardAccess(board, after) {
+  try {
+    const st = await api('/api/structure');
+    formDialog('Planshetni biriktirish', [
+      { name: 'directions', label: 'Tahrirlay oladigan prorektorlar', type: 'checks', value: board.directions || [], options: st.branches.map((x) => [x.direction_id, x.responsible]) },
+      { name: 'restricted', label: "Kim ko'radi", type: 'select', value: board.restricted ? '1' : '0',
+        options: [['0', 'Barcha foydalanuvchilar'], ['1', "Faqat rektor, biriktirilgan prorektor va mas'ul xodim"]] },
+    ], 'Saqlash', async (v) => {
+      await api(`/api/boards/${board.id}/access`, 'PUT', { directions: v.directions, restricted: v.restricted === '1' });
+      await after();
+      toast('Saqlandi');
+    });
+  } catch (e) { toast(e.message); }
+}
+async function boardArchiveList() {
+  try {
+    const list = await api('/api/boards/archive');
+    const dlg = h('dialog', { onclose: () => dlg.remove() },
+      h('div', { class: 'title-row', style: 'margin-bottom:10px' }, h('h3', {}, 'Arxivdagi planshetlar'), h('button', { class: 'btn', onclick: () => dlg.close() }, 'Yopish')),
+      h('p', { class: 'note', style: 'margin:0 0 10px' }, "Bu planshetlarning ma'lumoti boshqa planshetlarga ko'chirilgan. Qaytarilgan planshet ro'yxat oxiriga qo'shiladi."),
+      list.length ? list.map((x) => h('div', { class: 'ver' }, h('span', {}, h('b', {}, x.title), ` · ${x.scope}`), h('button', {
+        class: 'btn',
+        onclick: async () => {
+          try { await api(`/api/boards/${x.id}/unarchive`, 'POST', {}); S.boards = await api('/api/boards'); dlg.close(); go(`/planshetlar#p-${x.id}`); toast('Qaytarildi'); } catch (e) { toast(e.message); }
+        },
+      }, 'Qaytarish'))) : h('p', { class: 'note' }, "Arxiv bo'sh"));
+    translate(dlg);
+    document.body.append(dlg);
+    dlg.showModal();
+  } catch (e) { toast(e.message); }
+}
+async function boardHistory(board, canEdit) {
+  try {
+    const versions = await api(`/api/boards/${board.id}/versions`);
+    const dlg = h('dialog', { onclose: () => dlg.remove() },
+      h('div', { class: 'title-row', style: 'margin-bottom:10px' }, h('h3', {}, "O'zgarishlar tarixi"), h('button', { class: 'btn', onclick: () => dlg.close() }, 'Yopish')),
+      versions.length ? versions.map((x) => h('div', { class: 'ver' }, h('span', {}, `${x.ts} · ${x.user_name}`), canEdit ? h('button', {
+        class: 'btn',
+        onclick: async () => {
+          try {
+            await api(`/api/boards/${board.id}/restore/${x.id}`, 'POST', {});
+            S.boards = await api('/api/boards');
+            dlg.close(); route(); toast('Tiklandi');
+          } catch (e) { toast(e.message); }
+        },
+      }, 'Tiklash') : null)) : h('p', { class: 'note' }, "Hali o'zgarishlar yo'q"));
+    translate(dlg);
+    document.body.append(dlg);
+    dlg.showModal();
+  } catch (e) { toast(e.message); }
+}
+
 async function checkConsistency() {
   try {
     const v = await api('/api/values');
@@ -3108,24 +3199,22 @@ function shell(path, content) {
     store.set('side', next ? 'collapsed' : 'open');
     const label = next ? 'Panelni yoyish' : "Panelni yig'ish";
     toggleBtn.setAttribute('aria-label', tr(label)); toggleBtn.title = tr(label);
-    toggleBtn.replaceChildren(icon(next ? 'arrow' : 'back'));
+    toggleBtn.replaceChildren(icon(next ? 'chevR' : 'chevL'));
     setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 220);
   };
-  const toggleBtn = h('button', { class: 'side-toggle', 'aria-label': collapsed ? 'Panelni yoyish' : "Panelni yig'ish", title: collapsed ? 'Panelni yoyish' : "Panelni yig'ish", onclick: toggleSide }, icon(collapsed ? 'arrow' : 'back'));
+  const toggleBtn = h('button', { class: 'side-toggle', 'aria-label': collapsed ? 'Panelni yoyish' : "Panelni yig'ish", title: collapsed ? 'Panelni yoyish' : "Panelni yig'ish", onclick: toggleSide }, icon(collapsed ? 'chevR' : 'chevL'));
   const side = h('aside', { class: 'sidebar' },
+    toggleBtn,
     h('nav', { class: 'nav', onscroll: (e) => { S.navTop = e.currentTarget.scrollTop; } },
-      toggleBtn,
       S.user.role === 'editor' ? null : [
         link('/', 'home', 'Bosh sahifa', path === '/' || path.startsWith('/bolim')),
         link('/indicators', 'chart', "Ko'rsatkichlar", path.startsWith('/indicators')),
         link('/tuzilma', 'org', 'Boshqaruv tuzilmasi', path === '/tuzilma'),
         link('/passport', 'map', 'Universitet', path === '/passport')],
-      S.user.role === 'admin' ? link('/nazorat', 'check', 'Nazorat', path === '/nazorat') : null,
-      S.user.role === 'admin' ? link('/foydalanuvchilar', 'user', 'Foydalanuvchilar', path === '/foydalanuvchilar') : null,
+      S.user.role === 'admin' ? link('/sozlamalar', 'sliders', 'Sozlamalar', /^\/(sozlamalar|nazorat|foydalanuvchilar)/.test(path)) : null,
       link('/planshetlar', 'board', 'Planshetlar', path === '/planshetlar'),
       h('div', { class: 'subnav' }, S.boards.map((b, i) => h('a', { href: `/planshetlar#p-${b.id}`, 'data-link': true, onclick: closeMenu, class: path === '/planshetlar' && b.id === activeHash ? 'on' : '' }, h('em', {}, i + 1), h('span', {}, b.title))))),
     h('div', { class: 'side-foot' },
-      homeLink('side-home'),
       h('div', { class: 'who' },
         h('a', { class: `who-link ${path === '/profil' ? 'on' : ''}`, href: '/profil', 'data-link': true, onclick: closeMenu, title: 'Profil' }, avatar(S.user), h('div', {}, h('b', {}, S.user.full_name), h('small', {}, ROLE_NAME[S.user.role]))),
         h('button', { class: 'icon-btn plain', 'aria-label': 'Chiqish', title: 'Chiqish', onclick: logout }, icon('logout'))),
@@ -3228,8 +3317,8 @@ async function resolve(path) {
   const dir = path.match(/^\/indicators\/(\d+)$/);
   if (dir) { S.values = await api('/api/values'); return viewDirection(Number(dir[1])); }
   if (path === '/passport') return viewMap();
-  if (path === '/nazorat') return S.user.role === 'admin' ? viewControl() : h('div', { class: 'card empty' }, 'Sahifa topilmadi');
-  if (path === '/foydalanuvchilar') return viewUsers();
+  const settings = path.match(/^\/(?:sozlamalar(?:\/([\w-]+))?|(nazorat)|(foydalanuvchilar))$/);
+  if (settings) return S.user.role === 'admin' ? viewSettings(settings[1] || settings[2] || settings[3]) : h('div', { class: 'card empty' }, 'Sahifa topilmadi');
   if (path === '/planshetlar') {
     [S.values, S.snaps, S.settingsCache] = await Promise.all([api('/api/values'), api('/api/snapshots').catch(() => null), api('/api/settings').catch(() => ({}))]);
     return viewBoards();

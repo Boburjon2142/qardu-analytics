@@ -1,6 +1,7 @@
 """Central authorization policy (RBAC + organization scope + object permission + confidentiality).
 
-Milestone 2.3: rules for the Phase 2 resources (organization registry, access management).
+Milestones 2.3-2.4: rules for the Phase 2 resources (organization registry, access management,
+structure-change requests).
 No view or serializer may implement its own `if role == ...` checks; they must call into this
 module. Anything not explicitly allowed here is denied.
 
@@ -16,7 +17,7 @@ from datetime import date
 from django.utils import timezone
 
 from apps.access.models import Role, RoleAssignment, SupervisionScope
-from apps.organization.models import OrganizationUnitVersion
+from apps.organization.models import OrganizationChangeRequest, OrganizationUnitVersion
 from apps.organization.services import ancestor_ids, as_of_q, descendant_ids
 
 ALL = None  # sentinel: unrestricted organization scope
@@ -24,6 +25,11 @@ ALL = None  # sentinel: unrestricted organization scope
 # Roles that may read the whole organization structure (Phase 2 matrix). Structure only:
 # this grants no access to results or confidential content in later phases.
 _WHOLE_TREE_ROLES = frozenset({Role.TECH_ADMIN, Role.RECTOR, Role.ORG_STRUCTURE_APPROVER})
+
+# Structure-change workflow (milestone 2.4, permission matrix). Unit scope is irrelevant here:
+# these are global, structure-only roles. tech_admin proposes, org_structure_approver decides;
+# the two are deliberately separate so no one role can both propose and approve.
+_CHANGE_READ_ROLES = frozenset({Role.TECH_ADMIN, Role.RECTOR, Role.ORG_STRUCTURE_APPROVER})
 
 
 def _is_active_user(user) -> bool:
@@ -99,6 +105,13 @@ def can(user, action: str, obj=None, at=None, on=None) -> bool:
         return False
     if action == "access.manage":
         return has_role(user, Role.TECH_ADMIN, at)
+    if action in (
+        "org.change.propose",
+        "org.change.read",
+        "org.change.decide",
+        "org.change.withdraw",
+    ):
+        return _can_change_request(user, action, obj, at)
     if action in ("org.read", "org.history"):
         unit_id = _unit_id(obj)
         if unit_id is None:
@@ -109,10 +122,26 @@ def can(user, action: str, obj=None, at=None, on=None) -> bool:
     return False
 
 
+def _can_change_request(user, action: str, obj, at) -> bool:
+    roles = {role for role, _ in active_roles(user, at)}
+    if action == "org.change.propose":
+        return Role.TECH_ADMIN in roles
+    if action == "org.change.read":
+        return bool(roles & _CHANGE_READ_ROLES)
+    # decide / withdraw act on one request and depend on who wrote it: an object is required.
+    if not isinstance(obj, OrganizationChangeRequest):
+        return False
+    if action == "org.change.decide":
+        return Role.ORG_STRUCTURE_APPROVER in roles and obj.proposed_by_id != user.pk
+    return Role.TECH_ADMIN in roles and obj.proposed_by_id == user.pk  # withdraw: author only
+
+
 def scope_queryset(user, queryset, on=None, at=None):
     """Restrict a queryset to what `user` may see. Unknown models are denied (empty)."""
     if not _is_active_user(user):
         return queryset.none()
+    if getattr(queryset, "model", None) is OrganizationChangeRequest:
+        return queryset if can(user, "org.change.read", at=at) else queryset.none()
     if getattr(queryset, "model", None) is OrganizationUnitVersion:
         ids = readable_unit_ids(user, on, at)
         return queryset if ids is ALL else queryset.filter(unit_id__in=ids)

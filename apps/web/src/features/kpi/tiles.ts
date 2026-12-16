@@ -1,12 +1,9 @@
 import type { StatDetail } from "@/components/dashboard/StatDetailDialog";
 import { getDatasetByPeriod } from "@/data/mocks/dashboard.mock";
 import {
-  DEPARTMENTS,
-  DIRECTIONS,
   DSC_AGE,
   DSC_TENURE,
   MASTER_YEAR,
-  SPECIALITIES,
   STAFF_AGE,
 } from "@/data/mocks/kpi-detail.mock";
 import type { ActivityChart, NamedCount } from "@/features/activity/types";
@@ -14,6 +11,9 @@ import type { ReportingPeriod } from "@/features/dashboard/types";
 import { researchSeries } from "@/features/research/view";
 import type { TFunction } from "@/i18n/LanguageProvider";
 import { allocate } from "./allocate";
+import { staffFigures, type PanelStaff } from "./staffFigures";
+import { orgFigures, type PanelOrg } from "./orgFigures";
+import { studentFigures, type PanelStudents } from "./studentFigures";
 import { byName, levelsByFaculty, type KpiPageId } from "./view";
 
 export interface KpiTile extends StatDetail {
@@ -54,13 +54,20 @@ function perFaculty(faculties: { id: string; name: string }[], values: number[],
     .sort((a, b) => byName(a.name, b.name));
 }
 
-function students(period: ReportingPeriod, t: TFunction): StatDetail[] {
-  const { byFaculty, byCourse } = getDatasetByPeriod(period).students;
-  const { bachelors, masters, doctoral } = levelsByFaculty(period);
+function students(period: ReportingPeriod, t: TFunction, panel?: PanelStudents): StatDetail[] {
+  const { byFaculty, byCourse } = studentFigures(period, panel);
+  const { bachelors, masters, doctoral } = levelsByFaculty(period, panel);
   const bachelorTotal = sum(bachelors);
   const masterTotal = sum(masters);
   const courses = allocate(bachelorTotal, byCourse.map((c) => c.count));
   const research = researchSeries(period);
+  // The defences are the panel's too, as on the research page.
+  const defences = panel?.defences
+    ? research.defenceTrend.map((item) => ({
+        ...item,
+        count: Math.round((item.count * panel.defences!) / research.defenceTrend[research.defenceTrend.length - 1].count),
+      }))
+    : research.defenceTrend;
 
   return [
     {
@@ -87,16 +94,17 @@ function students(period: ReportingPeriod, t: TFunction): StatDetail[] {
       value: sum(doctoral),
       unit: t("nafar"),
       charts: [
-        chart("donut", "Doktorantlar tarkibi", "Doktorantlar o'qish shakli bo'yicha.", "nafar", "indigo", research.doctorates.map((d) => ({ ...d, name: t(d.name) }))),
-        chart("bars", "Himoyalar dinamikasi", "Yil davomida dissertatsiya himoya qilganlar soni.", "nafar", "indigo", research.defenceTrend, "#5C61A2"),
+        chart("donut", "Doktorantlar tarkibi", "Doktorantlar o'qish shakli bo'yicha.", "nafar", "indigo", split(research.doctorates.map((d): [string, number] => [d.name, d.count]), sum(doctoral), t).map((item, i) => ({ ...item, color: research.doctorates[i].color }))),
+        chart("bars", "Himoyalar dinamikasi", "Yil davomida dissertatsiya himoya qilganlar soni.", "nafar", "indigo", defences, "#5C61A2"),
       ],
     },
   ];
 }
 
-function faculties(period: ReportingPeriod, t: TFunction): StatDetail[] {
-  const { byFaculty } = getDatasetByPeriod(period).students;
-  const { bachelors, masters } = levelsByFaculty(period);
+function faculties(period: ReportingPeriod, t: TFunction, panel?: PanelOrg): StatDetail[] {
+  const { byFaculty } = studentFigures(period, panel?.students);
+  const { bachelors, masters } = levelsByFaculty(period, panel?.students);
+  const { departments: DEPARTMENTS, directions: DIRECTIONS, specialities: SPECIALITIES } = orgFigures(panel);
   const of = (table: Record<string, number>) => byFaculty.map((f) => table[f.id] ?? 0);
   const perUnit = (students: number[], units: number[]) =>
     students.map((count, i) => (units[i] > 0 ? Number((count / units[i]).toFixed(1)) : 0));
@@ -126,9 +134,9 @@ function faculties(period: ReportingPeriod, t: TFunction): StatDetail[] {
   ];
 }
 
-function teachers(period: ReportingPeriod, t: TFunction): StatDetail[] {
+function teachers(period: ReportingPeriod, t: TFunction, panel?: PanelStaff): StatDetail[] {
   const data = getDatasetByPeriod(period);
-  const { byDegree, byTitle, byFaculty: members } = data.teachersAndResearch;
+  const { byDegree, byTitle, byFaculty: members } = staffFigures(period, panel);
   const degree = (id: string) => byDegree.find((d) => d.id === id)?.count ?? 0;
   const names = new Map(data.students.byFaculty.map((f) => [f.id, f.name]));
   const faculties = members.map((f) => ({ id: f.id, name: names.get(f.id) ?? f.facultyName }));
@@ -170,7 +178,7 @@ function teachers(period: ReportingPeriod, t: TFunction): StatDetail[] {
 }
 
 /** Details behind the three tiles under the headline figure, for the selected reporting period. */
-export function buildKpiTiles(id: KpiPageId, period: ReportingPeriod, t: TFunction): KpiTile[] {
-  const details = id === "students" ? students(period, t) : id === "faculties" ? faculties(period, t) : teachers(period, t);
+export function buildKpiTiles(id: KpiPageId, period: ReportingPeriod, t: TFunction, panel?: PanelStudents, staff?: PanelStaff, org?: PanelOrg): KpiTile[] {
+  const details = id === "students" ? students(period, t, panel) : id === "faculties" ? faculties(period, t, org) : teachers(period, t, staff);
   return details.map((detail, i) => ({ ...detail, slug: TILE_SLUGS[id][i] }));
 }

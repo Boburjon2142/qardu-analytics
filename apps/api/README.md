@@ -1,9 +1,9 @@
 # apps/api — Django + DRF
 
-Status: Phase 2.3 (identity foundation, effective-dated organization registry, time-bounded roles
-and RBAC). Custom email-login `User`, DB sessions, CSRF, login throttling, append-only `AuditEvent`,
+Status: Phase 2.4 (identity foundation, effective-dated organization registry, time-bounded roles
+and RBAC, structure-change requests; migrations `organization` 0003/0004 not yet applied to the dev DB). Custom email-login `User`, DB sessions, CSRF, login throttling, append-only `AuditEvent`,
 `RoleAssignment` / `SupervisionScope` (history-guarded), central `apps.policy` with organization
-scope per role. Not yet: organization change requests (2.4), full isolation suite (2.5).
+scope per role. Not yet: full isolation suite (2.5).
 
 ## Local setup (Windows, Python 3.14)
 ```powershell
@@ -53,6 +53,11 @@ $env:DJANGO_SECRET_KEY="x"; .\.venv\Scripts\python manage.py check
   scoped through `policy`: rector/tech_admin/org_structure_approver see all units; dean — own faculty
   subtree; vice_rector — assigned units only; unit_head/approver — own unit; plus the ancestor
   breadcrumb (history only within scope). Out-of-scope units are 404.
+- `GET|POST org/change-requests/` (`?status=&kind=`), `GET org/change-requests/<id>/`,
+  `POST .../<id>/approve|reject/` (optional `decision_note`), `POST .../<id>/withdraw/` — structure
+  changes. tech_admin proposes and withdraws own; org_structure_approver decides (never own);
+  rector/tech_admin/approver read. No read access → 404; no right for the action → 403 (audited);
+  already decided or structure changed since → 409. Approval writes the effective-dated version.
 - `GET access/me/` — the caller's own active roles and supervised units.
 - `GET|POST access/role-assignments/`, `POST access/role-assignments/<id>/revoke/`,
   `GET|POST access/supervision-scopes/`, `POST access/supervision-scopes/<id>/revoke/` —

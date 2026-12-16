@@ -33,6 +33,8 @@ export interface DoughnutChartProps<T extends DoughnutSegment = DoughnutSegment>
   variant?: "default" | "presentation";
   /** Show every legend row instead of scrolling a long stacked legend. */
   fullLegend?: boolean;
+  /** "side" in a narrow card: keep the legend beside a smaller ring. */
+  compactSide?: boolean;
 }
 
 const DEFAULT_PALETTE = [
@@ -61,6 +63,7 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
   layout = "stacked",
   variant = "default",
   fullLegend = false,
+  compactSide = false,
 }: DoughnutChartProps<T>) {
   const t = useT();
   const side = layout === "side";
@@ -76,6 +79,9 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
   const ringHeight = phone && !big ? Math.min(height, 172) : height;
   // The label stays inside the ring's hole.
   const centerWidth = big ? Math.round(height * 0.5) : phone ? 80 : 96;
+  // A small ring's hole cannot hold a long name over the figure without running into the ring;
+  // the legend row under the pointer is highlighted and already carries the name.
+  const nameInHole = big || !showLegend || ringHeight > 200;
 
   if (!data || data.length === 0) {
     return (
@@ -120,7 +126,9 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
         side
           ? big
             ? "flex flex-col md:flex-row md:items-center gap-5 w-full flex-1 md:justify-center md:gap-16"
-            : "flex flex-col gap-5 w-full flex-1 [@container(min-width:33rem)]:flex-row [@container(min-width:33rem)]:items-center"
+            : compactSide
+              ? "flex flex-col gap-3 w-full flex-1 [@container(min-width:23rem)]:flex-row [@container(min-width:23rem)]:items-center"
+              : "flex flex-col gap-5 w-full flex-1 [@container(min-width:33rem)]:flex-row [@container(min-width:33rem)]:items-center"
           : "flex flex-col items-center justify-start w-full"
       }
     >
@@ -128,7 +136,9 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
       <div
         className={
           fluid
-            ? "relative w-full [@container(min-width:33rem)]:w-[var(--d)] [@container(min-width:33rem)]:shrink-0"
+            ? compactSide
+              ? "relative w-full [@container(min-width:23rem)]:w-[var(--d)] [@container(min-width:23rem)]:shrink-0"
+              : "relative w-full [@container(min-width:33rem)]:w-[var(--d)] [@container(min-width:33rem)]:shrink-0"
             : side
               ? "relative w-full md:w-[var(--d)] md:shrink-0"
               : "relative w-full"
@@ -172,13 +182,15 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
           >
             {activeItem ? (
               <>
-                <span
-                  className="text-[10px] font-medium text-slate-500 leading-[1.15] line-clamp-3 break-words [text-wrap:balance]"
-                  style={big ? { fontSize: labelSize, lineHeight: 1.2 } : undefined}
-                  title={activeItem.name}
-                >
-                  {activeItem.name}
-                </span>
+                {nameInHole && (
+                  <span
+                    className="text-[10px] font-medium text-slate-500 leading-[1.15] line-clamp-3 break-words [text-wrap:balance]"
+                    style={big ? { fontSize: labelSize, lineHeight: 1.2 } : undefined}
+                    title={activeItem.name}
+                  >
+                    {activeItem.name}
+                  </span>
+                )}
                 <span
                   className="mt-0.5 whitespace-nowrap text-lg font-extrabold text-slate-900 tracking-tight tabular-nums"
                   style={big ? { fontSize: valueSize, lineHeight: 1.1 } : undefined}
@@ -228,7 +240,9 @@ export function DoughnutChart<T extends DoughnutSegment = DoughnutSegment>({
               ? `min-w-0 w-full ${
                 big
                   ? "md:border-l md:border-slate-100 md:pl-5 md:grow-0 md:basis-[38rem]"
-                  : "border-t border-slate-100 pt-3 [@container(min-width:33rem)]:flex-1 [@container(min-width:33rem)]:border-l [@container(min-width:33rem)]:border-t-0 [@container(min-width:33rem)]:pl-5 [@container(min-width:33rem)]:pt-0"
+                  : compactSide
+                    ? "border-t border-slate-100 pt-3 [@container(min-width:23rem)]:flex-1 [@container(min-width:23rem)]:border-l [@container(min-width:23rem)]:border-t-0 [@container(min-width:23rem)]:pl-2 [@container(min-width:23rem)]:pt-0"
+                    : "border-t border-slate-100 pt-3 [@container(min-width:33rem)]:flex-1 [@container(min-width:33rem)]:border-l [@container(min-width:33rem)]:border-t-0 [@container(min-width:33rem)]:pl-5 [@container(min-width:33rem)]:pt-0"
               } ${
                 chartData.length > 6
                   ? `space-y-0.5 md:space-y-0 md:gap-x-8 ${big ? "md:columns-[24rem]" : "md:columns-[17rem]"}`

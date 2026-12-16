@@ -99,9 +99,9 @@ export const MASTER_YEAR: [name: string, weight: number][] = [
 
 /** Age and length of service of doctors of science; broad groups, so none of them gets small. */
 export const DSC_AGE: [name: string, weight: number][] = [
-  ["40 yoshgacha", 18],
+  ["40 yoshgacha", 20],
   ["40–49 yosh", 30],
-  ["50–59 yosh", 32],
+  ["50–59 yosh", 30],
   ["60 va katta", 20],
 ];
 export const DSC_TENURE: [name: string, weight: number][] = [
@@ -126,3 +126,37 @@ export const LEAVE_REASONS: [name: string, weight: number][] = [
 
 /** Share of staff with a doctoral degree in the first two of the five years; the rest comes from the period datasets. */
 export const SCIENTIFIC_SHARE_EARLY_YEARS = [41.2, 42.6];
+
+/**
+ * Dual, joint-programme and foreign students. The totals of 2024-2025 (dual students, joint
+ * programme directions, foreign students) repeat the statistics panel; the splits are synthetic.
+ */
+export const DUAL_STUDENTS = 4858;
+export const JOINT_STUDENTS: [level: string, students: number, color: string][] = [
+  ["Bakalavriat (6 ta yo'nalish)", 312, "#3E5BA1"],
+  ["Magistratura (5 ta yo'nalish)", 86, "#F26A1B"],
+];
+export const FOREIGN_BY_COUNTRY: [country: string, students: number][] = [
+  ["Turkmaniston", 46],
+  ["Afg'oniston", 23],
+  ["Tojikiston", 18],
+  // Countries with only a few students are not named.
+  ["Boshqa davlatlar", 13],
+];
+
+/** Weights of the bachelor admission by programme of study, alphabetical; the small ones are grouped. */
+export const ADMISSION_DIRECTIONS: [programme: string, weight: number][] = [
+  ["Axborot tizimlari va texnologiyalari", 8],
+  ["Biologiya", 4],
+  ["Boshlang'ich ta'lim", 10],
+  ["Filologiya (ingliz tili)", 9],
+  ["Filologiya (o'zbek tili)", 7],
+  ["Geografiya", 3],
+  ["Iqtisodiyot", 8],
+  ["Kimyo", 4],
+  ["Maktabgacha ta'lim", 6],
+  ["Matematika", 6],
+  ["Psixologiya", 4],
+  ["Tarix", 5],
+  ["Boshqa yo'nalishlar", 26],
+];

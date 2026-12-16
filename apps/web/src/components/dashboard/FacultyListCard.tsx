@@ -25,7 +25,7 @@ export function FacultyListCard({
   return (
     <ChartCard
       accent="green"
-      className="!px-3.5 !py-2 [@media(max-height:760px)]:!py-1"
+      className="!px-3.5 !py-2 [@media(max-height:820px)]:!py-1"
       title={t("Fakultetlar")}
       unit={`${faculties.length} ${t("ta")}`}
       isLoading={isLoading}
@@ -47,7 +47,7 @@ export function FacultyListCard({
         {faculties.map((faculty, i) => (
           <li
             key={faculty.id}
-            className="flex gap-2 border-b border-slate-200/70 py-1 text-[13px] font-medium leading-5 text-slate-800 last:border-b-0 max-sm:py-0 [@media(max-height:760px)]:py-0"
+            className="flex gap-2 border-b border-slate-200/70 py-1 text-[13px] font-medium leading-5 text-slate-800 last:border-b-0 max-sm:py-0 [@media(max-height:820px)]:py-0.5"
           >
             <span className="w-4 shrink-0 text-right tabular-nums text-slate-500">{i + 1}.</span>
             <span className="min-w-0">{faculty.name}</span>

@@ -15,6 +15,9 @@ import { Users } from "lucide-react";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/korsatkichlar/talabalar" }));
 
+// The pages are checked on sample data; the panel is not reachable here.
+vi.mock("@/features/dashboard/hooks/usePanelHome", () => ({ usePanelHome: () => ({ data: null }) }));
+
 const identity = (text: string) => text;
 const periods = REPORTING_PERIOD_OPTIONS.map((o) => o.id);
 const charts = (id: (typeof KPI_CARDS)[number]["id"], period = periods[0]) =>
