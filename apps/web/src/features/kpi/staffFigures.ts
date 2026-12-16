@@ -7,6 +7,8 @@ export interface PanelStaff {
   total: number;
   dsc: number;
   phd: number;
+  /** Panel figures by key (`edu.*`, `intern.*`), for the breakdowns the panel also holds. */
+  extra?: Record<string, number>;
 }
 
 /** The panel only holds the current year; anything else stays sample data. */
@@ -20,7 +22,7 @@ export function panelStaff(
   if (period !== "2024-2025" || total === undefined || dsc === undefined || phd === undefined) {
     return undefined;
   }
-  return { total, dsc, phd };
+  return { total, dsc, phd, extra: values };
 }
 
 /**

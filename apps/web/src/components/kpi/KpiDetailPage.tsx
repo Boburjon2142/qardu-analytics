@@ -56,6 +56,7 @@ export function KpiDetailPage({ id }: { id: KpiPageId }) {
   const value = panel?.total ?? staff?.total ?? getDatasetByPeriod(period).kpi[card.valueKey];
   const headline = buildHeadlineTrends(period, t, panel?.total, staff?.total)[card.id];
   const title = t(card.title);
+  const women = staff?.extra?.["women.total"];
 
   return (
     <DashboardLayout title={title} breadcrumb={title} isSampleData period={period} onPeriodChange={setPeriod}>
@@ -72,14 +73,22 @@ export function KpiDetailPage({ id }: { id: KpiPageId }) {
           <div className="absolute right-3 top-3">
             <HeadlineTrend chart={headline} />
           </div>
-          <p className="flex min-h-[52px] flex-wrap items-baseline gap-x-3 gap-y-1 pr-24">
-            <span className="text-4xl font-extrabold tabular-nums text-slate-900">{formatNumber(value)}</span>
-            <span className="text-lg font-semibold text-slate-500">{t(card.unit)}</span>
+          <p className="flex min-h-[52px] flex-wrap items-center gap-x-3 gap-y-1 pr-24">
+            <span className="text-5xl font-extrabold leading-none tabular-nums text-slate-900">{formatNumber(value)}</span>
+            <span className="flex flex-col gap-0.5 leading-none">
+              <span className="text-lg font-semibold text-slate-500">{t(card.unit)}</span>
+              <span className="text-lg font-bold text-slate-800">{title}</span>
+            </span>
             <span className="rounded bg-[#EDF5F2] px-1.5 py-0.5 text-xs font-semibold text-[#2F7561]">
               {staff
                 ? t("Ilmiy salohiyat: {value}%", { value: Math.round(((staff.dsc + staff.phd) / staff.total) * 100) })
                 : headlineNote(card, period, t)}
             </span>
+            {women !== undefined && (
+              <span className="rounded bg-[#EDF5F2] px-1.5 py-0.5 text-xs font-semibold text-[#2F7561]">
+                {t("Ayol professor-o'qituvchilar: {value}", { value: `~${formatNumber(women)}` })}
+              </span>
+            )}
           </p>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {tiles.map((tile) => (

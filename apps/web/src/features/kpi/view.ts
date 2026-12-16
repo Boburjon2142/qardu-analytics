@@ -422,8 +422,27 @@ function faculties(period: ReportingPeriod, t: TFunction, panel?: PanelOrg): Kpi
   ];
 }
 
+/** Smallest group the public pages show on its own; smaller ones could point to a person. */
+const MIN_GROUP = 10;
+
+/**
+ * Rows of a breakdown for a public page: groups under MIN_GROUP are combined into one "Boshqalar"
+ * row, which takes the smallest remaining group along if it would still be under MIN_GROUP.
+ */
+function hideSmallGroups(rows: NamedCount[], t: TFunction): NamedCount[] {
+  const big = rows.filter((r) => r.count >= MIN_GROUP);
+  const small = rows.filter((r) => r.count < MIN_GROUP);
+  if (small.length === 0) return rows;
+  let rest = small.reduce((a, r) => a + r.count, 0);
+  if (rest < MIN_GROUP && big.length > 0) {
+    const smallest = big.reduce((m, r) => (r.count < m.count ? r : m));
+    big.splice(big.indexOf(smallest), 1);
+    rest += smallest.count;
+  }
+  return [...big, row("other", t("Boshqalar"), rest)].sort((a, b) => b.count - a.count);
+}
+
 function teachers(period: ReportingPeriod, t: TFunction, panel?: PanelStaff): KpiSection[] {
-  const data = getDatasetByPeriod(period);
   const figures = staffFigures(period, panel);
   const years = YEARS_UNTIL[period];
   const headcount = figures.total;
@@ -467,27 +486,62 @@ function teachers(period: ReportingPeriod, t: TFunction, panel?: PanelStaff): Kp
     items: yearTrend(shares, years),
   };
 
-  const members = figures.byFaculty;
-  const withDegree = figures.byDegree.filter((d) => d.id !== "no_degree").reduce((a, d) => a + d.count, 0);
-  const facultyDegrees = members.reduce((a, f) => a + f.dscCount + f.phdCount, 0);
-  const names = new Map(data.students.byFaculty.map((f) => [f.id, f.name]));
-  const byFaculty: ActivityChart = {
-    type: "hbars",
-    title: "Ilmiy darajali o'qituvchilar ulushi fakultetlar bo'yicha",
-    description: "Har bir fakultet o'qituvchilarining necha foizi fan doktori yoki falsafa doktori darajasiga ega.",
-    unit: "%",
+  const byDegree: ActivityChart = {
+    type: "donut",
+    title: "Ilmiy daraja kesimida",
+    description: "O'qituvchilar ilmiy darajasi bo'yicha: fan doktori, falsafa doktori yoki ilmiy darajasiz.",
+    unit: "nafar",
     accent: "indigo",
-    color: "#5C61A2",
-    items: [...members]
-      .sort((a, b) => byName(t(names.get(a.id) ?? a.facultyName), t(names.get(b.id) ?? b.facultyName)))
-      .map((f) =>
-        row(
-          f.id,
-          t(names.get(f.id) ?? f.facultyName),
-          percent(((f.dscCount + f.phdCount) * withDegree) / facultyDegrees, f.teacherCount)
-        )
-      ),
+    items: figures.byDegree.map((d) => row(d.id, t(d.name), d.count, d.color)),
   };
+
+  const extra = panel?.extra ?? {};
+  const listed = (pairs: [string, string][]) =>
+    pairs.filter(([, key]) => typeof extra[key] === "number").map(([name, key]) => row(key, t(name), extra[key]));
+  const staffExtra: Record<"education" | "interns", NamedCount[]> = {
+    education: listed([
+      ["Tyutorlar", "edu.tutor"],
+      ["Dekan o'rinbosarlari", "edu.vice"],
+      ["Tarbiyachi-pedagoglar", "edu.ped"],
+      ["«Qalqon» xodimlari", "edu.shield"],
+      ["Psixologlar", "edu.psy"],
+      ["Profilaktika inspektorlari", "edu.ins"],
+    ]),
+    interns: listed([
+      ["«El-yurt umidi» jamg'armasi", "intern.ey"],
+      ["Fulbright dasturi", "intern.fb"],
+      ["Innovatsion rivojlanish agentligidan", "intern.ag"],
+    ]),
+  };
+  const extraCharts: ActivityChart[] = [];
+  if (staffExtra.education.length > 0) {
+    extraCharts.push({
+      type: "hbars",
+      title: "Tarbiyaviy ishlar xodimlari",
+      description: "Talabalar bilan tarbiyaviy ishlarni olib boradigan xodimlar lavozimlar bo'yicha.",
+      unit: "nafar",
+      accent: "indigo",
+      color: "#3E5BA1",
+      items: hideSmallGroups(staffExtra.education, t),
+    });
+  }
+  if (staffExtra.interns.length > 0) {
+    const interns = typeof extra["intern.total"] === "number" ? extra["intern.total"] : undefined;
+    extraCharts.push({
+      type: "hbars",
+      title: "Xorijiy ilmiy stajirovkalar",
+      description:
+        interns === undefined
+          ? "Xorijda ilmiy stajirovka o'tayotgan yosh olimlar dastur bo'yicha."
+          : t("Xorijda ilmiy stajirovka o'tayotgan yosh olimlar: {value} nafar. Dasturlar bo'yicha taqsimoti.", {
+              value: formatNumber(interns),
+            }),
+      unit: "nafar",
+      accent: "indigo",
+      color: "#5C61A2",
+      items: hideSmallGroups(staffExtra.interns, t),
+    });
+  }
 
   const bars = (title: string, description: string, pairs: [string, number][], color: string): ActivityChart => ({
     type: "bars",
@@ -521,9 +575,10 @@ function teachers(period: ReportingPeriod, t: TFunction, panel?: PanelStaff): Kp
       charts: [
         bars("Yosh guruhlari bo'yicha", "O'qituvchilar soni yosh guruhlari kesimida.", STAFF_AGE, "#5C61A2"),
         bars("Ish staji bo'yicha", "O'qituvchilar soni universitetda ishlagan yillari bo'yicha.", STAFF_TENURE, "#7075B0"),
-        byFaculty,
+        byDegree,
       ],
     },
+    ...(extraCharts.length > 0 ? [{ title: "Tarbiyaviy ishlar va xorijiy stajirovkalar", charts: extraCharts }] : []),
   ];
 }
 
