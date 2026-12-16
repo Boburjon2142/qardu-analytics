@@ -1052,6 +1052,9 @@ class Handler(BaseHTTPRequestHandler):
         "grad.total", "emp.employed", "emp.yellow", "emp.none",
         "bld.total", "seats.total", "dorm.beds", "eq.pc", "eq.panel", "eq.books",
         "org.faculties", "rank.qs_asia", "rank.green",
+        # Xodimlar sahifasi: tarbiyaviy ishlar xodimlari va xorijiy stajirovkalar taqsimoti.
+        "edu.total", "edu.tutor", "edu.vice", "edu.ped", "edu.shield", "edu.psy", "edu.ins",
+        "intern.ey", "intern.fb", "intern.ag",
     )
 
     def public_home(self, conn):

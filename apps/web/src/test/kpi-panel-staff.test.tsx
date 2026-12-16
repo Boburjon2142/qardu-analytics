@@ -32,6 +32,22 @@ describe("Staff page with the panel's totals", () => {
     tiles[0].charts.forEach((item) => item.items.forEach((row) => expect(row.count).toBeGreaterThanOrEqual(10)));
   });
 
+  it("adds the panel's educational-staff and internship breakdowns without small groups", () => {
+    const extra = {
+      ...values,
+      "edu.tutor": 47, "edu.vice": 12, "edu.ped": 10, "edu.shield": 4, "edu.psy": 2, "edu.ins": 2,
+      "intern.total": 263, "intern.ey": 8, "intern.fb": 5, "intern.ag": 10,
+    };
+    const withExtra = buildKpiSections("teachers", "2024-2025", identity, undefined, panelStaff("2024-2025", extra)!)
+      .flatMap((section) => section.charts);
+    const edu = withExtra.find((item) => item.title === "Tarbiyaviy ishlar xodimlari")!;
+    const interns = withExtra.find((item) => item.title === "Xorijiy ilmiy stajirovkalar")!;
+    expect(total(edu.items)).toBe(77);
+    expect(total(interns.items)).toBe(23);
+    for (const item of [...edu.items, ...interns.items]) expect(item.count).toBeGreaterThanOrEqual(10);
+    expect(charts.some((item) => item.title === "Tarbiyaviy ishlar xodimlari")).toBe(false);
+  });
+
   it("keeps the sample figures for earlier years", () => {
     expect(panelStaff("2023-2024", values)).toBeUndefined();
   });
