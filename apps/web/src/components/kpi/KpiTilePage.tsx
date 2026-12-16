@@ -10,6 +10,10 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { KPI_CARDS } from "@/features/dashboard/kpiCards";
 import { buildKpiTiles } from "@/features/kpi/tiles";
 import type { KpiPageId } from "@/features/kpi/view";
+import { usePanelHome } from "@/features/dashboard/hooks/usePanelHome";
+import { panelOrg } from "@/features/kpi/orgFigures";
+import { panelStaff } from "@/features/kpi/staffFigures";
+import { panelStudents } from "@/features/kpi/studentFigures";
 import { useT } from "@/i18n/LanguageProvider";
 import { formatNumber } from "@/lib/formatters";
 import { usePeriodParam, withPeriod } from "./usePeriodParam";
@@ -18,11 +22,27 @@ import { usePeriodParam, withPeriod } from "./usePeriodParam";
 export function KpiTilePage({ id, slug }: { id: KpiPageId; slug: string }) {
   const t = useT();
   const [period, setPeriod] = usePeriodParam();
+  const home = usePanelHome().data;
+  const panel = useMemo(
+    () => (id === "students" ? panelStudents(period, home?.values) : undefined),
+    [id, period, home]
+  );
+  const org = useMemo(
+    () => (id === "faculties" ? panelOrg(period, home?.values) : undefined),
+    [id, period, home]
+  );
+  const staff = useMemo(
+    () => (id === "teachers" ? panelStaff(period, home?.values) : undefined),
+    [id, period, home]
+  );
   const card = KPI_CARDS.find((item) => item.id === id);
-  const tile = useMemo(() => buildKpiTiles(id, period, t).find((item) => item.slug === slug), [id, slug, period, t]);
+  const tile = useMemo(
+    () => buildKpiTiles(id, period, t, panel, staff, org).find((item) => item.slug === slug),
+    [id, slug, period, t, panel, staff, org]
+  );
   const trends = useMemo(
-    () => tileTrends(id, card?.accent ?? "blue", period, t),
-    [id, card, period, t]
+    () => tileTrends(id, card?.accent ?? "blue", period, t, panel, staff, org),
+    [id, card, period, t, panel, staff, org]
   );
   if (!card || !tile) return null;
 

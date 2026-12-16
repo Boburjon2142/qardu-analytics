@@ -32,6 +32,8 @@ export interface StatCardProps {
    * title). It sits beside the card, not inside it, so pressing it does not open the card.
    */
   corner?: React.ReactNode;
+  /** The corner holds a chart wide enough to need more room beside it. */
+  wideCorner?: boolean;
   /**
    * Tighter spacing and a smaller figure, for cards stacked in a column that has to fit the
    * screen height. The "Batafsil" line is left out: the whole card is still the link.
@@ -53,6 +55,7 @@ export function StatCard({
   onOpen,
   href,
   corner,
+  wideCorner = false,
   dense = false,
 }: StatCardProps) {
   const t = useT();
@@ -119,7 +122,7 @@ export function StatCard({
     <>
       <div className="relative z-10">
         <div className="flex items-start justify-between">
-          <div className={cn("min-w-0 flex-1", corner && "pr-24 max-sm:pr-20")}>
+          <div className={cn("min-w-0 flex-1", corner && (wideCorner ? "max-sm:pr-20 sm:pr-[184px]" : "pr-24 max-sm:pr-20"))}>
             <div className="flex items-center gap-3">
               <span
                 className={cn(

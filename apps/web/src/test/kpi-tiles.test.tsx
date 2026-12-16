@@ -13,6 +13,9 @@ import { LanguageProvider } from "@/i18n/LanguageProvider";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/korsatkichlar/talabalar" }));
 
+// The pages are checked on sample data; the panel is not reachable here.
+vi.mock("@/features/dashboard/hooks/usePanelHome", () => ({ usePanelHome: () => ({ data: null }) }));
+
 const identity = (text: string) => text;
 const periods = REPORTING_PERIOD_OPTIONS.map((o) => o.id);
 const ids = KPI_CARDS.map((card) => card.id);

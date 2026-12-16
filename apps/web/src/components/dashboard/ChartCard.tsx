@@ -41,6 +41,8 @@ export function ChartCard({
 }: ChartCardProps) {
   const t = useT();
   const theme = accent ? CARD_THEMES[accent] : null;
+  // A bare counting word ("ta", "nafar") on its own line says nothing the figures don't.
+  const note = subtitle ? [subtitle, unit].filter(Boolean).join(" · ") : unit === t("ta") || unit === t("nafar") ? "" : unit;
   return (
     <div
       className={cn(
@@ -62,13 +64,7 @@ export function ChartCard({
             <h3 className="text-sm font-bold leading-tight tracking-tight text-slate-900 sm:text-base">
               {title}
             </h3>
-            {(subtitle || unit) && (
-              <p className="text-xs font-medium leading-snug text-slate-500">
-                {subtitle}
-                {subtitle && unit ? " · " : ""}
-                {unit}
-              </p>
-            )}
+            {note && <p className="text-xs font-medium leading-snug text-slate-500">{note}</p>}
           </div>
         </div>
 

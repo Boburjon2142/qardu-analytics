@@ -49,12 +49,15 @@ const PresentationMode = dynamic(
 export function ActivityPage({
   title,
   buildView,
+  sampleView,
   buildFacts,
   cardPages,
   children,
 }: {
   title: string;
   buildView: BuildActivityView;
+  /** The plain sample view, when `buildView` lays real totals over it (see `cardTrends`). */
+  sampleView?: BuildActivityView;
   /** Cards lead to their own pages instead of opening a dialog. */
   cardPages?: { path: string; slugs: Record<string, string> };
   /** Plain figures of this area: cards under the charts, also on a slide and on paper. */
@@ -66,7 +69,7 @@ export function ActivityPage({
   // In the address too, so the year is kept on the way to a card's page and back.
   const [period, setPeriod] = usePeriodParam();
   const view = useMemo(() => buildView(period, t), [buildView, period, t]);
-  const trends = useMemo(() => cardTrends(buildView, period), [buildView, period]);
+  const trends = useMemo(() => cardTrends(buildView, period, sampleView), [buildView, period, sampleView]);
   // Year-by-year charts are not repeated on the page: the cards carry them, and the cards'
   // details, the slideshow and the printed report still show every chart.
   const shown = (sections: ActivityView["sections"]) =>
@@ -133,15 +136,16 @@ export function ActivityPage({
 
             {groups.map((group) => (
               <DashboardSection key={group.title} title={t(group.title)}>
-                <div className={cn("grid grid-cols-1 gap-3 lg:grid-cols-2", group.threeColumns && "xl:grid-cols-3")}>
+                <div className={cn("grid grid-cols-1 gap-3 lg:grid-cols-2", group.threeColumns && "xl:grid-cols-3", group.charts.some((c) => c.inThirds) && "xl:grid-cols-6")}>
                   {toCells(group.charts).map((cell, index, cells) => (
                     <div
                       key={cell[0].title}
                       // A cell left alone on its row takes the whole width.
                       className={cn(
-                        "flex flex-col gap-3 [&>*]:flex-1",
+                        "flex flex-col gap-3 [&>*]:flex-auto",
                         cells.length % 2 === 1 && index === cells.length - 1 && "lg:col-span-2",
-                        group.threeColumns && "xl:col-span-1"
+                        group.threeColumns && "xl:col-span-1",
+                        group.charts.some((c) => c.inThirds) && (cell[0].inThirds ? "xl:col-span-2" : "xl:col-span-3")
                       )}
                     >
                       {cell.map((chart) => (

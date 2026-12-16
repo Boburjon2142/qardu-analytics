@@ -1,9 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { ActivityPage } from "@/components/activity/ActivityPage";
-import { buildResearchView } from "@/features/research/view";
+import { usePanelHome } from "@/features/dashboard/hooks/usePanelHome";
+import { panelResearch } from "@/features/research/panel";
+import { buildResearchView, researchViewWith } from "@/features/research/view";
 
 export default function ResearchPage() {
-  return <ActivityPage title="Ilmiy faoliyat" buildView={buildResearchView} />;
+  const values = usePanelHome().data?.values;
+  const buildView = useMemo(() => researchViewWith(panelResearch("2024-2025", values)), [values]);
+  return <ActivityPage title="Ilmiy faoliyat" buildView={buildView} sampleView={buildResearchView} />;
 }

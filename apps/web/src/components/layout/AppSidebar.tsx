@@ -143,24 +143,22 @@ export function AppSidebar({
           mobileOpen ? "translate-x-0 w-[260px]" : "-translate-x-full lg:translate-x-0"
         )}
       >
-        {/* Collapse / expand toggle (desktop) and close button (phone), as at the top of the panel's menu */}
-        <div className="flex items-center justify-end px-2 pt-2">
-          <button
-            type="button"
-            onClick={toggleCollapse}
-            className={cn(
-              "hidden h-8 items-center rounded-lg px-2.5 text-white/80 outline-none transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white lg:flex",
-              isCollapsed ? "w-full justify-center px-0" : "justify-end"
-            )}
-            aria-label={t(isCollapsed ? "Yon panelni kengaytirish" : "Yon panelni ixchamlashtirish")}
-            title={t(isCollapsed ? "Yon panelni kengaytirish" : "Yon panelni ixchamlashtirish")}
-          >
-            {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-          </button>
+        {/* Desktop: the collapse toggle is a half-moon tab on the sidebar's right edge, so it takes no row of its own. */}
+        <button
+          type="button"
+          onClick={toggleCollapse}
+          className="absolute -right-[18px] top-5 z-10 hidden h-11 w-[18px] items-center justify-center rounded-r-full bg-brand-navy-light pr-0.5 text-white/85 shadow-[2px_0_6px_rgba(23,32,95,0.22)] outline-none transition-colors hover:bg-brand-navy hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-orange lg:flex"
+          aria-label={t(isCollapsed ? "Yon panelni kengaytirish" : "Yon panelni ixchamlashtirish")}
+          title={t(isCollapsed ? "Yon panelni kengaytirish" : "Yon panelni ixchamlashtirish")}
+        >
+          {isCollapsed ? <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.6} /> : <ChevronLeft className="h-3.5 w-3.5" strokeWidth={2.6} />}
+        </button>
+        {/* Phone: close button for the open menu */}
+        <div className="flex items-center justify-end px-2 pt-2 lg:hidden">
           <button
             type="button"
             onClick={onMobileClose}
-            className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 lg:hidden"
+            className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10"
             aria-label={t("Menyuni yopish")}
           >
             <X className="w-5 h-5" />
@@ -170,7 +168,7 @@ export function AppSidebar({
         {/* Navigation List */}
         <nav
           className={cn(
-            "flex-1 pb-4 pt-2 px-2 space-y-1.5",
+            "flex-1 pb-4 pt-3 px-2 space-y-1.5",
             isCollapsed && !mobileOpen ? "overflow-visible" : "overflow-y-auto"
           )}
         >

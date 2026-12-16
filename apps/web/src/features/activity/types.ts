@@ -24,6 +24,20 @@ export interface ActivityCard {
   subMetrics: { label: string; value: string }[];
 }
 
+export interface ActivityPlan {
+  path: string;
+  /** Uzbek source strings, translated where they are rendered (also in rows). */
+  title: string;
+  label: string;
+  chartTitle: string;
+  listTitle: string;
+  count: number;
+  months: NamedCount[];
+  /** Whether the months sum to a year's figure. */
+  addsUp: boolean;
+  rows: { name: string; note: string; meta: string }[];
+}
+
 export interface ActivityChart {
   /** "hbars" suits long category lists; "bridge" walks from a start total to an end total through signed steps. */
   type: "donut" | "bars" | "hbars" | "bridge";
@@ -35,6 +49,12 @@ export interface ActivityChart {
   color?: string;
   /** One plain sentence under the title: what the chart counts and how to read it. Uzbek source string. */
   description?: string;
+  /** A badge in the card's corner, leading to a page with the months and a list. */
+  plan?: ActivityPlan;
+  /** "donut" only: the legend goes under the ring instead of beside it. */
+  legendBelow?: boolean;
+  /** On wide screens three such charts share one row; the others of the group stay two to a row. */
+  inThirds?: boolean;
   /** "hbars" only: the items are in a meaningful order (months, levels), not to be sorted by value. */
   keepOrder?: boolean;
   /** On the page, this chart sits in the block under the cards, right after the one with this title. */

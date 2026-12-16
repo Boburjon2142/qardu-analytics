@@ -15,10 +15,15 @@ import { useDashboardData } from "@/features/dashboard/hooks/useDashboardData";
 import { USES_SAMPLE_DATA } from "@/features/dashboard/services/dashboardRepository";
 import { PrintReport } from "@/components/print/PrintReport";
 import { usePrinting } from "@/components/print/usePrinting";
+import { usePanelHome } from "@/features/dashboard/hooks/usePanelHome";
+import { panelResearch } from "@/features/research/panel";
+import { researchViewWith } from "@/features/research/view";
 import { useT } from "@/i18n/LanguageProvider";
 import { localizeDataset } from "@/i18n/localizeDataset";
 import { formatNumber, formatPercentage } from "@/lib/formatters";
 import { ManagementStructure } from "@/components/overview/ManagementStructure";
+import { PanelIndicatorCards } from "@/components/overview/PanelIndicatorCards";
+import { WelcomeBanner } from "@/components/overview/WelcomeBanner";
 import {
   LABORATORY_COLORS,
   LIBRARY_CHARTS,
@@ -76,8 +81,15 @@ export default function DashboardPage() {
     name: t(s.name),
   }));
 
-  const trends = useMemo(() => buildHeadlineTrends(period, t), [period, t]);
-  const sections = useMemo(() => buildSectionSummaries(period, t), [period, t]);
+  const trends = useMemo(
+    () => buildHeadlineTrends(period, t, kpi?.totalStudents, kpi?.totalTeachers),
+    [period, t, kpi?.totalStudents, kpi?.totalTeachers]
+  );
+  const panelValues = usePanelHome().data?.values;
+  const sections = useMemo(
+    () => buildSectionSummaries(period, t, { research: researchViewWith(panelResearch(period, panelValues)) }),
+    [period, t, panelValues]
+  );
   const factSeries = useMemo(() => factTrends(period, t), [period, t]);
 
   // On paper the report replaces the screen layout; without data the page prints as it is.
@@ -96,20 +108,18 @@ export default function DashboardPage() {
       presentDisabled={!data}
     >
       <div className="space-y-4 pb-6">
+        <WelcomeBanner />
+
         {/* 7.1. KPI CARDS */}
         <section aria-label={t("Asosiy ko'rsatkichlar")}>
           {/* Wide screens: the headline cards form a column on the right, the structure sits left of it. */}
           {/* On wide screens this block fills the first screen: what follows is reached by scrolling.
-              128px is the sample-data notice, the header and the page padding above it. */}
-          <div className="grid grid-cols-1 gap-3 xl:min-h-[calc(100dvh-128px)] xl:grid-cols-3 xl:gap-4">
-          <div className="grid grid-cols-1 content-start gap-3 md:grid-cols-2 xl:grid-cols-1 xl:grid-rows-[auto_auto_auto_1fr] xl:content-stretch xl:gap-2">
-            {KPI_CARDS.map((card, index) => (
-              <div
-                key={card.id}
-                className={
-                  index === 2 ? "md:col-span-2 xl:col-span-1 [&>*]:h-full" : "[&>*]:h-full"
-                }
-              >
+              278px is the sample-data notice, the header, the page padding and the greeting above it. */}
+          <div className="grid grid-cols-1 gap-3 xl:min-h-[calc(100dvh-278px)] xl:grid-cols-3 xl:gap-4">
+          <div className="grid grid-cols-1 content-start gap-3 md:grid-cols-2 xl:grid-cols-1 xl:grid-rows-[auto_auto_1fr] xl:content-stretch xl:gap-2">
+            {/* The faculty count is not repeated here: the list of faculties below shows it. */}
+            {KPI_CARDS.filter((card) => card.id !== "faculties").map((card) => (
+              <div key={card.id} className="[&>*]:h-full">
                 <StatCard
                   title={t(card.title)}
                   unit={t(card.unit)}
@@ -118,14 +128,14 @@ export default function DashboardPage() {
                   accentColor={card.accent}
                   // The students' growth is already shown by the corner chart.
                   trendText={(data?.kpiDetails?.[card.id]?.trendText ?? card.trendText) && t(data?.kpiDetails?.[card.id]?.trendText ?? card.trendText ?? "")}
-                  corner={<HeadlineTrend chart={trends[card.id]} dense />}
+                  corner={<HeadlineTrend chart={trends[card.id]} dense wide />}
+                  wideCorner
                   dense
                   subMetrics={(data?.kpiDetails?.[card.id]?.subMetrics ?? card.subMetrics).map((m) => ({
                     label: t(m.label),
                     value: t(m.value),
                   }))}
                   isLoading={isLoading}
-                  href={`/korsatkichlar/${card.slug}`}
                 />
               </div>
             ))}
@@ -140,6 +150,13 @@ export default function DashboardPage() {
           </div>
           <ManagementStructure className="xl:order-first xl:col-span-2" />
           </div>
+        </section>
+
+        <section aria-label={t("Universitet ko'rsatkichlari")}>
+          <h2 className="mb-2 text-sm font-bold tracking-tight text-slate-900 sm:text-base">
+            {t("Universitet ko'rsatkichlari")}
+          </h2>
+          <PanelIndicatorCards />
         </section>
 
         <DashboardSection title={t("Bo'limlar bo'yicha qisqacha")}>

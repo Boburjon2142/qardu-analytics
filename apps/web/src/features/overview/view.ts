@@ -8,7 +8,7 @@ import {
   FACULTY_COUNT,
   STUDENT_HEADCOUNT,
 } from "@/data/mocks/overview.mock";
-import { growth, named, total, yearTrend, type ActivityChart } from "@/features/activity/types";
+import { growth, named, total, yearTrend, type ActivityChart, type BuildActivityView } from "@/features/activity/types";
 import { buildCultureView } from "@/features/culture/view";
 import { cardTrends } from "@/features/activity/cardTrends";
 import { monthsOf } from "@/features/activity/months";
@@ -38,13 +38,20 @@ function scale(rows: [string, number, string?][], whole: number) {
 }
 
 /** The series behind the university page, before translation. */
-export function overviewSeries(period: ReportingPeriod) {
+export function overviewSeries(period: ReportingPeriod, panel?: { total: number; foreign?: number }) {
   const years = YEARS_UNTIL[period];
-  const students = STUDENT_HEADCOUNT[years - 1];
-  const region = scale(REGION_ROWS, students);
+  const students = panel?.total ?? STUDENT_HEADCOUNT[years - 1];
+  // Earlier years keep the sample growth, ending at the headcount shown.
+  const headcounts = STUDENT_HEADCOUNT.map((count) => Math.round((count * students) / STUDENT_HEADCOUNT[years - 1]));
+  // Foreign students are the last region row; the panel publishes their number.
+  const foreign = panel?.foreign;
+  const region =
+    foreign === undefined
+      ? scale(REGION_ROWS, students)
+      : [...scale(REGION_ROWS.slice(0, -1), students - foreign), ...scale(REGION_ROWS.slice(-1), foreign)];
 
   return {
-    studentTrend: yearTrend(STUDENT_HEADCOUNT, years),
+    studentTrend: yearTrend(headcounts, years),
     staffTrend: yearTrend(STAFF_HEADCOUNT, years),
     facultyTrend: yearTrend(FACULTY_COUNT, years),
     gender: scale(GENDER_ROWS, students),
@@ -74,8 +81,8 @@ function overviewChart(
 }
 
 /** Who the students are and where they come from. */
-export function buildStudentProfile(period: ReportingPeriod, t: TFunction) {
-  const series = overviewSeries(period);
+export function buildStudentProfile(period: ReportingPeriod, t: TFunction, panel?: { total: number; foreign?: number }) {
+  const series = overviewSeries(period, panel);
   return {
     portrait: [
       overviewChart(t, "donut", "Talabalar jinsi bo'yicha", "blue", series.gender),
@@ -89,12 +96,17 @@ export function buildStudentProfile(period: ReportingPeriod, t: TFunction) {
   };
 }
 
-export function buildOverviewCharts(period: ReportingPeriod, t: TFunction) {
-  const series = overviewSeries(period);
+export function buildOverviewCharts(period: ReportingPeriod, t: TFunction, studentTotal?: number, staffTotal?: number) {
+  const series = overviewSeries(period, studentTotal ? { total: studentTotal } : undefined);
+  // As for students: the sample growth, ending at the headcount shown.
+  const lastStaff = series.staffTrend[series.staffTrend.length - 1].count;
+  const staffTrend = staffTotal
+    ? series.staffTrend.map((item) => ({ ...item, count: Math.round((item.count * staffTotal) / lastStaff) }))
+    : series.staffTrend;
   return {
     trends: [
       overviewChart(t, "bars", "Talabalar soni dinamikasi", "blue", series.studentTrend, "#3E5BA1"),
-      overviewChart(t, "bars", "Xodimlar soni dinamikasi", "indigo", series.staffTrend, "#5C61A2"),
+      overviewChart(t, "bars", "Xodimlar soni dinamikasi", "indigo", staffTrend, "#5C61A2"),
     ],
   };
 }
@@ -115,10 +127,12 @@ export function headlineNote(
 /** The yearly series behind each headline card of the university page. */
 export function buildHeadlineTrends(
   period: ReportingPeriod,
-  t: TFunction
+  t: TFunction,
+  studentTotal?: number,
+  staffTotal?: number
 ): Record<"students" | "faculties" | "teachers", ActivityChart> {
   const series = overviewSeries(period);
-  const [students, teachers] = buildOverviewCharts(period, t).trends;
+  const [students, teachers] = buildOverviewCharts(period, t, studentTotal, staffTotal).trends;
   const withMonths = (key: string, chart: ActivityChart) => ({
     ...chart,
     months: monthsOf(key, period, chart.items),
@@ -145,9 +159,15 @@ const SECTIONS = [
 ] as const;
 
 /** Headline figures of the other pages, taken from their own cards so they cannot disagree. */
-export function buildSectionSummaries(period: ReportingPeriod, t: TFunction) {
-  return SECTIONS.map(({ id, href, title, accent, build }) => {
-    const trends = cardTrends(build, period);
+export function buildSectionSummaries(
+  period: ReportingPeriod,
+  t: TFunction,
+  /** Views with real totals laid over the sample ones, by section. */
+  live: Partial<Record<(typeof SECTIONS)[number]["id"], BuildActivityView>> = {}
+) {
+  return SECTIONS.map(({ id, href, title, accent, build: sample }) => {
+    const build = live[id] ?? sample;
+    const trends = cardTrends(build, period, live[id] ? sample : undefined);
     return {
       id,
       href,

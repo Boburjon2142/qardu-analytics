@@ -22,7 +22,8 @@ describe("Activity page presentation", () => {
   it("shows the headline cards and then the charts of each section", () => {
     const view = buildFinanceView("2024-2025", (text, vars) => translate("uz", text, vars));
     const slides = buildActivitySlides(view);
-    expect(slides).toHaveLength(view.sections.length + 1);
+    // The headline cards, then two charts per slide.
+    expect(slides).toHaveLength(1 + view.sections.reduce((sum, section) => sum + Math.ceil(section.charts.length / 2), 0));
 
     render(
       <PresentationMode

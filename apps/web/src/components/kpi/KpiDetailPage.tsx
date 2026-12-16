@@ -14,6 +14,10 @@ import { tileTrends } from "@/features/activity/cardTrends";
 import { buildHeadlineTrends, headlineNote } from "@/features/overview/view";
 import { buildKpiTiles } from "@/features/kpi/tiles";
 import { buildKpiSections, type KpiPageId } from "@/features/kpi/view";
+import { usePanelHome } from "@/features/dashboard/hooks/usePanelHome";
+import { panelOrg } from "@/features/kpi/orgFigures";
+import { panelStaff } from "@/features/kpi/staffFigures";
+import { panelStudents } from "@/features/kpi/studentFigures";
 import { useT } from "@/i18n/LanguageProvider";
 import { formatNumber } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -27,17 +31,30 @@ import { usePeriodParam, withPeriod } from "./usePeriodParam";
 export function KpiDetailPage({ id }: { id: KpiPageId }) {
   const t = useT();
   const [period, setPeriod] = usePeriodParam();
-  const tiles = useMemo(() => buildKpiTiles(id, period, t), [id, period, t]);
+  const home = usePanelHome().data;
+  const panel = useMemo(
+    () => (id === "students" ? panelStudents(period, home?.values) : undefined),
+    [id, period, home]
+  );
+  const org = useMemo(
+    () => (id === "faculties" ? panelOrg(period, home?.values) : undefined),
+    [id, period, home]
+  );
+  const staff = useMemo(
+    () => (id === "teachers" ? panelStaff(period, home?.values) : undefined),
+    [id, period, home]
+  );
+  const tiles = useMemo(() => buildKpiTiles(id, period, t, panel, staff, org), [id, period, t, panel, staff, org]);
   const card = KPI_CARDS.find((item) => item.id === id);
   const trends = useMemo(
-    () => tileTrends(id, card?.accent ?? "blue", period, t),
-    [id, card, period, t]
+    () => tileTrends(id, card?.accent ?? "blue", period, t, panel, staff, org),
+    [id, card, period, t, panel, staff, org]
   );
-  const sections = useMemo(() => buildKpiSections(id, period, t), [id, period, t]);
+  const sections = useMemo(() => buildKpiSections(id, period, t, panel, staff, org), [id, period, t, panel, staff, org]);
   if (!card) return null;
 
-  const value = getDatasetByPeriod(period).kpi[card.valueKey];
-  const headline = buildHeadlineTrends(period, t)[card.id];
+  const value = panel?.total ?? staff?.total ?? getDatasetByPeriod(period).kpi[card.valueKey];
+  const headline = buildHeadlineTrends(period, t, panel?.total, staff?.total)[card.id];
   const title = t(card.title);
 
   return (
@@ -59,7 +76,9 @@ export function KpiDetailPage({ id }: { id: KpiPageId }) {
             <span className="text-4xl font-extrabold tabular-nums text-slate-900">{formatNumber(value)}</span>
             <span className="text-lg font-semibold text-slate-500">{t(card.unit)}</span>
             <span className="rounded bg-[#EDF5F2] px-1.5 py-0.5 text-xs font-semibold text-[#2F7561]">
-              {headlineNote(card, period, t)}
+              {staff
+                ? t("Ilmiy salohiyat: {value}%", { value: Math.round(((staff.dsc + staff.phd) / staff.total) * 100) })
+                : headlineNote(card, period, t)}
             </span>
           </p>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -116,7 +135,7 @@ export function KpiDetailPage({ id }: { id: KpiPageId }) {
           </DashboardSection>
         ))}
 
-        {id === "teachers" && <FacultyTeachersCard period={period} />}
+        {id === "teachers" && <FacultyTeachersCard period={period} panel={staff} />}
       </div>
     </DashboardLayout>
   );
